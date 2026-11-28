@@ -1,0 +1,68 @@
+# YoRHa FM
+
+A neon radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a dark, glassy interface. It runs on macOS and Windows.
+
+![YoRHa FM](docs/screenshot-en.png)
+
+## Features (Phase 1)
+
+- **13 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza and Radio Paradise (Main and Mellow).
+- **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
+- **Mood filters, search and favorite stations.**
+- **Liked tracks**, with one click to find them on Spotify, YouTube Music or Apple Music.
+- **Mini player**: a compact, always-on-top strip (`Shift+M`).
+- **English and Persian UI**, with full right-to-left layout.
+- **OS media controls** through the Media Session API (media keys and Now Playing).
+- **Keyboard shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
+
+| Persian UI | Mini player |
+|---|---|
+| ![Persian](docs/screenshot-fa.png) | ![Mini](docs/screenshot-mini.png) |
+
+## Development
+
+Requirements: [Node.js 22+](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
+
+```bash
+npm install
+npm run tauri dev      # run the desktop app with hot reload
+npm run tauri build    # build an installer for the current OS
+```
+
+`npm run dev` runs only the web UI in a browser. Playback works there, but some stations' track info needs the desktop app, because their APIs don't allow browser (CORS) requests.
+
+## Builds
+
+GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and Windows `.msi` and `.exe` installers on every push to `main`. Download them from the run's **Artifacts**. Pushing a tag like `v0.1.0` also creates a draft GitHub Release.
+
+The builds are not code-signed yet:
+- **macOS**: on first launch, right-click the app, choose **Open**, then **Open** again.
+- **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
+
+## Project layout
+
+```
+src/                 React + TypeScript UI
+  stations.ts        station catalog
+  metadata.ts        now-playing providers (AzuraCast, SomaFM, Radio Paradise, Plaza, ICY)
+  usePlayer.ts       live-stream audio engine with auto-retry
+  components/        UI components
+src-tauri/           Tauri 2 (Rust) shell
+  src/icy.rs         in-stream ICY metadata reader
+```
+
+## Credits and notice
+
+All streams belong to their stations and are played from their public stream URLs. Please support them: [freeCodeCamp](https://www.freecodecamp.org/donate), [SomaFM](https://somafm.com/support/), [Nightride FM](https://nightride.fm), [Plaza](https://plaza.one), [Radio Paradise](https://radioparadise.com).
+
+YoRHa FM is an independent fan-made project. It is not affiliated with or endorsed by Square Enix or any of the stations listed.
+
+---
+
+## فارسی
+
+**YoRHa FM** یک رادیوی نئونی برای وقت کدنویسی است. ایستگاه‌های رادیویی اینترنتی را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و نسخه‌ی مک و ویندوز دارد.
+
+- **اجرا در حالت توسعه:** `npm install` و بعد `npm run tauri dev`
+- **دانلود نسخه‌ی آماده:** از تب **Actions** در گیت‌هاب، آخرین اجرای موفق را باز کن و فایل نصبی را از بخش **Artifacts** بگیر.
+- **میانبرها:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` مینی‌پلیر
