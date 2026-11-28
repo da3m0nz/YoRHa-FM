@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { appWindow, isMac, isTauri } from "../platform";
 import { useI18n } from "../i18n";
 import { cn } from "../cn";
@@ -7,12 +8,13 @@ import { CloseIcon, MaximizeIcon, MiniIcon, MinimizeIcon } from "./Icons";
 interface Props {
   onToggleLang: () => void;
   onMini: () => void;
+  focus?: ReactNode;
 }
 
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ onToggleLang, onMini }: Props) {
+export function TopBar({ onToggleLang, onMini, focus }: Props) {
   const { t, lang } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
@@ -23,6 +25,7 @@ export function TopBar({ onToggleLang, onMini }: Props) {
       className={cn("flex h-12 shrink-0 items-center justify-end gap-1 px-3", isMac && lang === "fa" && "ps-20")}
       data-tauri-drag-region
     >
+      {focus}
       <button
         className="inline-flex h-8 items-center rounded-md px-2.5 text-sm text-stone-600 hover:bg-stone-900/5 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white"
         onClick={onToggleLang}

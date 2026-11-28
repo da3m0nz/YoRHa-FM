@@ -10,6 +10,8 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 - **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art.
 - **Add your own stations**: paste any YouTube link or direct audio stream URL.
 - **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.
+- **Focus timer (Pomodoro)**: focus and break cycles with adjustable lengths. During breaks the music can be lowered, paused or left alone; a chime and a system notification mark each transition. The countdown shows in the top bar, the mini player and the macOS menu bar.
+- **Ambient sounds**: rain, ocean, fireplace, keyboard typing and brown noise, each with its own level, mixed over the music. They're synthesized in code, so there are no audio files.
 - **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
 - **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
 - **Mood filters, search and favorite stations.**
@@ -57,6 +59,9 @@ src/                 React + TypeScript + Tailwind CSS UI (Base UI primitives)
   stations.ts        station catalog
   metadata.ts        now-playing providers (AzuraCast, SomaFM, Radio Paradise, Plaza, ICY)
   usePlayer.ts       live-stream audio engine with auto-retry
+  youtube.ts         YouTube IFrame Player wrapper
+  ambient.ts         procedural ambient sounds
+  usePomodoro.ts     focus timer
   components/        UI components
 src-tauri/           Tauri 2 (Rust) shell
   src/icy.rs         in-stream ICY metadata reader

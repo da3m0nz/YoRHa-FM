@@ -19,6 +19,10 @@ import { YouTubeHost } from "./components/YouTubeHost";
 import { AddStationDialog } from "./components/AddStationDialog";
 import { RemoveStationDialog } from "./components/RemoveStationDialog";
 import { useDesktopBridge } from "./useDesktopBridge";
+import { FocusPanel } from "./components/FocusPanel";
+import { usePomodoro, fmtClock, type Phase } from "./usePomodoro";
+import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
+import { notify } from "./platform";
 import { useSpotlight } from "./useSpotlight";
 
 type SeenTrack = Track & { station: string };
@@ -41,7 +45,38 @@ export default function App() {
 
   const allStations = useMemo(() => [...STATIONS, ...customStations], [customStations]);
   const station = useMemo(() => allStations.find((s) => s.id === lastStationId) ?? null, [allStations, lastStationId]);
-  const player = usePlayer(volume, muted);
+  const [ambient, setAmbient] = useLocalState<Record<AmbientId, number>>(
+    "yorha.ambient",
+    Object.fromEntries(AMBIENT_IDS.map((id) => [id, 0])) as Record<AmbientId, number>,
+  );
+
+  // Pomodoro: chime + notification at each transition, and optionally pause the music for breaks.
+  const pausedByTimer = useRef(false);
+  const playerRef = useRef<ReturnType<typeof usePlayer> | null>(null);
+  const stationRef = useRef<Station | null>(null);
+  const breakActionRef = useRef<string>("lower");
+  const onPhaseEnd = (finished: Phase, next: Phase) => {
+    const t = DICTS[lang];
+    ambientEngine.chime();
+    if (finished === "focus") notify(t.notifyFocusDone, t.notifyFocusBody);
+    else notify(t.notifyBreakDone, t.notifyBreakBody);
+    const p = playerRef.current;
+    if (breakActionRef.current !== "pause" || !p) return;
+    if (next !== "focus" && p.isActive) {
+      p.stop();
+      pausedByTimer.current = true;
+    } else if (next === "focus" && pausedByTimer.current && stationRef.current) {
+      p.play(stationRef.current);
+      pausedByTimer.current = false;
+    }
+  };
+  const pomodoro = usePomodoro(onPhaseEnd);
+  breakActionRef.current = pomodoro.settings.breakAction;
+  const ducked = pomodoro.started && pomodoro.phase !== "focus" && pomodoro.settings.breakAction === "lower";
+
+  const player = usePlayer(ducked ? volume * 0.3 : volume, muted);
+  playerRef.current = player;
+  stationRef.current = station;
   const np = useNowPlaying(station);
   const track = np?.track ?? null;
   const art = useArtwork(track?.art);
@@ -131,10 +166,25 @@ export default function App() {
 
   const showVideo = !!station?.youtube && ["playing", "loading", "retrying", "paused"].includes(player.status);
 
+  // Ambient sounds can only start after a user gesture; resume saved levels on the first one.
+  const ambientRef = useRef(ambient);
+  ambientRef.current = ambient;
+  useEffect(() => {
+    const resume = () => AMBIENT_IDS.forEach((id) => ambientEngine.setLevel(id, ambientRef.current[id] ?? 0));
+    window.addEventListener("pointerdown", resume, { once: true });
+    return () => window.removeEventListener("pointerdown", resume);
+  }, []);
+  const setAmbientLevel = (id: AmbientId, level: number) => {
+    setAmbient((a) => ({ ...a, [id]: level }));
+    ambientEngine.setLevel(id, level);
+  };
+  const timerText = pomodoro.started ? fmtClock(pomodoro.left) : null;
+
   // Tray / menu bar and global shortcuts.
   useDesktopBridge((c) => (c === "toggle" ? toggle() : step(c === "next" ? 1 : -1)), {
     text: station ? [track?.title, track?.artist || station.name].filter(Boolean).join(" — ") : "",
     playing: player.isActive,
+    timer: timerText,
     labels: {
       show: i18n.t("trayShow"),
       play: i18n.t("play"),
@@ -259,7 +309,7 @@ export default function App() {
         <div className="flex h-dvh">
           {mini ? (
             <div className="flex-1">
-              <MiniPlayer {...playerProps} onExpand={toggleMini} />
+              <MiniPlayer {...playerProps} onExpand={toggleMini} timer={timerText ?? undefined} />
             </div>
           ) : (
             <>
@@ -277,7 +327,11 @@ export default function App() {
                 onAddStation={() => setAddOpen(true)}
               />
               <main className="flex min-w-0 flex-1 flex-col">
-                <TopBar onToggleLang={() => setLang(lang === "en" ? "fa" : "en")} onMini={toggleMini} />
+                <TopBar
+                  onToggleLang={() => setLang(lang === "en" ? "fa" : "en")}
+                  onMini={toggleMini}
+                  focus={<FocusPanel pomodoro={pomodoro} ambient={ambient} onAmbient={setAmbientLevel} />}
+                />
                 <NowPlaying
                   {...playerProps}
                   volume={volume}

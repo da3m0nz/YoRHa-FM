@@ -6,6 +6,8 @@ type Command = "toggle" | "next" | "prev";
 interface TrayInfo {
   text: string;
   playing: boolean;
+  /** Pomodoro countdown, shown in the menu bar while it runs. */
+  timer: string | null;
   labels: { show: string; play: string; pause: string; next: string; prev: string; quit: string };
 }
 

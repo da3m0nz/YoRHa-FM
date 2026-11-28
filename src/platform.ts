@@ -64,3 +64,21 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
     await win.setSize(new LogicalSize(size.width, size.height));
   }
 }
+
+/** Show a system notification (asks for permission the first time). */
+export async function notify(title: string, body: string): Promise<void> {
+  try {
+    if (isTauri) {
+      const n = await import("@tauri-apps/plugin-notification");
+      let granted = await n.isPermissionGranted();
+      if (!granted) granted = (await n.requestPermission()) === "granted";
+      if (granted) n.sendNotification({ title, body });
+      return;
+    }
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") await Notification.requestPermission();
+    if (Notification.permission === "granted") new Notification(title, { body });
+  } catch {
+    /* notifications are a nice-to-have */
+  }
+}

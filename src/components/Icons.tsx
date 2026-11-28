@@ -149,3 +149,46 @@ export const PlusIcon = (p: P) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+export const TimerIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="13.5" r="7.5" />
+    <path d="M12 9.5v4l2.5 2M9.5 3h5" />
+  </svg>
+);
+export const RainIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 15h10a3.75 3.75 0 0 0 .55-7.46A5 5 0 0 0 7.8 8.2 3.4 3.4 0 0 0 7 15z" />
+    <path d="M8.5 18 7.5 20.5M12.5 18l-1 2.5M16.5 18l-1 2.5" />
+  </svg>
+);
+export const WavesIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 9c2 0 2-1.5 4.5-1.5S9.5 9 12 9s2-1.5 4.5-1.5S18.5 9 21 9M3 14c2 0 2-1.5 4.5-1.5S9.5 14 12 14s2-1.5 4.5-1.5S18.5 14 21 14M3 19c2 0 2-1.5 4.5-1.5S9.5 19 12 19s2-1.5 4.5-1.5S18.5 19 21 19" />
+  </svg>
+);
+export const FlameIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.3 2.6-5 3.4-8.4.9 1.1 1.4 2.3 1.4 3.6C12.8 8 13.4 5.6 15 3.5c.5 3.2 3 5.7 3 10 0 4.6-2.6 7.5-6 7.5z" />
+  </svg>
+);
+export const KeyboardIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="6.5" width="18" height="11" rx="2" />
+    <path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8" />
+  </svg>
+);
+export const NoiseIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 12h2l1.5-4 2 9 2-12 2 14 2-10 2 6 1.5-3H21" />
+  </svg>
+);
+export const SkipIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m5 6 8 6-8 6V6zM13 6l8 6-8 6" />
+  </svg>
+);
+export const ResetIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
+  </svg>
+);

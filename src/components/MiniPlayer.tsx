@@ -19,6 +19,7 @@ interface Props {
   onPrev: () => void;
   onNext: () => void;
   onExpand: () => void;
+  timer?: string;
 }
 
 export function MiniPlayer(p: Props) {
@@ -37,6 +38,7 @@ export function MiniPlayer(p: Props) {
           {p.station ? track?.title || t("unknownTrack") : t("pickStation")}
         </p>
         <p className="truncate text-sm text-stone-500 rtl:text-right dark:text-stone-400" dir="auto" data-tauri-drag-region>
+          {p.timer && <span className="me-2 font-medium text-accent tabular-nums">{p.timer}</span>}
           {track?.artist || p.station?.name}
         </p>
       </div>

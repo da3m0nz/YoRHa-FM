@@ -129,15 +129,25 @@ pub fn update_tray<R: Runtime>(
     app: AppHandle<R>,
     text: String,
     playing: bool,
+    timer: Option<String>,
     show_title: bool,
     labels: TrayLabels,
 ) -> Result<(), String> {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let tooltip = if text.is_empty() { "YoRHa FM".to_string() } else { truncate(&text, 120) };
+        let track = if text.is_empty() { "YoRHa FM".to_string() } else { truncate(&text, 120) };
+        let tooltip = match &timer {
+            Some(t) => format!("⏱ {t} · {track}"),
+            None => track,
+        };
         tray.set_tooltip(Some(tooltip)).map_err(|e| e.to_string())?;
         #[cfg(target_os = "macos")]
         {
-            let title = if show_title && playing && !text.is_empty() { Some(truncate(&text, 32)) } else { None };
+            // A running focus timer wins the menu bar; otherwise the playing track.
+            let title = match &timer {
+                Some(t) => Some(t.clone()),
+                None if show_title && playing && !text.is_empty() => Some(truncate(&text, 32)),
+                None => None,
+            };
             tray.set_title(title).map_err(|e| e.to_string())?;
         }
         #[cfg(not(target_os = "macos"))]
