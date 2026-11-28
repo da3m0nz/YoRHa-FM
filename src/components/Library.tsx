@@ -6,7 +6,7 @@ import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { searchLinks } from "./MoreMenu";
-import { CloseIcon, GridIcon, HeartIcon, ListIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CloseIcon, GridIcon, HeartIcon, ListIcon, PersianIcon, SpeakerWaveIcon, StarIcon, UsaIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
 
@@ -73,7 +73,7 @@ function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?:
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-3 text-lg font-semibold">{children}</h3>;
+  return <h3 className="mb-3 font-display text-xl font-medium">{children}</h3>;
 }
 
 interface TileProps {
@@ -286,8 +286,8 @@ export function Library(p: Props) {
                         onClick={() => p.onOpenCountry?.(c.id)}
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
-                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-sm font-bold text-accent" dir="ltr">
-                          {c.code}
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                          {c.id === "US" ? <UsaIcon width={22} height={22} /> : <PersianIcon width={22} height={22} />}
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-semibold">{t(`country_${c.id}` as TKey)}</span>

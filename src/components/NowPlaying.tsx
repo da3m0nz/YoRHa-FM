@@ -43,7 +43,7 @@ export function NowPlaying(p: Props) {
         <div className="flex size-16 items-center justify-center rounded-full bg-stone-900/5 text-stone-500 dark:bg-white/10 dark:text-stone-400">
           <RadioIcon width={28} height={28} />
         </div>
-        <h1 className="text-3xl font-semibold text-balance">{t("pickStation")}</h1>
+        <h1 className="font-display text-3xl font-medium text-balance">{t("pickStation")}</h1>
         <p className="max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("pickStationHint")}</p>
         <button
           onClick={p.onStart}
@@ -90,7 +90,7 @@ export function NowPlaying(p: Props) {
             </div>
           ) : (
             <>
-              <h1 className="line-clamp-2 text-4xl leading-tight font-semibold text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
+              <h1 className="line-clamp-2 font-display text-4xl leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
                 {track?.title || t("unknownTrack")}
               </h1>
               <p className="truncate text-xl text-accent select-text rtl:text-right" dir="auto">

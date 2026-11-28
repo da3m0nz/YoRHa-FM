@@ -60,7 +60,7 @@ export function AddStationDialog({ open, onOpenChange, onAdd }: Props) {
         <Dialog.Backdrop className={dialogBackdrop} />
         <Dialog.Popup className={dialogPopup}>
           <div className="flex flex-col gap-1">
-            <Dialog.Title className="text-2xl font-semibold">{t("addStation")}</Dialog.Title>
+            <Dialog.Title className="font-display text-2xl font-medium">{t("addStation")}</Dialog.Title>
             <Dialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">{t("addStationHint")}</Dialog.Description>
           </div>
           <form onSubmit={submit} className="flex flex-col gap-4">

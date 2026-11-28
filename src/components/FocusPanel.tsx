@@ -116,7 +116,7 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} align="center" collisionPadding={12} className="z-40">
           <Popover.Popup className="glass-thin max-h-[calc(100dvh-5rem)] w-[22rem] origin-(--transform-origin) overflow-y-auto rounded-2xl p-5 text-ink outline-none transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <Popover.Title className="text-2xl font-semibold">{t("focus")}</Popover.Title>
+            <Popover.Title className="font-display text-2xl font-medium">{t("focus")}</Popover.Title>
 
             <div className="mt-3 flex flex-col items-center gap-3">
               <Ring progress={p.started ? progress : 0}>

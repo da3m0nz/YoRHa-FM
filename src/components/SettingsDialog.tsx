@@ -242,7 +242,7 @@ export function SettingsDialog({
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdrop} />
         <Dialog.Popup className={dialogPopup + " max-h-[calc(100dvh-3rem)] w-[30rem] overflow-y-auto"}>
-          <Dialog.Title className="text-2xl font-semibold">{t("settings")}</Dialog.Title>
+          <Dialog.Title className="font-display text-2xl font-medium">{t("settings")}</Dialog.Title>
           <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appearance")}</h2>
           <section className="flex flex-col gap-3 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <div className="flex items-center justify-between gap-4">
@@ -342,8 +342,17 @@ export function SettingsDialog({
               </li>
             ))}
           </ul>
-          <div className="flex justify-end pt-1">
-            <Dialog.Close className={buttonSecondary}>{t("close")}</Dialog.Close>
+          <div className="flex items-end justify-between gap-4 border-t border-stone-900/10 pt-4 dark:border-white/10">
+            <div className="flex min-w-0 flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">
+              <span className="text-sm text-ink">
+                <span className="font-display text-base font-medium" dir="ltr">YoRHa <span className="text-accent italic">FM</span></span>
+                <span className="mx-2 opacity-40">·</span>
+                <span className="tabular-nums">{t("aboutVersion").replace("{v}", num(__APP_VERSION__))}</span>
+              </span>
+              <span>{t("copyright").replace("{y}", num(__BUILD_YEAR__))}</span>
+              <span className="text-pretty">{t("copyrightBody")}</span>
+            </div>
+            <Dialog.Close className={buttonSecondary + " shrink-0"}>{t("close")}</Dialog.Close>
           </div>
         </Dialog.Popup>
       </Dialog.Portal>

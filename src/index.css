@@ -11,7 +11,8 @@
   --color-accent: var(--accent);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
-  --font-sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
+  --font-sans: var(--sans);
+  --font-display: var(--display);
 }
 
 :root {
@@ -39,8 +40,14 @@
   --spot: rgb(255 255 255 / 0.13);
 }
 
+:root {
+  --sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
+  --display: "Source Serif 4 Variable", "Noto Naskh Arabic Variable", Georgia, serif;
+}
+
 :root[lang="fa"] {
-  --font-sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
+  --sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
+  --display: "Noto Naskh Arabic Variable", "Source Serif 4 Variable", serif;
 }
 
 @layer base {

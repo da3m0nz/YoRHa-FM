@@ -267,3 +267,20 @@ export const ListIcon = (p: P) => (
     <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
   </svg>
 );
+/** Waving flag with a star canton — used for the USA Radio list. */
+export const UsaIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 21V4" />
+    <path d="M4 4.5c3-1.6 5.5 1.6 8.5 0s5.5-1 7.5 0v9.5c-2-1-4.5-1.6-7.5 0s-5.5-1.6-8.5 0" />
+    <path d="m8.2 6.6.5 1 1.1.1-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.1z" fill="currentColor" strokeWidth="0.6" />
+    <path d="M12.5 8.4c2.6-1 4.9-.9 7.5 0M4 11.6c3-1.5 5.5 1.5 8.5 0s5-1.2 7.5-.2" />
+  </svg>
+);
+/** Pointed Persian arch (iwan) — used for the Persian Radio list. */
+export const PersianIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 21h18" />
+    <path d="M5 21v-9.5C5 7.8 8.6 5.6 12 3c3.4 2.6 7 4.8 7 8.5V21" />
+    <path d="M9 21v-7.2c0-1.9 1.4-3.1 3-4.4 1.6 1.3 3 2.5 3 4.4V21" />
+  </svg>
+);
