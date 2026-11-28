@@ -40,9 +40,7 @@
   --spot: rgb(255 255 255 / 0.13);
 }
 
-/* Doran (fontiran.com, licensed). The file is not in the repo: CI decrypts
-   fonts-private/Doran-VF.woff2.gpg with the DORAN_FONT_KEY secret. Without it,
-   headings fall back to Estedad. */
+/* Doran (fontiran.com), used under the project owner's license. */
 @font-face {
   font-family: "Doran";
   src: url("/fonts/Doran-VF.woff2") format("woff2-variations");
