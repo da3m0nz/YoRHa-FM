@@ -7,7 +7,7 @@ import { Toggle } from "@base-ui/react/toggle";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { AMBIENT_IDS, type AmbientId } from "../ambient";
 import { fmtClock, type BreakAction, type usePomodoro } from "../usePomodoro";
-import { useI18n, type TKey } from "../i18n";
+import { parseDigits, useI18n, type TKey } from "../i18n";
 import { cn } from "../cn";
 import { buttonPrimary } from "./AddStationDialog";
 import { iconButton } from "./Controls";
@@ -55,18 +55,27 @@ function Ring({ progress, children }: { progress: number; children: ReactNode })
 }
 
 function NumberSetting({ label, value, min, max, unit, onChange }: { label: string; value: number; min: number; max: number; unit: string; onChange: (v: number) => void }) {
+  const { num } = useI18n();
+  const commit = (raw: string) => {
+    const v = Math.round(Number(parseDigits(raw)));
+    if (Number.isFinite(v) && raw.trim() !== "") onChange(Math.min(max, Math.max(min, v)));
+  };
   return (
     <label className="flex items-center justify-between gap-3 text-sm">
       <span className="text-stone-700 dark:text-stone-300">{label}</span>
       <span className="flex items-center gap-1.5">
         <input
-          type="number"
-          min={min}
-          max={max}
-          value={value}
-          onChange={(e) => {
-            const v = Math.round(Number(e.target.value));
-            if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v)));
+          type="text"
+          inputMode="numeric"
+          key={value}
+          defaultValue={num(value)}
+          onBlur={(e) => commit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit((e.target as HTMLInputElement).value);
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+              e.preventDefault();
+              onChange(Math.min(max, Math.max(min, value + (e.key === "ArrowUp" ? 1 : -1))));
+            }
           }}
           className="h-8 w-16 rounded-lg bg-white/70 px-2 text-center text-sm tabular-nums shadow-inner shadow-stone-900/5 outline-none focus:outline-2 focus:outline-accent dark:bg-white/10"
         />
@@ -78,18 +87,18 @@ function NumberSetting({ label, value, min, max, unit, onChange }: { label: stri
 
 /** Always the same width (icon + clock), so the panel anchored to it never moves. */
 export function FocusTrigger({ pomodoro }: { pomodoro: Pomodoro }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   return (
     <span className={cn("flex w-[4.75rem] items-center justify-center gap-1.5 text-sm tabular-nums", !pomodoro.started && "opacity-70")} dir="ltr">
       {pomodoro.started && pomodoro.phase !== "focus" ? <CoffeeIcon width={15} height={15} aria-hidden /> : <TimerIcon width={15} height={15} aria-hidden />}
       <span className="sr-only">{t(`phase_${pomodoro.phase}` as TKey)}</span>
-      {fmtClock(pomodoro.left)}
+      {num(fmtClock(pomodoro.left))}
     </span>
   );
 }
 
 export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const progress = 1 - p.left / p.total;
 
   const sec = (k: TKey) => <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t(k)}</h3>;
@@ -111,11 +120,11 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
             <div className="mt-3 flex flex-col items-center gap-3">
               <Ring progress={p.started ? progress : 0}>
                 <span className="inline-block w-[5ch] text-center text-4xl font-semibold tabular-nums" dir="ltr">
-                  {fmtClock(p.left)}
+                  {num(fmtClock(p.left))}
                 </span>
                 <span className="text-xs text-stone-500 dark:text-stone-400">{t(`phase_${p.phase}` as TKey)}</span>
               </Ring>
-              <div className="flex items-center gap-1.5" aria-label={`${t("sessionOf")} ${p.completed + (p.phase === "focus" ? 1 : 0)}/${p.settings.longEvery}`}>
+              <div className="flex items-center gap-1.5" aria-label={`${t("sessionOf")} ${num(p.completed + (p.phase === "focus" ? 1 : 0))}/${num(p.settings.longEvery)}`}>
                 {Array.from({ length: p.settings.longEvery }, (_, i) => (
                   <span key={i} className={cn("size-1.5 rounded-full", i < p.completed ? "bg-accent" : "bg-stone-900/15 dark:bg-white/20")} />
                 ))}

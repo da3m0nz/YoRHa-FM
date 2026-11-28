@@ -9,7 +9,7 @@ const MIN_SIZE = 200;
  * has `data-yt-slot` (the cover art spot). Moving an iframe in the DOM would
  * reload it, so it stays put in a fixed layer and follows the slot instead.
  */
-export function YouTubeHost({ active }: { active: boolean }) {
+export function YouTubeHost({ active, opacity = 1 }: { active: boolean; opacity?: number }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,8 +58,8 @@ export function YouTubeHost({ active }: { active: boolean }) {
     <div
       ref={hostRef}
       aria-hidden
-      className="pointer-events-none fixed z-10 origin-top-left overflow-hidden bg-black shadow-2xl [&_iframe]:size-full"
-      style={{ visibility: "hidden", left: 0, top: 0, width: MIN_SIZE, height: MIN_SIZE }}
+      className="pointer-events-none fixed z-10 origin-top-left overflow-hidden bg-black shadow-2xl transition-opacity duration-500 [&_iframe]:size-full"
+      style={{ visibility: "hidden", left: 0, top: 0, width: MIN_SIZE, height: MIN_SIZE, opacity }}
     />
   );
 }

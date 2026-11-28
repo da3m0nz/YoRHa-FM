@@ -38,13 +38,34 @@ export async function openExternal(url: string): Promise<void> {
 }
 
 const NORMAL_BOUNDS_KEY = "yorha.windowBounds";
+const MINI_BOUNDS_KEY = "yorha.miniBounds";
+
+/** Mini player size limits (logical pixels); it can be resized within these. */
 export const MINI_SIZE = { width: 480, height: 112 };
+export const MINI_MIN = { width: 380, height: 92 };
+export const MINI_MAX = { width: 760, height: 190 };
+const FULL_MIN = { width: 380, height: 110 };
 
 interface Bounds {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+function readBounds(key: string): Bounds | null {
+  try {
+    const b = JSON.parse(localStorage.getItem(key) ?? "null");
+    return b && [b.x, b.y, b.width, b.height].every(Number.isFinite) ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+async function currentBounds(win: TauriWindow): Promise<Bounds> {
+  const pos = await win.outerPosition();
+  const size = await win.innerSize();
+  return { x: pos.x, y: pos.y, width: size.width, height: size.height };
 }
 
 /** macOS: hide the traffic-light buttons while in the mini player. */
@@ -56,32 +77,36 @@ async function setWindowButtonsHidden(hidden: boolean) {
 
 /**
  * Switch between the full window and the compact always-on-top mini player.
- * The full window's position and size are remembered, so expanding puts it
- * back exactly where it was, wherever the mini player was dragged to.
+ * Each mode remembers its own position and size: the full window comes back
+ * where it was, and the mini player returns to wherever it was last dragged.
  */
 export async function setMiniWindow(mini: boolean): Promise<void> {
   const win = await appWindow();
   if (!win) return;
   const { LogicalSize, PhysicalPosition, PhysicalSize } = await import("@tauri-apps/api/dpi");
   if (mini) {
-    const pos = await win.outerPosition();
-    const size = await win.innerSize();
-    const bounds: Bounds = { x: pos.x, y: pos.y, width: size.width, height: size.height };
-    localStorage.setItem(NORMAL_BOUNDS_KEY, JSON.stringify(bounds));
+    localStorage.setItem(NORMAL_BOUNDS_KEY, JSON.stringify(await currentBounds(win)));
     await setWindowButtonsHidden(true);
-    await win.setResizable(false);
-    await win.setSize(new LogicalSize(MINI_SIZE.width, MINI_SIZE.height));
+    await win.setShadow(false).catch(() => {});
+    await win.setMinSize(new LogicalSize(MINI_MIN.width, MINI_MIN.height));
+    await win.setMaxSize(new LogicalSize(MINI_MAX.width, MINI_MAX.height));
+    await win.setResizable(true);
+    const saved = readBounds(MINI_BOUNDS_KEY);
+    if (saved) {
+      await win.setSize(new PhysicalSize(saved.width, saved.height));
+      await win.setPosition(new PhysicalPosition(saved.x, saved.y));
+    } else {
+      await win.setSize(new LogicalSize(MINI_SIZE.width, MINI_SIZE.height));
+    }
     await win.setAlwaysOnTop(true);
   } else {
-    let bounds: Bounds | null = null;
-    try {
-      bounds = JSON.parse(localStorage.getItem(NORMAL_BOUNDS_KEY) ?? "null");
-    } catch {
-      /* ignore */
-    }
+    localStorage.setItem(MINI_BOUNDS_KEY, JSON.stringify(await currentBounds(win)));
+    await win.setIgnoreCursorEvents(false).catch(() => {});
     await win.setAlwaysOnTop(false);
+    await win.setMaxSize(null);
+    await win.setMinSize(new LogicalSize(FULL_MIN.width, FULL_MIN.height));
     await win.setResizable(true);
-    await setWindowButtonsHidden(false);
+    const bounds = readBounds(NORMAL_BOUNDS_KEY);
     if (bounds && bounds.width > 400 && bounds.height > 300) {
       await win.setSize(new PhysicalSize(bounds.width, bounds.height));
       await win.setPosition(new PhysicalPosition(bounds.x, bounds.y));
@@ -89,8 +114,26 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
       await win.setSize(new LogicalSize(1120, 720));
       await win.center();
     }
+    await win.setShadow(true).catch(() => {});
+    await setWindowButtonsHidden(false);
   }
 }
+
+/** Make the window click-through (used while the mini player is faded out). */
+export async function setClickThrough(on: boolean) {
+  const win = await appWindow();
+  await win?.setIgnoreCursorEvents(on).catch(() => {});
+}
+
+/** Is the mouse pointer currently over this window? Works even when another app is focused. */
+export async function isCursorOverWindow(): Promise<boolean> {
+  const win = await appWindow();
+  if (!win) return false;
+  const { cursorPosition } = await import("@tauri-apps/api/window");
+  const [c, pos, size] = await Promise.all([cursorPosition(), win.outerPosition(), win.outerSize()]);
+  return c.x >= pos.x && c.x <= pos.x + size.width && c.y >= pos.y && c.y <= pos.y + size.height;
+}
+
 /** Show a system notification (asks for permission the first time). */
 export async function notify(title: string, body: string): Promise<void> {
   try {

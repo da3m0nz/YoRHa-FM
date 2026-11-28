@@ -50,7 +50,9 @@
     height: 100%;
   }
   body {
-    @apply overflow-hidden bg-paper font-sans text-ink antialiased select-none;
+    /* Transparent: the window is transparent so the mini player can fade.
+       The full layout paints the paper background via <Backdrop>. */
+    @apply overflow-hidden bg-transparent font-sans text-ink antialiased select-none;
   }
   button {
     cursor: default;

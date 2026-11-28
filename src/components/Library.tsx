@@ -141,7 +141,7 @@ function StationTile({ s, current: currentId, playing, favorites, onSelect, onTo
 }
 
 export function Library(p: Props) {
-  const { t, lang } = useI18n();
+  const { t, lang, num } = useI18n();
   const radio = p.stations.filter((s) => !s.youtube);
   const video = p.stations.filter((s) => s.youtube);
   const tileProps = {
@@ -163,7 +163,7 @@ export function Library(p: Props) {
         </Tabs.Tab>
         <Tabs.Tab value="liked" className={tabClass}>
           {t("liked")}
-          {p.liked.length > 0 && <span className="text-xs text-stone-500 tabular-nums">{p.liked.length}</span>}
+          {p.liked.length > 0 && <span className="text-xs text-stone-500 tabular-nums">{num(p.liked.length)}</span>}
         </Tabs.Tab>
         <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-white/70 shadow-sm transition-[translate,width] duration-200 ease-out dark:bg-white/10" />
       </Tabs.List>

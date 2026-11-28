@@ -30,7 +30,10 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
         .inner_size(1120.0, 720.0)
         .min_inner_size(380.0, 110.0)
         .center()
-        .resizable(true);
+        .resizable(true)
+        // Transparent so the mini player can fade out and use its own opacity setting.
+        // The full window paints its own opaque background.
+        .transparent(true);
 
     #[cfg(target_os = "macos")]
     let builder = builder

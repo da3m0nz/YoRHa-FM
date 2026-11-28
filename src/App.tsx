@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { STATIONS, type Station } from "./stations";
-import { DICTS, I18nContext, moodKey, type Lang, type TKey } from "./i18n";
+import { DICTS, I18nContext, localizeDigits, moodKey, type Lang, type TKey } from "./i18n";
 import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
 import { useNowPlaying } from "./useNowPlaying";
@@ -26,6 +26,7 @@ import { notify } from "./platform";
 import { useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { useTheme } from "./useTheme";
+import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
 import { useSpotlight } from "./useSpotlight";
 
@@ -87,7 +88,7 @@ export default function App() {
   const art = useArtwork(track?.art);
   useSpotlight();
 
-  const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k] }), [lang]);
+  const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k], num: (v: string | number) => localizeDigits(v, lang) }), [lang]);
   const dir = lang === "fa" ? "rtl" : "ltr";
 
   // Layout effect: applied in the same commit so the language cross-fade captures it.
@@ -195,11 +196,15 @@ export default function App() {
     setAmbient((a) => ({ ...a, [id]: level }));
     ambientEngine.setLevel(id, level);
   };
-  const timerText = pomodoro.started ? fmtClock(pomodoro.left) : null;
+  const timerText = pomodoro.started ? localizeDigits(fmtClock(pomodoro.left), lang) : null;
 
   // Discord status and Last.fm scrobbling.
   const [discordOn, setDiscordOn] = useLocalState("yorha.discord", true);
   const [lastfmOn, setLastfmOn] = useLocalState("yorha.lastfm", true);
+  const [miniAutoHide, setMiniAutoHide] = useLocalState("yorha.miniAutoHide", true);
+  const [miniOpacity, setMiniOpacity] = useLocalState("yorha.miniOpacity", 100);
+  const miniShown = useMiniAutoHide(mini, miniAutoHide, `${station?.id}::${trackKey(track)}`);
+  const miniAlpha = miniShown ? miniOpacity / 100 : 0;
   useIntegrations({ station, np, status: player.status, discord: discordOn, lastfm: lastfmOn, art: track?.art });
 
   // Tray / menu bar and global shortcuts.
@@ -315,8 +320,8 @@ export default function App() {
   return (
     <I18nContext.Provider value={i18n}>
       <DirectionProvider direction={dir}>
-        <Backdrop station={station} artSrc={art?.src} />
-        <YouTubeHost active={showVideo} />
+        {!mini && <Backdrop station={station} artSrc={art?.src} />}
+        <YouTubeHost active={showVideo} opacity={mini ? miniAlpha : 1} />
         <AddStationDialog
           open={addOpen}
           onOpenChange={setAddOpen}
@@ -331,7 +336,7 @@ export default function App() {
         <div className="flex h-dvh">
           {mini ? (
             <div className="min-w-0 flex-1">
-              <MiniPlayer {...playerProps} liked={isLiked} onLike={toggleLike} onExpand={toggleMini} timer={timerText ?? undefined} />
+              <MiniPlayer {...playerProps} liked={isLiked} onLike={toggleLike} onExpand={toggleMini} timer={timerText ?? undefined} opacity={miniAlpha} />
             </div>
           ) : (
             <>
@@ -362,6 +367,10 @@ export default function App() {
                       onTheme={(v) => transitionTheme(() => setTheme(v))}
                       lang={lang}
                       onLang={(v) => transitionLanguage(() => setLang(v))}
+                      miniAutoHide={miniAutoHide}
+                      onMiniAutoHide={setMiniAutoHide}
+                      miniOpacity={miniOpacity}
+                      onMiniOpacity={setMiniOpacity}
                       discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
                 />
                 <NowPlaying

@@ -17,6 +17,8 @@ interface Props {
   active: boolean;
   liked: boolean;
   timer?: string;
+  /** 0–1: the opacity setting while shown, 0 while auto-hidden. */
+  opacity: number;
   onLike: () => void;
   onToggle: () => void;
   onPrev: () => void;
@@ -35,13 +37,21 @@ export function MiniPlayer(p: Props) {
   const playing = p.status === "playing";
 
   return (
-    <div className="glass relative flex h-full w-full flex-col overflow-hidden rounded-none border-0" data-tauri-drag-region>
-      <div className="flex min-h-0 min-w-0 flex-1 items-center gap-3 ps-3 pe-2" data-tauri-drag-region>
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[var(--glass-border)] bg-paper transition-opacity duration-500 ease-out"
+      style={{ opacity: p.opacity }}
+      data-tauri-drag-region
+    >
+      {/* Soft blurred copy of the cover behind everything, like the full window. */}
+      {p.artSrc && (
+        <img src={p.artSrc} alt="" aria-hidden className="pointer-events-none absolute -inset-1/4 size-[150%] max-w-none object-cover opacity-35 blur-3xl saturate-150 dark:opacity-25" />
+      )}
+      <div className="relative flex min-h-0 min-w-0 flex-1 items-center gap-3 ps-3 pe-2" data-tauri-drag-region>
         {p.station &&
           (p.showVideo ? (
-            <div data-yt-slot className="aspect-video h-[72px] shrink-0 rounded-lg bg-black shadow-md" />
+            <div data-yt-slot className="aspect-video h-[calc(100dvh-36px)] max-h-36 min-h-14 shrink-0 rounded-lg bg-black shadow-md" />
           ) : (
-            <StationArt station={p.station} src={p.artSrc} size="sm" className="sheen size-[76px] rounded-xl shadow-md shadow-stone-900/20" />
+            <StationArt station={p.station} src={p.artSrc} size="sm" className="sheen aspect-square h-[calc(100dvh-30px)] max-h-40 min-h-14 w-auto rounded-xl shadow-md shadow-stone-900/20" />
           ))}
 
         <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-tauri-drag-region>
@@ -88,7 +98,7 @@ export function MiniPlayer(p: Props) {
       </div>
 
       {/* Track progress along the bottom edge, when the station reports track length. */}
-      <div className="h-[3px] shrink-0 bg-stone-900/10 dark:bg-white/10" aria-hidden>
+      <div className="relative h-[3px] shrink-0 bg-stone-900/10 dark:bg-white/10" aria-hidden>
         {progress && <div className="h-full origin-left bg-accent rtl:origin-right" style={{ transform: `scaleX(${progress.pct / 100})` }} />}
       </div>
     </div>

@@ -5,6 +5,10 @@ export type Lang = "en" | "fa";
 
 const en = {
   tagline: "Radio for deep work",
+  miniPlayerSettings: "Mini player",
+  miniAutoHide: "Hide automatically",
+  miniAutoHideBody: "Fades out 5 seconds after the track changes or the pointer leaves it; reappears on hover.",
+  miniOpacity: "Opacity",
   appearance: "Appearance",
   themeLabel: "Theme",
   theme_system: "System",
@@ -149,6 +153,10 @@ type Dict = typeof en;
 
 const fa: Dict = {
   tagline: "رادیو برای کار عمیق",
+  miniPlayerSettings: "مینی‌پلیر",
+  miniAutoHide: "مخفی شدن خودکار",
+  miniAutoHideBody: "۵ ثانیه بعد از عوض شدن آهنگ یا رفتن موس از رویش محو می‌شود و با بردن موس رویش دوباره ظاهر می‌شود.",
+  miniOpacity: "میزان شفافیت",
   appearance: "ظاهر",
   themeLabel: "تم",
   theme_system: "سیستم",
@@ -292,9 +300,19 @@ const fa: Dict = {
 export const DICTS: Record<Lang, Dict> = { en, fa };
 export type TKey = keyof Dict;
 
-export const I18nContext = createContext<{ lang: Lang; t: (k: TKey) => string }>({
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+
+/** Persian UI shows Persian digits everywhere numbers appear. */
+export const localizeDigits = (value: string | number, lang: Lang) =>
+  lang === "fa" ? String(value).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]) : String(value);
+
+/** Accepts both Latin and Persian digits. */
+export const parseDigits = (value: string) => value.replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)));
+
+export const I18nContext = createContext<{ lang: Lang; t: (k: TKey) => string; num: (v: string | number) => string }>({
   lang: "en",
   t: (k) => en[k],
+  num: (v) => String(v),
 });
 
 export const useI18n = () => useContext(I18nContext);

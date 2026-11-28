@@ -32,7 +32,7 @@ interface Props {
 }
 
 export function NowPlaying(p: Props) {
-  const { t, lang } = useI18n();
+  const { t, lang, num } = useI18n();
   const progress = useProgress(p.np);
 
   if (!p.station) {
@@ -119,11 +119,11 @@ export function NowPlaying(p: Props) {
 
           {progress && (
             <div className="flex max-w-md items-center gap-3 pt-3 text-xs text-stone-500 tabular-nums dark:text-stone-400" dir="ltr">
-              <span>{fmtTime(progress.elapsed)}</span>
+              <span>{num(fmtTime(progress.elapsed))}</span>
               <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/15">
                 <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${progress.pct / 100})` }} />
               </div>
-              <span>{fmtTime(progress.duration)}</span>
+              <span>{num(fmtTime(progress.duration))}</span>
             </div>
           )}
         </div>
@@ -135,7 +135,7 @@ export function NowPlaying(p: Props) {
         <div className="ms-auto flex items-center gap-1">
           {p.np?.listeners !== undefined && (
             <span className="me-2 text-xs text-stone-500 tabular-nums dark:text-stone-400">
-              {p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")} {t("listeners")}
+              {num(p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US"))} {t("listeners")}
             </span>
           )}
           {track && (
