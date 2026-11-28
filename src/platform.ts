@@ -42,6 +42,8 @@ const MINI_BOUNDS_KEY = "yorha.miniBounds";
 
 /** Mini player size limits (logical pixels); it can be resized within these. */
 export const MINI_SIZE = { width: 480, height: 112 };
+/** The mini player never gets fainter than this (percent) while shown. */
+export const MINI_OPACITY_MIN = 20;
 export const MINI_MIN = { width: 380, height: 92 };
 export const MINI_MAX = { width: 760, height: 190 };
 const FULL_MIN = { width: 380, height: 110 };

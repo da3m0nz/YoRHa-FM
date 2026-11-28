@@ -3,6 +3,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Switch } from "@base-ui/react/switch";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Slider } from "@base-ui/react/slider";
+import { Ltr } from "./Ltr";
+import { MINI_OPACITY_MIN } from "../platform";
 import { Toggle } from "@base-ui/react/toggle";
 import type { ThemeSetting } from "../useTheme";
 import type { Lang } from "../i18n";
@@ -279,18 +281,20 @@ export function SettingsDialog({
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-semibold">{t("miniOpacity")}</span>
               <div className="flex items-center gap-3">
-                <Slider.Root value={miniOpacity} onValueChange={(v) => onMiniOpacity(v as number)} min={0} max={100} step={10} className="w-44" dir="ltr">
-                  <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
-                    <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
-                      <Slider.Indicator className="rounded-full bg-accent select-none" />
-                      <Slider.Thumb
-                        aria-label={t("miniOpacity")}
-                        getAriaValueText={(v) => `${num(v)}${uiLang === "fa" ? "٪" : "%"}`}
-                        className="size-4 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-                      />
-                    </Slider.Track>
-                  </Slider.Control>
-                </Slider.Root>
+                <Ltr>
+                  <Slider.Root value={miniOpacity} onValueChange={(v) => onMiniOpacity(v as number)} min={MINI_OPACITY_MIN} max={100} step={10} className="w-44" dir="ltr">
+                    <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
+                      <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+                        <Slider.Indicator className="rounded-full bg-accent select-none" />
+                        <Slider.Thumb
+                          aria-label={t("miniOpacity")}
+                          getAriaValueText={(v) => `${num(v)}${uiLang === "fa" ? "٪" : "%"}`}
+                          className="size-4 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                        />
+                      </Slider.Track>
+                    </Slider.Control>
+                  </Slider.Root>
+                </Ltr>
                 <span className="w-10 text-end text-sm tabular-nums">{num(miniOpacity)}{uiLang === "fa" ? "٪" : "%"}</span>
               </div>
             </div>

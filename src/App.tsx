@@ -22,10 +22,11 @@ import { useDesktopBridge } from "./useDesktopBridge";
 import { FocusPanel } from "./components/FocusPanel";
 import { usePomodoro, fmtClock, type Phase } from "./usePomodoro";
 import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
-import { notify } from "./platform";
+import { MINI_OPACITY_MIN, notify } from "./platform";
 import { useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { useTheme } from "./useTheme";
+import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
 import { useSpotlight } from "./useSpotlight";
@@ -202,7 +203,9 @@ export default function App() {
   const [discordOn, setDiscordOn] = useLocalState("yorha.discord", true);
   const [lastfmOn, setLastfmOn] = useLocalState("yorha.lastfm", true);
   const [miniAutoHide, setMiniAutoHide] = useLocalState("yorha.miniAutoHide", true);
-  const [miniOpacity, setMiniOpacity] = useLocalState("yorha.miniOpacity", 100);
+  const [storedMiniOpacity, setMiniOpacity] = useLocalState("yorha.miniOpacity", 100);
+  // Older settings may hold values below the minimum; never go fainter than it.
+  const miniOpacity = Math.min(100, Math.max(MINI_OPACITY_MIN, storedMiniOpacity));
   const miniShown = useMiniAutoHide(mini, miniAutoHide, `${station?.id}::${trackKey(track)}`);
   const miniAlpha = miniShown ? miniOpacity / 100 : 0;
   useIntegrations({ station, np, status: player.status, discord: discordOn, lastfm: lastfmOn, art: track?.art });
@@ -222,10 +225,28 @@ export default function App() {
     },
   });
 
+  // Switching between full and mini: fade the current view out, change the
+  // window while nothing is visible (it's transparent), then fade the new view in.
+  const [switching, setSwitching] = useState(false);
+  const switchingRef = useRef(false);
   const toggleMini = useCallback(async () => {
+    if (switchingRef.current) return;
+    switchingRef.current = true;
     const next = !mini;
-    setMini(next);
-    await setMiniWindow(next);
+    setSwitching(true);
+    await new Promise((r) => window.setTimeout(r, 190));
+    try {
+      await setMiniWindow(next);
+    } finally {
+      setMini(next);
+      // Two frames so the new layout is painted at opacity 0 before fading in.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setSwitching(false);
+          switchingRef.current = false;
+        }),
+      );
+    }
   }, [mini]);
 
   // OS media controls (media keys, Now Playing widget, Windows media flyout).
@@ -320,8 +341,10 @@ export default function App() {
   return (
     <I18nContext.Provider value={i18n}>
       <DirectionProvider direction={dir}>
-        {!mini && <Backdrop station={station} artSrc={art?.src} />}
-        <YouTubeHost active={showVideo} opacity={mini ? miniAlpha : 1} />
+        <div className={cn("transition-opacity ease-out", switching ? "opacity-0 duration-150" : "opacity-100 duration-300")}>
+          {!mini && <Backdrop station={station} artSrc={art?.src} />}
+        </div>
+        <YouTubeHost active={showVideo} opacity={switching ? 0 : mini ? miniAlpha : 1} />
         <AddStationDialog
           open={addOpen}
           onOpenChange={setAddOpen}
@@ -333,7 +356,13 @@ export default function App() {
           }}
         />
         <RemoveStationDialog station={removing} onCancel={() => setRemoving(null)} onConfirm={removeStation} />
-        <div className="flex h-dvh">
+        <div
+          className={cn(
+            "flex h-dvh transition-[opacity,scale] ease-out",
+            // Scale only while switching: a resting transform would break the glass blur and fixed elements.
+            switching ? "scale-[0.97] opacity-0 duration-150" : "opacity-100 duration-300",
+          )}
+        >
           {mini ? (
             <div className="min-w-0 flex-1">
               <MiniPlayer {...playerProps} liked={isLiked} onLike={toggleLike} onExpand={toggleMini} timer={timerText ?? undefined} opacity={miniAlpha} />

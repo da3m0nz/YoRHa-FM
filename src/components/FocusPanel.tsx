@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { Slider } from "@base-ui/react/slider";
+import { Ltr } from "./Ltr";
 import { Switch } from "@base-ui/react/switch";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
@@ -195,17 +196,19 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
                   <li key={id} className="flex items-center gap-3 rounded-lg px-1 py-0.5">
                     <span className={cn("shrink-0", level > 0 ? "text-accent" : "text-stone-500 dark:text-stone-400")}>{AMBIENT_ICONS[id]}</span>
                     <span className="w-24 shrink-0 text-sm">{t(`ambient_${id}` as TKey)}</span>
-                    <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onAmbient(id, (v as number) / 100)} className="flex-1" dir="ltr">
-                      <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
-                        <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
-                          <Slider.Indicator className="rounded-full bg-accent select-none" />
-                          <Slider.Thumb
-                            aria-label={t(`ambient_${id}` as TKey)}
-                            className="size-3.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-150 ease-out select-none hover:scale-125 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-                          />
-                        </Slider.Track>
-                      </Slider.Control>
-                    </Slider.Root>
+                    <Ltr>
+                      <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onAmbient(id, (v as number) / 100)} className="flex-1" dir="ltr">
+                        <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
+                          <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+                            <Slider.Indicator className="rounded-full bg-accent select-none" />
+                            <Slider.Thumb
+                              aria-label={t(`ambient_${id}` as TKey)}
+                              className="size-3.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-150 ease-out select-none hover:scale-125 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                            />
+                          </Slider.Track>
+                        </Slider.Control>
+                      </Slider.Root>
+                    </Ltr>
                   </li>
                 );
               })}

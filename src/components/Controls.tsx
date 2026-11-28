@@ -1,4 +1,5 @@
 import { Slider } from "@base-ui/react/slider";
+import { Ltr } from "./Ltr";
 import { useI18n } from "../i18n";
 import type { PlayerStatus } from "../usePlayer";
 import { cn } from "../cn";
@@ -63,17 +64,19 @@ export function Volume({ volume, muted, onVolume, onMute }: VolumeProps) {
       <button className={iconButton} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={muted ? t("unmute") : t("mute")}>
         <VolumeIcon level={level} />
       </button>
-      <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
-        <Slider.Control className="flex w-28 touch-none items-center py-3 select-none">
-          <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
-            <Slider.Indicator className="rounded-full bg-accent select-none" />
-            <Slider.Thumb
-              aria-label={t("volume")}
-              className="size-3.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-150 ease-out select-none hover:scale-125 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-            />
-          </Slider.Track>
-        </Slider.Control>
-      </Slider.Root>
+      <Ltr>
+        <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
+          <Slider.Control className="flex w-28 touch-none items-center py-3 select-none">
+            <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+              <Slider.Indicator className="rounded-full bg-accent select-none" />
+              <Slider.Thumb
+                aria-label={t("volume")}
+                className="size-3.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-150 ease-out select-none hover:scale-125 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              />
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+      </Ltr>
     </div>
   );
 }
