@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_plugin_http::reqwest;
 
-const API_KEY: &str = "62f3a32c3d7be6ac41a805bdf2043d1f";
+const API_KEY: &str = "ee27f66c51f68dad68c527aebdd5dec9";
 const API_SECRET: Option<&str> = option_env!("LASTFM_API_SECRET");
 const API_URL: &str = "https://ws.audioscrobbler.com/2.0/";
 
