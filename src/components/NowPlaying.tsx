@@ -49,15 +49,15 @@ export function NowPlaying(p: Props) {
 
   if (!p.station) {
     return (
-      <section className="flex flex-col items-center justify-center gap-3 px-8 py-16 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-neutral-900/5 text-neutral-500 dark:bg-white/10 dark:text-neutral-400">
+      <section className="glass mx-4 flex flex-col items-center justify-center gap-3 rounded-3xl px-8 py-14 text-center">
+        <div className="flex size-16 items-center justify-center rounded-full bg-stone-900/5 text-stone-500 dark:bg-white/10 dark:text-stone-400">
           <RadioIcon width={28} height={28} />
         </div>
-        <h1 className="text-2xl font-semibold text-balance">{t("pickStation")}</h1>
-        <p className="max-w-sm text-sm text-pretty text-neutral-600 dark:text-neutral-400">{t("pickStationHint")}</p>
+        <h1 className="font-serif text-3xl font-medium text-balance">{t("pickStation")}</h1>
+        <p className="max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("pickStationHint")}</p>
         <button
           onClick={p.onStart}
-          className="mt-2 h-10 rounded-full bg-accent px-6 text-sm font-semibold text-white hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-2 h-10 rounded-full bg-accent px-6 text-sm font-semibold text-white shadow-lg shadow-accent/30 transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {t("startListening")}
         </button>
@@ -71,15 +71,15 @@ export function NowPlaying(p: Props) {
   const playing = p.status === "playing";
 
   return (
-    <section className="px-8 pt-2 pb-6">
+    <section className="glass mx-4 rounded-3xl p-6">
       <div className="flex items-end gap-8">
-        <StationArt station={s} src={p.artSrc} size="lg" className="size-52 rounded-xl shadow-xl max-[720px]:size-36" />
+        <StationArt station={s} src={p.artSrc} size="lg" className="sheen size-48 rounded-2xl shadow-2xl shadow-stone-900/25 max-[720px]:size-36" />
         <div className="flex min-w-0 flex-1 flex-col gap-1 pb-1">
-          <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
             <span
               className={cn(
                 "inline-flex h-5 items-center gap-1.5 rounded px-1.5 text-xs font-semibold",
-                playing ? "bg-red-600 text-white" : "bg-neutral-900/10 text-neutral-600 dark:bg-white/15 dark:text-neutral-300",
+                playing ? "bg-red-600 text-white" : "bg-stone-900/10 text-stone-600 dark:bg-white/15 dark:text-stone-300",
               )}
             >
               {t("live")}
@@ -91,19 +91,19 @@ export function NowPlaying(p: Props) {
 
           {loadingMeta ? (
             <div className="flex flex-col gap-2 pt-2" aria-hidden>
-              <div className="h-8 w-2/3 rounded-md bg-neutral-900/10 dark:bg-white/10" />
-              <div className="h-5 w-1/3 rounded-md bg-neutral-900/10 dark:bg-white/10" />
+              <div className="h-8 w-2/3 rounded-md bg-stone-900/10 dark:bg-white/10" />
+              <div className="h-5 w-1/3 rounded-md bg-stone-900/10 dark:bg-white/10" />
             </div>
           ) : (
             <>
-              <h1 className="line-clamp-2 text-3xl font-bold text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
+              <h1 className="line-clamp-2 font-serif text-4xl leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
                 {track?.title || t("unknownTrack")}
               </h1>
               <p className="truncate text-xl text-accent select-text rtl:text-right" dir="auto">
                 {track ? track.artist || "—" : t("unknownArtist")}
               </p>
               {track?.album && (
-                <p className="truncate text-sm text-neutral-600 rtl:text-right dark:text-neutral-400" dir="auto">
+                <p className="truncate text-sm text-stone-600 rtl:text-right dark:text-stone-400" dir="auto">
                   {track.album}
                 </p>
               )}
@@ -111,7 +111,7 @@ export function NowPlaying(p: Props) {
           )}
 
           {(p.status === "loading" || p.status === "retrying") && (
-            <p className="pt-1 text-sm text-neutral-600 dark:text-neutral-400" role="status">
+            <p className="pt-1 text-sm text-stone-600 dark:text-stone-400" role="status">
               {p.status === "loading" ? t("connecting") : t("streamError")}
             </p>
           )}
@@ -125,10 +125,10 @@ export function NowPlaying(p: Props) {
           )}
 
           {progress && (
-            <div className="flex max-w-md items-center gap-3 pt-3 text-xs text-neutral-500 tabular-nums dark:text-neutral-400" dir="ltr">
+            <div className="flex max-w-md items-center gap-3 pt-3 text-xs text-stone-500 tabular-nums dark:text-stone-400" dir="ltr">
               <span>{fmtTime(progress.elapsed)}</span>
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-neutral-900/10 dark:bg-white/15">
-                <div className="h-full origin-left bg-neutral-500 dark:bg-neutral-300" style={{ transform: `scaleX(${progress.pct / 100})` }} />
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/15">
+                <div className="h-full origin-left bg-accent" style={{ transform: `scaleX(${progress.pct / 100})` }} />
               </div>
               <span>{fmtTime(progress.duration)}</span>
             </div>
@@ -136,12 +136,12 @@ export function NowPlaying(p: Props) {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Transport status={p.status} active={p.active} onToggle={p.onToggle} onPrev={p.onPrev} onNext={p.onNext} />
         <Volume volume={p.volume} muted={p.muted} onVolume={p.onVolume} onMute={p.onMute} />
         <div className="ms-auto flex items-center gap-1">
           {p.np?.listeners !== undefined && (
-            <span className="me-2 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">
+            <span className="me-2 text-xs text-stone-500 tabular-nums dark:text-stone-400">
               {p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")} {t("listeners")}
             </span>
           )}

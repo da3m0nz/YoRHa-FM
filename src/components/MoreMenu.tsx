@@ -16,7 +16,7 @@ export const searchLinks = (track: Track) => {
 };
 
 const itemClass =
-  "flex h-8 cursor-default items-center justify-between gap-6 rounded-md px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+  "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
 
 export function MoreMenu({ station, track }: { station: Station; track: Track | null }) {
   const { t } = useI18n();
@@ -27,11 +27,11 @@ export function MoreMenu({ station, track }: { station: Station; track: Track | 
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner className="z-50 outline-none" sideOffset={6} align="end">
-          <Menu.Popup className="min-w-52 origin-(--transform-origin) rounded-lg border border-neutral-200 bg-white p-1 text-neutral-900 shadow-lg transition-[scale,opacity] duration-100 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">
+          <Menu.Popup className="glass-thin min-w-52 origin-(--transform-origin) rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             {track && (
               <>
                 <Menu.Group>
-                  <Menu.GroupLabel className="px-3 pt-1.5 pb-1 text-xs text-neutral-500 dark:text-neutral-400">{t("findOn")}</Menu.GroupLabel>
+                  <Menu.GroupLabel className="px-3 pt-1.5 pb-1 text-xs text-stone-500 dark:text-stone-400">{t("findOn")}</Menu.GroupLabel>
                   {searchLinks(track).map((l) => (
                     <Menu.Item key={l.name} className={itemClass} onClick={() => openExternal(l.url)}>
                       {l.name}
@@ -39,7 +39,7 @@ export function MoreMenu({ station, track }: { station: Station; track: Track | 
                     </Menu.Item>
                   ))}
                 </Menu.Group>
-                <Menu.Separator className="mx-2 my-1 h-px bg-neutral-200 dark:bg-neutral-700" />
+                <Menu.Separator className="mx-2 my-1 h-px bg-stone-200 dark:bg-stone-700" />
               </>
             )}
             <Menu.Item className={itemClass} onClick={() => openExternal(station.homepage)}>

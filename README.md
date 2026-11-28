@@ -1,6 +1,6 @@
 # YoRHa FM
 
-A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a clean, minimal interface that follows your system's light or dark mode and picks its accent color from the cover art. It runs on macOS and Windows.
+A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a warm, glassy interface: serif headlines, frosted panels with a soft light that follows the mouse, light and dark modes that follow your system, and an accent color taken from the cover art. It runs on macOS and Windows.
 
 ![YoRHa FM](docs/screenshot-en.png)
 

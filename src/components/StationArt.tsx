@@ -15,7 +15,7 @@ interface Props {
 export function StationArt({ station, src, size = "md", className }: Props) {
   return (
     <div
-      className={cn("relative shrink-0 overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}
+      className={cn("relative shrink-0 overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800", className)}
       style={src ? undefined : { backgroundColor: station.color }}
     >
       {src ? (

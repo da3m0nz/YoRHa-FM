@@ -5,7 +5,7 @@ import { cn } from "../cn";
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, VolumeIcon } from "./Icons";
 
 export const iconButton =
-  "inline-flex size-9 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-900/5 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white";
+  "inline-flex size-9 items-center justify-center rounded-full text-stone-600 transition-transform duration-150 ease-out hover:scale-110 hover:bg-stone-900/5 hover:text-stone-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white";
 
 interface TransportProps {
   status: PlayerStatus;
@@ -28,7 +28,7 @@ export function Transport(p: TransportProps) {
       </button>
       <button
         className={cn(
-          "relative inline-flex items-center justify-center rounded-full bg-neutral-900 text-white transition-transform duration-100 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-white dark:text-neutral-900",
+          "relative inline-flex items-center justify-center rounded-full bg-ink text-paper shadow-lg shadow-stone-900/20 transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           p.compact ? "size-10" : "size-12",
         )}
         onClick={p.onToggle}
@@ -65,11 +65,11 @@ export function Volume({ volume, muted, onVolume, onMute }: VolumeProps) {
       </button>
       <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
         <Slider.Control className="flex w-28 touch-none items-center py-3 select-none">
-          <Slider.Track className="h-1 w-full rounded-full bg-neutral-900/15 select-none dark:bg-white/20">
-            <Slider.Indicator className="rounded-full bg-neutral-600 select-none dark:bg-neutral-300" />
+          <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+            <Slider.Indicator className="rounded-full bg-accent select-none" />
             <Slider.Thumb
               aria-label={t("volume")}
-              className="size-3.5 rounded-full bg-white shadow-sm ring-1 ring-black/15 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              className="size-3.5 rounded-full bg-white shadow-md ring-1 ring-black/10 transition-transform duration-150 ease-out select-none hover:scale-125 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
             />
           </Slider.Track>
         </Slider.Control>

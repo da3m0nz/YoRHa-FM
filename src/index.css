@@ -1,23 +1,43 @@
 @import "tailwindcss";
 
+/*
+ * Warm paper palette with a serif/sans pairing (inspired by Claude's look):
+ * Newsreader for display text, Inter for UI, Vazirmatn / Noto Naskh for Persian.
+ */
 @theme inline {
   --color-accent: var(--accent);
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Vazirmatn", sans-serif;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --font-sans: "Inter Variable", "Vazirmatn Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader Variable", "Noto Naskh Arabic Variable", Georgia, "Times New Roman", serif;
 }
 
-/* The accent is set per view from the cover art (see accentVars in color.ts). */
 :root {
-  --accent: var(--accent-light, #d6304a);
+  --paper: #f4f1ea;
+  --ink: #2b2824;
+  --accent: var(--accent-light, #c4623f);
+  --glass-bg: rgb(255 255 255 / 0.52);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-edge: rgb(120 100 80 / 0.12);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 40px -18px rgb(70 50 30 / 0.28);
+  --spot: rgb(255 255 255 / 0.6);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: var(--accent-dark, #ff5c74);
+    --paper: #1f1e1c;
+    --ink: #ede9e1;
+    --accent: var(--accent-dark, #e0896a);
+    --glass-bg: rgb(48 46 43 / 0.5);
+    --glass-border: rgb(255 255 255 / 0.09);
+    --glass-edge: rgb(0 0 0 / 0.35);
+    --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 16px 48px -20px rgb(0 0 0 / 0.7);
+    --spot: rgb(255 255 255 / 0.13);
   }
 }
 
 :root[lang="fa"] {
-  --font-sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -27,7 +47,7 @@
     height: 100%;
   }
   body {
-    @apply overflow-hidden bg-white text-neutral-900 antialiased select-none dark:bg-neutral-900 dark:text-neutral-100;
+    @apply overflow-hidden bg-paper font-sans text-ink antialiased select-none;
   }
   button {
     cursor: default;
@@ -36,7 +56,87 @@
     width: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full border-2 border-solid border-transparent bg-neutral-300 bg-clip-padding dark:bg-neutral-700;
+    @apply rounded-full border-2 border-solid border-transparent bg-stone-400/40 bg-clip-padding;
+  }
+}
+
+/*
+ * Glass surfaces. A pointer listener (useSpotlight) writes --mx/--my on the
+ * hovered surface; a soft light follows the cursor and lights the nearby edge.
+ */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+  /* soft light under the cursor */
+  &::before {
+    z-index: -1;
+    background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 60%);
+  }
+  /* edge highlight in the accent color */
+  &::after {
+    padding: 1px;
+    background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 70%, white), transparent 70%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  &:hover::before,
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+/* A lighter glass for small floating things (menus, badges). */
+@utility glass-thin {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--glass-edge);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+
+/* Sheen that follows the cursor across cover art. */
+@utility sheen {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+    background: radial-gradient(10rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.22), transparent 65%);
+  }
+  &:hover::after {
+    opacity: 1;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
   }
 }
 

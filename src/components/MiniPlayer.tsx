@@ -24,13 +24,13 @@ export function MiniPlayer(p: Props) {
   const { t } = useI18n();
   const track = p.np?.track;
   return (
-    <div className={cn("flex h-full items-center gap-3 px-3", isMac && "pt-5")} data-tauri-drag-region>
-      {p.station && <StationArt station={p.station} src={p.artSrc} size="sm" className="size-14 rounded-md shadow-sm" />}
+    <div className={cn("glass flex h-full items-center gap-3 px-3", isMac && "pt-5")} data-tauri-drag-region>
+      {p.station && <StationArt station={p.station} src={p.artSrc} size="sm" className="sheen size-14 rounded-xl shadow-md" />}
       <div className="min-w-0 flex-1" data-tauri-drag-region>
-        <p className="truncate text-sm font-semibold rtl:text-right" dir="auto" data-tauri-drag-region>
+        <p className="truncate font-serif text-base font-medium rtl:text-right" dir="auto" data-tauri-drag-region>
           {p.station ? track?.title || t("unknownTrack") : t("pickStation")}
         </p>
-        <p className="truncate text-sm text-neutral-500 rtl:text-right dark:text-neutral-400" dir="auto" data-tauri-drag-region>
+        <p className="truncate text-sm text-stone-500 rtl:text-right dark:text-stone-400" dir="auto" data-tauri-drag-region>
           {track?.artist || p.station?.name}
         </p>
       </div>

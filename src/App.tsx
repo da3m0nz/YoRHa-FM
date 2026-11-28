@@ -14,6 +14,8 @@ import { TopBar } from "./components/TopBar";
 import { NowPlaying } from "./components/NowPlaying";
 import { Library, type LibraryTab, type LikedTrack } from "./components/Library";
 import { MiniPlayer } from "./components/MiniPlayer";
+import { Backdrop } from "./components/Backdrop";
+import { useSpotlight } from "./useSpotlight";
 
 type SeenTrack = Track & { station: string };
 
@@ -35,6 +37,7 @@ export default function App() {
   const np = useNowPlaying(station);
   const track = np?.track ?? null;
   const art = useArtwork(track?.art);
+  useSpotlight();
 
   const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k] }), [lang]);
   const dir = lang === "fa" ? "rtl" : "ltr";
@@ -205,6 +208,7 @@ export default function App() {
   return (
     <I18nContext.Provider value={i18n}>
       <DirectionProvider direction={dir}>
+        <Backdrop station={station} artSrc={art?.src} />
         <div className="flex h-dvh">
           {mini ? (
             <div className="flex-1">
@@ -224,10 +228,7 @@ export default function App() {
                   setTab("stations");
                 }}
               />
-              <main
-                className="flex min-w-0 flex-1 flex-col"
-                style={{ backgroundColor: station ? "color-mix(in oklab, var(--accent) 7%, transparent)" : undefined }}
-              >
+              <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar onToggleLang={() => setLang(lang === "en" ? "fa" : "en")} onMini={toggleMini} />
                 <NowPlaying
                   {...playerProps}
