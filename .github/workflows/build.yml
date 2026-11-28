@@ -44,6 +44,22 @@ jobs:
 
       - run: npm ci
 
+      # Licensed Persian heading font: decrypted only at build time so the
+      # font file itself is never published in this public repository.
+      - name: Decrypt licensed fonts
+        shell: bash
+        env:
+          DORAN_FONT_KEY: ${{ secrets.DORAN_FONT_KEY }}
+        run: |
+          if [ -n "$DORAN_FONT_KEY" ]; then
+            mkdir -p public/fonts
+            gpg --batch --yes --quiet --decrypt --passphrase "$DORAN_FONT_KEY" \
+              -o public/fonts/Doran-VF.woff2 fonts-private/Doran-VF.woff2.gpg
+            echo "Doran font decrypted"
+          else
+            echo "::warning::DORAN_FONT_KEY is not set; Persian headings fall back to Estedad"
+          fi
+
       - name: Build app
         uses: tauri-apps/tauri-action@v0
         env:

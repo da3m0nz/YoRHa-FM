@@ -4,3 +4,6 @@ src-tauri/target
 src-tauri/gen/schemas
 *.log
 .DS_Store
+
+# Licensed fonts: never commit the decrypted files
+public/fonts/Doran-VF.woff2

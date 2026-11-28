@@ -40,6 +40,17 @@
   --spot: rgb(255 255 255 / 0.13);
 }
 
+/* Doran (fontiran.com, licensed). The file is not in the repo: CI decrypts
+   fonts-private/Doran-VF.woff2.gpg with the DORAN_FONT_KEY secret. Without it,
+   headings fall back to Estedad. */
+@font-face {
+  font-family: "Doran";
+  src: url("/fonts/Doran-VF.woff2") format("woff2-variations");
+  font-weight: 100 950;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 :root {
   --sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
   --display: "Source Serif 4 Variable", "Estedad Variable", Georgia, serif;
@@ -47,7 +58,7 @@
 
 :root[lang="fa"] {
   --sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
-  --display: "Estedad Variable", "Source Serif 4 Variable", serif;
+  --display: "Doran", "Estedad Variable", "Source Serif 4 Variable", serif;
 }
 
 @layer base {

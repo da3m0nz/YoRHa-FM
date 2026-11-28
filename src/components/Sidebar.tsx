@@ -87,7 +87,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
             <Item
               key={c.id}
               active={filter === `country:${c.id}`}
-              icon={c.id === "US" ? <UsaIcon /> : <PersianIcon />}
+              icon={c.id === "US" ? <UsaIcon width={21} height={21} /> : <PersianIcon width={21} height={21} />}
               label={t(`country_${c.id}` as TKey)}
               onClick={() => onFilter(`country:${c.id}`)}
             />

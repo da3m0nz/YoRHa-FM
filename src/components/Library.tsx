@@ -287,7 +287,7 @@ export function Library(p: Props) {
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          {c.id === "US" ? <UsaIcon width={22} height={22} /> : <PersianIcon width={22} height={22} />}
+                          {c.id === "US" ? <UsaIcon width={30} height={30} /> : <PersianIcon width={30} height={30} />}
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-semibold">{t(`country_${c.id}` as TKey)}</span>
