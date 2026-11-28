@@ -59,8 +59,99 @@ function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?:
   );
 }
 
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return <h3 className="mb-3 font-serif text-lg font-medium">{children}</h3>;
+}
+
+interface TileProps {
+  s: Station;
+  current: string | null;
+  playing: boolean;
+  favorites: string[];
+  onSelect: (s: Station) => void;
+  onToggleFavorite: (id: string) => void;
+  onRemove: (s: Station) => void;
+}
+
+function StationTile({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+  const { t } = useI18n();
+  const current = s.id === currentId;
+  const fav = favorites.includes(s.id);
+  const artClass = cn(
+    "sheen w-full rounded-xl shadow-md shadow-stone-900/15 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent",
+    current && "outline-2 outline-offset-2 outline-accent",
+  );
+  return (
+    <li className="group relative">
+      <button
+        onClick={() => onSelect(s)}
+        className="flex w-full flex-col gap-2 text-start focus-visible:outline-none"
+        aria-current={current ? "true" : undefined}
+      >
+        {s.youtube ? (
+          <div className={cn(artClass, "relative aspect-video overflow-hidden bg-stone-900")}>
+            <img
+              src={`https://i.ytimg.com/vi/${s.youtube}/mqdefault.jpg`}
+              alt=""
+              draggable={false}
+              referrerPolicy="no-referrer"
+              className="size-full object-cover"
+              onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+            />
+            <span className="absolute start-2 bottom-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+              <span className="size-1.5 rounded-full bg-white" aria-hidden />
+              {t("live")}
+            </span>
+          </div>
+        ) : (
+          <StationArt station={s} className={cn(artClass, "aspect-square")} />
+        )}
+        <span className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-1.5 truncate text-sm font-medium">
+            {current && playing && <SpeakerWaveIcon width={14} height={14} className="shrink-0 text-accent" />}
+            <span className="truncate">{s.name}</span>
+          </span>
+          <span className="truncate text-sm text-stone-500 dark:text-stone-400">{s.youtube ? s.tagline || s.network : s.network}</span>
+        </span>
+      </button>
+      <button
+        onClick={() => onToggleFavorite(s.id)}
+        aria-label={fav ? t("unfavorite") : t("favorite")}
+        title={fav ? t("unfavorite") : t("favorite")}
+        aria-pressed={fav}
+        className={cn(
+          "absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white",
+          fav ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+        )}
+      >
+        <StarIcon filled={fav} width={15} height={15} />
+      </button>
+      {s.custom && (
+        <button
+          onClick={() => onRemove(s)}
+          aria-label={`${t("remove")} ${s.name}`}
+          title={t("removeStation")}
+          className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <CloseIcon width={14} height={14} />
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function Library(p: Props) {
   const { t, lang } = useI18n();
+  const radio = p.stations.filter((s) => !s.youtube);
+  const video = p.stations.filter((s) => s.youtube);
+  const tileProps = {
+    current: p.currentId,
+    playing: p.playing,
+    favorites: p.favorites,
+    onSelect: p.onSelect,
+    onToggleFavorite: p.onToggleFavorite,
+    onRemove: p.onRemove,
+  };
   return (
     <Tabs.Root value={p.tab} onValueChange={(v) => p.onTab(v as LibraryTab)} className="glass m-4 mt-3 flex min-h-0 flex-1 flex-col rounded-3xl pt-3">
       <Tabs.List className="relative z-0 mx-5 flex gap-1 border-b border-stone-900/10 pb-2 dark:border-white/10">
@@ -81,58 +172,28 @@ export function Library(p: Props) {
         {p.stations.length === 0 ? (
           <Empty>{t("noResults")}</Empty>
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
-            {p.stations.map((s) => {
-              const current = s.id === p.currentId;
-              const fav = p.favorites.includes(s.id);
-              return (
-                <li key={s.id} className="group relative">
-                  <button
-                    onClick={() => p.onSelect(s)}
-                    className="flex w-full flex-col gap-2 text-start focus-visible:outline-none"
-                    aria-current={current ? "true" : undefined}
-                  >
-                    <StationArt
-                      station={s}
-                      className={cn(
-                        "sheen aspect-square w-full rounded-xl shadow-md shadow-stone-900/15 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent",
-                        current && "outline-2 outline-offset-2 outline-accent",
-                      )}
-                    />
-                    <span className="flex min-w-0 flex-col">
-                      <span className="flex items-center gap-1.5 truncate text-sm font-medium">
-                        {current && p.playing && <SpeakerWaveIcon width={14} height={14} className="shrink-0 text-accent" />}
-                        <span className="truncate">{s.name}</span>
-                      </span>
-                      <span className="truncate text-sm text-stone-500 dark:text-stone-400">{s.network}</span>
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => p.onToggleFavorite(s.id)}
-                    aria-label={fav ? t("unfavorite") : t("favorite")}
-                    title={fav ? t("unfavorite") : t("favorite")}
-                    aria-pressed={fav}
-                    className={cn(
-                      "absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white",
-                      fav ? "opacity-100" : "opacity-0 group-hover:opacity-100",
-                    )}
-                  >
-                    <StarIcon filled={fav} width={15} height={15} />
-                  </button>
-                  {s.custom && (
-                    <button
-                      onClick={() => p.onRemove(s)}
-                      aria-label={`${t("remove")} ${s.name}`}
-                      title={t("removeStation")}
-                      className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
-                    >
-                      <CloseIcon width={14} height={14} />
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-col gap-6">
+            {radio.length > 0 && (
+              <section>
+                {video.length > 0 && <SectionTitle>{t("sectionRadio")}</SectionTitle>}
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
+                  {radio.map((s) => (
+                    <StationTile key={s.id} s={s} {...tileProps} />
+                  ))}
+                </ul>
+              </section>
+            )}
+            {video.length > 0 && (
+              <section>
+                {radio.length > 0 && <SectionTitle>{t("sectionVideo")}</SectionTitle>}
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-5">
+                  {video.map((s) => (
+                    <StationTile key={s.id} s={s} {...tileProps} />
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
         )}
       </Tabs.Panel>
 

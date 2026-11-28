@@ -7,11 +7,11 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 ## Features
 
 - **17 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza, Radio Paradise (Main and Mellow), and YouTube live streams (Claude FM, Lofi Girl, Lofi Girl Synthwave, Chillhop).
-- **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art.
+- **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art. They have their own section and a **Live Video** filter, separate from the radio stations.
 - **Add your own stations**: paste any YouTube link or direct audio stream URL.
 - **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.
 - **Focus timer (Pomodoro)**: focus and break cycles with adjustable lengths. During breaks the music can be lowered, paused or left alone; a chime and a system notification mark each transition. The countdown shows in the top bar, the mini player and the macOS menu bar.
-- **Ambient sounds**: rain, ocean, fireplace, keyboard typing and brown noise, each with its own level, mixed over the music. They're synthesized in code, so there are no audio files.
+- **Ambient sounds**: rain, ocean, fireplace, keyboard typing and brown noise, each with its own level, mixed over the music. Rain, fireplace and keyboard are real recordings (public domain / Creative Commons, see [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md)); ocean and brown noise are synthesized.
 - **Discord status**: shows the track you're listening to on your Discord profile (needs the Discord app running).
 - **Last.fm scrobbling**: connect your account in Settings; radio tracks are scrobbled after half the track or 4 minutes (90 seconds when the length is unknown). YouTube streams aren't scrobbled.
 - **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.

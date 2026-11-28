@@ -5,6 +5,14 @@ export type Lang = "en" | "fa";
 
 const en = {
   tagline: "Radio for deep work",
+  radioOnly: "Radio",
+  videoOnly: "Live Video",
+  sectionRadio: "Radio stations",
+  sectionVideo: "Live video · YouTube",
+  discordShowing: "Connected: your status is showing.",
+  discordNotFound: "Can't find the Discord app. Is it open on this computer?",
+  discordIdle: "Waiting for music to play.",
+  discordProblem: "Discord reported a problem:",
   settings: "Settings",
   integrations: "Integrations",
   discordTitle: "Discord status",
@@ -132,6 +140,14 @@ type Dict = typeof en;
 
 const fa: Dict = {
   tagline: "رادیو برای کار عمیق",
+  radioOnly: "رادیو",
+  videoOnly: "ویدیوی زنده",
+  sectionRadio: "ایستگاه‌های رادیو",
+  sectionVideo: "ویدیوی زنده · یوتیوب",
+  discordShowing: "متصل است: وضعیتت نمایش داده می‌شود.",
+  discordNotFound: "برنامه‌ی دیسکورد پیدا نشد. روی همین کامپیوتر باز است؟",
+  discordIdle: "منتظر پخش موزیک.",
+  discordProblem: "دیسکورد یک مشکل گزارش داد:",
   settings: "تنظیمات",
   integrations: "اتصال‌ها",
   discordTitle: "وضعیت دیسکورد",

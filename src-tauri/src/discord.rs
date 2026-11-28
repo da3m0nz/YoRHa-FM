@@ -4,7 +4,7 @@
 //! missing or restarting Discord never blocks the UI. Reconnects on its own.
 
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use discord_rich_presence::activity::{Activity, ActivityType, Assets, Button, StatusDisplayType, Timestamps};
@@ -30,7 +30,15 @@ pub struct Presence {
     button_url: Option<String>,
 }
 
-pub struct DiscordState(Mutex<Sender<Option<Presence>>>);
+pub struct DiscordState {
+    tx: Mutex<Sender<Option<Presence>>>,
+    /// What happened last, for the Settings window (e.g. "Discord isn't running").
+    status: Arc<Mutex<String>>,
+}
+
+fn set_status(status: &Arc<Mutex<String>>, text: impl Into<String>) {
+    *status.lock().unwrap() = text.into();
+}
 
 fn clip(s: &str, max: usize) -> String {
     // Discord rejects fields shorter than 2 or longer than 128 characters.
@@ -69,6 +77,8 @@ fn apply(client: &mut DiscordIpcClient, p: &Presence) -> Result<(), discord_rich
 
 pub fn start() -> DiscordState {
     let (tx, rx) = channel::<Option<Presence>>();
+    let status = Arc::new(Mutex::new("idle".to_string()));
+    let thread_status = status.clone();
     std::thread::Builder::new()
         .name("discord-presence".into())
         .spawn(move || {
@@ -89,18 +99,40 @@ pub fn start() -> DiscordState {
                 }
                 if client.is_none() && wanted.is_some() {
                     let mut c = DiscordIpcClient::new(CLIENT_ID);
-                    if c.connect().is_ok() {
-                        client = Some(c);
+                    match c.connect() {
+                        Ok(()) => client = Some(c),
+                        Err(e) => set_status(&thread_status, format!("not connected: {e}")),
                     }
                 }
-                let Some(c) = client.as_mut() else { continue };
+                let Some(c) = client.as_mut() else {
+                    if wanted.is_none() {
+                        dirty = false;
+                        set_status(&thread_status, "idle");
+                    }
+                    continue;
+                };
                 let result = match &wanted {
                     Some(p) => apply(c, p),
                     None => c.clear_activity(),
                 };
                 match result {
-                    Ok(()) => dirty = false,
-                    Err(_) => {
+                    Ok(()) => {
+                        dirty = false;
+                        // Discord answers every command; an ERROR event says why it was rejected.
+                        match c.recv() {
+                            Ok((_, reply)) if reply.get("evt").and_then(|e| e.as_str()) == Some("ERROR") => {
+                                let msg = reply
+                                    .pointer("/data/message")
+                                    .and_then(|m| m.as_str())
+                                    .unwrap_or("rejected by Discord");
+                                set_status(&thread_status, format!("error: {msg}"));
+                            }
+                            Ok(_) => set_status(&thread_status, if wanted.is_some() { "showing" } else { "cleared" }),
+                            Err(e) => set_status(&thread_status, format!("no reply: {e}")),
+                        }
+                    }
+                    Err(e) => {
+                        set_status(&thread_status, format!("disconnected: {e}"));
                         // Discord closed or restarted; reconnect on the next round.
                         let _ = c.close();
                         client = None;
@@ -112,11 +144,17 @@ pub fn start() -> DiscordState {
             }
         })
         .expect("spawn discord thread");
-    DiscordState(Mutex::new(tx))
+    DiscordState { tx: Mutex::new(tx), status }
 }
 
 /// Set (or with `None`, clear) the Discord status.
 #[tauri::command]
 pub fn discord_update(state: tauri::State<DiscordState>, presence: Option<Presence>) {
-    let _ = state.0.lock().unwrap().send(presence);
+    let _ = state.tx.lock().unwrap().send(presence);
+}
+
+/// Last connection result, for the Settings window.
+#[tauri::command]
+pub fn discord_status(state: tauri::State<DiscordState>) -> String {
+    state.status.lock().unwrap().clone()
 }

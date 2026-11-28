@@ -128,6 +128,40 @@ function LastfmControls({ enabled, onEnabled }: { enabled: boolean; onEnabled: (
   );
 }
 
+function DiscordStatus() {
+  const { t } = useI18n();
+  const [status, setStatus] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isTauri) return;
+    let alive = true;
+    const poll = () =>
+      import("@tauri-apps/api/core")
+        .then(({ invoke }) => invoke<string>("discord_status"))
+        .then((s) => alive && setStatus(s))
+        .catch(() => {});
+    poll();
+    const id = window.setInterval(poll, 2000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+  if (!status) return null;
+  const [text, tone] =
+    status === "showing"
+      ? [t("discordShowing"), "text-emerald-700 dark:text-emerald-400"]
+      : status === "idle" || status === "cleared"
+        ? [t("discordIdle"), "text-stone-500 dark:text-stone-400"]
+        : status.startsWith("not connected")
+          ? [t("discordNotFound"), "text-amber-700 dark:text-amber-400"]
+          : [`${t("discordProblem")} ${status}`, "text-red-600 dark:text-red-400"];
+  return (
+    <p className={`text-sm ${tone}`} role="status" title={status}>
+      {text}
+    </p>
+  );
+}
+
 export function SettingsDialog({ discord, onDiscord, lastfm, onLastfm }: Props) {
   const { t } = useI18n();
   const mod = isMac ? "⌘⌥" : "Ctrl+Alt+";
@@ -155,7 +189,9 @@ export function SettingsDialog({ discord, onDiscord, lastfm, onLastfm }: Props) 
                 <Switch.Thumb className={switchThumb} />
               </Switch.Root>
             }
-          />
+          >
+            {discord && <DiscordStatus />}
+          </Section>
           <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />
           </Section>

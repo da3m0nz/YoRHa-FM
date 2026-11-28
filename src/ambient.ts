@@ -1,11 +1,19 @@
 /**
- * Procedural ambient sounds. Every sound is synthesized into a short looping
- * buffer on first use (no audio files, nothing to license), then played
- * through its own gain node so the sounds can be mixed.
+ * Ambient sounds. Rain, fireplace and keyboard are real recordings
+ * (public domain / Creative Commons, see public/sounds/CREDITS.md); ocean and
+ * brown noise are synthesized. Each plays as a seamless loop through its own
+ * gain node so the sounds can be mixed.
  */
 
 export type AmbientId = "rain" | "waves" | "fire" | "keyboard" | "brown";
 export const AMBIENT_IDS: AmbientId[] = ["rain", "waves", "fire", "keyboard", "brown"];
+
+/** Sounds that come from recordings in public/sounds/<id>.mp3. */
+const RECORDED: Partial<Record<AmbientId, string>> = {
+  rain: "/sounds/rain.mp3",
+  fire: "/sounds/fire.mp3",
+  keyboard: "/sounds/keyboard.mp3",
+};
 
 const SR = 44100;
 
@@ -70,35 +78,10 @@ function brownNoise(sec: number, seed: number) {
   return d;
 }
 
-/** A short decaying click of filtered noise. */
-function addClick(d: Float32Array, at: number, amp: number, decay: number, tone: number, r: () => number) {
-  const len = Math.min(Math.floor(decay * 6 * SR), d.length - at);
-  let y = 0;
-  const a = Math.exp((-2 * Math.PI * tone) / SR);
-  for (let i = 0; i < len; i++) {
-    const env = Math.exp(-i / (decay * SR));
-    y = (1 - a) * (r() * 2 - 1) + a * y;
-    d[at + i] += y * env * amp;
-  }
-}
 
-const SYNTH: Record<AmbientId, () => Float32Array> = {
+const SYNTH: Partial<Record<AmbientId, () => Float32Array>> = {
   brown: () => makeLoopable(brownNoise(12, 1)),
 
-  rain: () => {
-    const r = rng(2);
-    const d = white(10 * SR, r);
-    highpass(d, 400);
-    lowpass(d, 5000);
-    lowpass(d, 7000);
-    for (let i = 0; i < d.length; i++) d[i] *= 0.35;
-    // Drops: many small, bright ticks.
-    for (let k = 0; k < 1800; k++) {
-      addClick(d, Math.floor(r() * (d.length - SR)), 0.3 + r() * 0.9, 0.002 + r() * 0.004, 3000 + r() * 4000, r);
-    }
-    normalize(d, 0.7);
-    return makeLoopable(d);
-  },
 
   waves: () => {
     // Swell period divides the loop length, so the loop stays in phase.
@@ -117,49 +100,14 @@ const SYNTH: Record<AmbientId, () => Float32Array> = {
     return makeLoopable(d);
   },
 
-  fire: () => {
-    const r = rng(5);
-    const d = brownNoise(10, 6);
-    for (let i = 0; i < d.length; i++) d[i] *= 0.5;
-    // Crackles: sparse, sharp, varied pops, sometimes in little clusters.
-    for (let k = 0; k < 260; k++) {
-      const at = Math.floor(r() * (d.length - SR));
-      const cluster = r() < 0.3 ? 2 + Math.floor(r() * 4) : 1;
-      for (let c = 0; c < cluster; c++) {
-        addClick(d, at + Math.floor(c * (0.01 + r() * 0.03) * SR), 0.6 + r() * 1.6, 0.0008 + r() * 0.002, 1500 + r() * 5000, r);
-      }
-    }
-    normalize(d, 0.75);
-    return makeLoopable(d);
-  },
 
-  keyboard: () => {
-    const r = rng(7);
-    const d = new Float32Array(12 * SR);
-    let t = 0.2;
-    while (t < 11.2) {
-      // A burst of typing, then a pause to think.
-      const keys = 4 + Math.floor(r() * 18);
-      for (let k = 0; k < keys && t < 11.2; k++) {
-        const space = r() < 0.15;
-        const at = Math.floor(t * SR);
-        addClick(d, at, space ? 1.1 : 0.7 + r() * 0.4, space ? 0.009 : 0.004 + r() * 0.002, space ? 900 : 2000 + r() * 2500, r);
-        // key release, quieter
-        addClick(d, at + Math.floor((0.05 + r() * 0.03) * SR), 0.3, 0.002, 3500, r);
-        t += 0.07 + r() * 0.11;
-      }
-      t += 0.25 + r() * 0.75;
-    }
-    lowpass(d, 9000);
-    normalize(d, 0.95);
-    return d;
-  },
 };
 
 class AmbientEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private nodes = new Map<AmbientId, { gain: GainNode; source: AudioBufferSourceNode }>();
+  private nodes = new Map<AmbientId, { gain: GainNode; source: AudioBufferSourceNode | null }>();
+  private levels = new Map<AmbientId, number>();
 
   private context() {
     if (!this.ctx) {
@@ -171,24 +119,79 @@ class AmbientEngine {
     return this.ctx;
   }
 
-  /** Set one sound's level (0–1). Starts it on first use, fades smoothly. */
+  /** Decode a recording and make its ends meet without a gap or click. */
+  private async loadRecording(ctx: AudioContext, url: string): Promise<Float32Array> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const decoded = await ctx.decodeAudioData(await res.arrayBuffer());
+    // Mix to mono at the context's rate.
+    const len = decoded.length;
+    const mono = new Float32Array(len);
+    for (let c = 0; c < decoded.numberOfChannels; c++) {
+      const ch = decoded.getChannelData(c);
+      for (let i = 0; i < len; i++) mono[i] += ch[i] / decoded.numberOfChannels;
+    }
+    // Trim encoder padding / silence at both ends.
+    const threshold = 0.002;
+    let a = 0;
+    let b = len;
+    while (a < len && Math.abs(mono[a]) < threshold) a++;
+    while (b > a && Math.abs(mono[b - 1]) < threshold) b--;
+    const trimmed = mono.subarray(a, b);
+    const rate = decoded.sampleRate;
+    const n = Math.min(Math.floor(1.5 * rate), Math.floor(trimmed.length / 4));
+    const out = trimmed.slice(0, trimmed.length - n);
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      // Equal-power cross-fade of the tail into the head.
+      out[i] = out[i] * Math.sin((t * Math.PI) / 2) + trimmed[trimmed.length - n + i] * Math.cos((t * Math.PI) / 2);
+    }
+    this.rates.set(url, rate);
+    return out;
+  }
+
+  private rates = new Map<string, number>();
+
+  private async startSound(id: AmbientId, gain: GainNode) {
+    const ctx = this.context();
+    let data: Float32Array;
+    let rate = SR;
+    const url = RECORDED[id];
+    try {
+      if (!url) throw new Error("synthesized");
+      data = await this.loadRecording(ctx, url);
+      rate = this.rates.get(url) ?? ctx.sampleRate;
+    } catch (err) {
+      // No recording (or it failed to load): fall back to the synthesized version, if any.
+      const synth = SYNTH[id];
+      if (!synth) throw err;
+      data = synth();
+    }
+    const buffer = ctx.createBuffer(1, data.length, rate);
+    buffer.getChannelData(0).set(data);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    // Start at a random point so the loop isn't obvious when toggled.
+    source.start(0, Math.random() * buffer.duration);
+    const node = this.nodes.get(id);
+    if (node) node.source = source;
+  }
+
+  /** Set one sound's level (0–1). Loads it on first use, fades smoothly. */
   setLevel(id: AmbientId, level: number) {
+    this.levels.set(id, level);
     if (level <= 0 && !this.nodes.has(id)) return;
     const ctx = this.context();
     let node = this.nodes.get(id);
     if (!node) {
-      const data = SYNTH[id]();
-      const buffer = ctx.createBuffer(1, data.length, SR);
-      buffer.getChannelData(0).set(data);
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
       const gain = ctx.createGain();
       gain.gain.value = 0;
-      source.connect(gain).connect(this.master!);
-      source.start();
-      node = { gain, source };
+      gain.connect(this.master!);
+      node = { gain, source: null };
       this.nodes.set(id, node);
+      this.startSound(id, gain).catch(() => this.nodes.delete(id));
     }
     // Perceptual curve: slider position squared.
     node.gain.gain.setTargetAtTime(level * level, ctx.currentTime, 0.15);

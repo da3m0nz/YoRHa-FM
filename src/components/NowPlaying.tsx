@@ -7,6 +7,7 @@ import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { Transport, Volume, iconButton } from "./Controls";
 import { MoreMenu } from "./MoreMenu";
+import { ytEngine } from "../youtube";
 import { HeartIcon, RadioIcon } from "./Icons";
 
 interface Props {
@@ -124,6 +125,7 @@ export function NowPlaying(p: Props) {
           {p.status === "error" && (
             <p className="flex items-center gap-3 pt-1 text-sm text-red-600 dark:text-red-400" role="alert">
               {s.youtube ? t("youtubeOffline") : t("streamFailed")}
+              {s.youtube && ytEngine.lastError && <span className="text-xs opacity-80">({ytEngine.lastError})</span>}
               <button onClick={p.onRetry} className="font-semibold underline underline-offset-2">
                 {t("retry")}
               </button>

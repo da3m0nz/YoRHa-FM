@@ -120,10 +120,21 @@ export default function App() {
   const q = query.trim().toLowerCase();
   const visibleStations = allStations.filter((s) => {
     if (filter === "favorites" && !favorites.includes(s.id)) return false;
-    if (filter !== "all" && filter !== "favorites" && !s.moods.includes(filter)) return false;
+    if (filter === "radio" && s.youtube) return false;
+    if (filter === "video" && !s.youtube) return false;
+    if (filter !== "all" && filter !== "favorites" && filter !== "radio" && filter !== "video" && !s.moods.includes(filter)) return false;
     return !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
   });
-  const listTitle = filter === "all" ? i18n.t("stations") : filter === "favorites" ? i18n.t("favorites") : i18n.t(moodKey(filter));
+  const listTitle =
+    filter === "all"
+      ? i18n.t("stations")
+      : filter === "favorites"
+        ? i18n.t("favorites")
+        : filter === "radio"
+          ? i18n.t("radioOnly")
+          : filter === "video"
+            ? i18n.t("videoOnly")
+            : i18n.t(moodKey(filter));
 
   const selectStation = useCallback(
     (s: Station) => {

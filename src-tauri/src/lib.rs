@@ -60,6 +60,7 @@ pub fn run() {
             icy::icy_title,
             tray::update_tray,
             discord::discord_update,
+            discord::discord_status,
             lastfm::lastfm_info,
             lastfm::lastfm_begin_auth,
             lastfm::lastfm_complete_auth,

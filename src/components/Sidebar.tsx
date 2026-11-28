@@ -3,9 +3,9 @@ import { MOODS, type Mood } from "../stations";
 import { moodKey, useI18n } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CloudIcon, CoffeeIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
-export type Filter = "all" | "favorites" | Mood;
+export type Filter = "all" | "radio" | "video" | "favorites" | Mood;
 
 const MOOD_ICONS: Record<Mood, ReactNode> = {
   focus: <FocusIcon />,
@@ -70,6 +70,8 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
         <h2 className="px-3 pt-2 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("library")}</h2>
         <ul className="flex flex-col gap-0.5">
           <Item active={filter === "all"} icon={<RadioIcon />} label={t("allStations")} onClick={() => onFilter("all")} />
+          <Item active={filter === "radio"} icon={<AntennaIcon />} label={t("radioOnly")} onClick={() => onFilter("radio")} />
+          <Item active={filter === "video"} icon={<VideoIcon />} label={t("videoOnly")} onClick={() => onFilter("video")} />
           <Item active={filter === "favorites"} icon={<StarIcon />} label={t("favorites")} onClick={() => onFilter("favorites")} />
           <Item active={false} icon={<PlusIcon />} label={t("addStation")} onClick={onAddStation} />
         </ul>

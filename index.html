@@ -4,6 +4,9 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Some radio servers (SomaFM) refuse requests that come from a localhost page.
+         The YouTube player gets its own referrer policy in youtube.ts. -->
+    <meta name="referrer" content="no-referrer" />
     <title>YoRHa FM</title>
   </head>
   <body>
