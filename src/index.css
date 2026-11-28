@@ -42,12 +42,12 @@
 
 :root {
   --sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
-  --display: "Source Serif 4 Variable", "Noto Naskh Arabic Variable", Georgia, serif;
+  --display: "Source Serif 4 Variable", "Estedad Variable", Georgia, serif;
 }
 
 :root[lang="fa"] {
   --sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
-  --display: "Noto Naskh Arabic Variable", "Source Serif 4 Variable", serif;
+  --display: "Estedad Variable", "Source Serif 4 Variable", serif;
 }
 
 @layer base {
