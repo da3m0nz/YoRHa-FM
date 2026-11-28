@@ -1,4 +1,4 @@
-export type Mood = "focus" | "lofi" | "jazz" | "synthwave" | "ambient" | "eclectic";
+export type Mood = "coding" | "focus" | "lofi" | "jazz" | "classical" | "hiphop" | "synthwave" | "ambient" | "noise" | "eclectic";
 
 export type MetaSource =
   | { type: "azuracast"; url: string }
@@ -25,6 +25,8 @@ export interface Station {
   glyph: string;
   /** Added by the user. */
   custom?: boolean;
+  /** Came from a live Radio Browser list (country sections). */
+  directory?: boolean;
 }
 
 const soma = (
@@ -67,6 +69,23 @@ const nightride = (
   glyph,
 });
 
+/**
+ * Stations picked from the Radio Browser directory (radio-browser.info):
+ * HTTPS streams that passed its latest availability check. Track titles come
+ * from the stream's own ICY metadata.
+ */
+const directory = (
+  id: string,
+  name: string,
+  network: string,
+  tagline: string,
+  moods: Mood[],
+  stream: string,
+  homepage: string,
+  color: string,
+  glyph: string,
+): Station => ({ id, name, network, tagline, moods, stream, meta: { type: "icy" }, homepage, color, glyph });
+
 const youtube = (
   id: string,
   videoId: string,
@@ -96,7 +115,7 @@ export const STATIONS: Station[] = [
     name: "Code Radio",
     network: "freeCodeCamp",
     tagline: "24/7 music designed for coding",
-    moods: ["focus", "lofi"],
+    moods: ["coding", "focus", "lofi"],
     stream: "https://coderadio-admin-v2.freecodecamp.org/listen/coderadio/radio.mp3",
     meta: {
       type: "azuracast",
@@ -107,17 +126,18 @@ export const STATIONS: Station[] = [
     glyph: "</>",
   },
   soma("groovesalad", "Groove Salad", "Ambient & downtempo beats and grooves", ["focus", "ambient"], "#2f8f62", "GS"),
-  soma("defcon", "DEF CON Radio", "Music for hacking", ["focus", "synthwave"], "#c8423a", "DC"),
+  soma("defcon", "DEF CON Radio", "Music for hacking", ["coding", "focus", "synthwave"], "#c8423a", "DC"),
   soma("fluid", "Fluid", "Instrumental hip-hop & future soul", ["lofi", "focus"], "#3f74c9", "FL"),
   soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient"], "#5458c0", "DS"),
   soma("dronezone", "Drone Zone", "Atmospheric textures with minimal beats", ["ambient", "focus"], "#33739a", "DZ"),
   soma("sonicuniverse", "Sonic Universe", "Eclectic, modern takes on jazz", ["jazz", "focus"], "#3d6fa8", "SU"),
   soma("bossa", "Bossa Beyond", "Laid-back bossa nova, samba and jazz", ["jazz", "lofi"], "#c08a3a", "BB"),
   soma("secretagent", "Secret Agent", "Lounge and spy jazz for stylish focus", ["jazz", "focus"], "#4a4a5e", "SA"),
+  soma("cliqhop", "cliqhop idm", "Blips and beeps over intelligent beats", ["coding", "focus"], "#2c8a7e", "CQ"),
   soma("vaporwaves", "Vaporwaves", "All vaporwave, all the time", ["synthwave", "lofi"], "#b8548d", "VW"),
   nightride("nightride", "Nightride FM", "Synthwave & retro electronic", ["synthwave"], "#b63b74", "NR"),
   nightride("chillsynth", "Chillsynth", "Chill synthwave & lofi synth", ["synthwave", "lofi"], "#7c5ac4", "CS"),
-  nightride("datawave", "Datawave", "Glitchy, data-driven electronica", ["synthwave", "focus"], "#23887c", "DW"),
+  nightride("datawave", "Datawave", "Glitchy, data-driven electronica", ["coding", "synthwave", "focus"], "#23887c", "DW"),
   {
     id: "plaza",
     name: "Nightwave Plaza",
@@ -154,13 +174,28 @@ export const STATIONS: Station[] = [
     color: "#c95b33",
     glyph: "RP",
   },
-  youtube("claude-fm", "tRsQsTMvPNg", "Claude FM", "YouTube", "Music for coding with Claude", ["focus", "lofi"], "#c4623f", "C"),
+  // Coding
+  directory("epic-workday", "Workday Lounge", "Epic Lounge", "Unobtrusive lounge for long work sessions", ["coding", "focus"], "https://stream.epic-lounge.com/workday-lounge", "https://www.epic-lounge.com/", "#4f6d7a", "WL"),
+  // Classical
+  directory("walm2", "WALM 2", "WALM", "Classical, warm and timeless (320k)", ["classical", "focus"], "https://icecast.walmradio.com:8443/walm2", "https://walmradio.com/", "#8a6d3b", "W2"),
+  directory("klassik-radio", "Klassik Radio", "Klassik Radio · Germany", "Classical, film scores and lounge classics", ["classical"], "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3", "https://www.klassikradio.de/", "#7a3b4f", "KR"),
+  directory("epic-classical", "Epic Classical", "Epic Classical", "Calm classical pieces for deep concentration", ["classical", "focus"], "https://stream.epic-classical.com/classical-music-for-sleep", "https://www.epic-classical.com/", "#5d4a8a", "EC"),
+  // Hip-hop
+  directory("ilove-rap", "US Rap & Hip-Hop", "I Love Radio", "US-only rap and hip-hop, non-stop", ["hiphop"], "https://ilm.stream12.radiohost.de/ilm_iloveusonlyrapradio_mp3-192", "https://www.iloveradio.de/", "#b33a3a", "HH"),
+  directory("ilove-chillhop", "I Love Chillhop", "I Love Radio", "Laid-back chillhop beats", ["hiphop", "lofi", "coding"], "https://ilm.stream12.radiohost.de/ilm_ilovechillhop_mp3-192", "https://www.iloveradio.de/", "#3a7bb3", "CH"),
+  directory("wefunk", "WEFUNK Radio", "WEFUNK", "Hip-hop and funk since 1996", ["hiphop", "eclectic"], "https://s-09.wefunkradio.com:8443/wefunk64.mp3", "https://www.wefunkradio.com/", "#c9772f", "WF"),
+  // Noise & nature
+  directory("brown-noise", "Brown Noise Radio", "Internet Radio", "Steady brown noise for focus", ["noise", "focus"], "https://uk1.internet-radio.com/proxy/brownnoise?mp=/stream;", "https://www.internet-radio.com/", "#6b4f3a", "BN"),
+  directory("mynoise-nature", "Pure Nature", "myNoise", "Natural soundscapes without music", ["noise", "ambient"], "https://purenature-mynoise.radioca.st/stream", "https://mynoise.net/", "#3f7a4f", "PN"),
+  directory("mynoise-zen", "Zen Garden", "myNoise", "Water, wind and gentle chimes", ["noise", "ambient"], "https://zengarden-mynoise.radioca.st/stream", "https://mynoise.net/", "#4f7a6d", "ZG"),
+  directory("nature-rain", "Rain", "Nature Radio", "Rainfall, all day", ["noise", "ambient"], "https://maggie.torontocast.com:2020/stream/natureradiorain", "https://natureradio.org/", "#3d5a80", "RN"),
+  youtube("claude-fm", "tRsQsTMvPNg", "Claude FM", "YouTube", "Music for coding with Claude", ["coding", "focus", "lofi"], "#c4623f", "C"),
   youtube("lofi-girl", "jfKfPfyJRdk", "Lofi Girl", "YouTube", "lofi hip hop radio, beats to relax/study to", ["lofi", "focus"], "#a0663c", "LG"),
   youtube("lofi-girl-synth", "4xDzrJKXOOY", "Synthwave Radio", "Lofi Girl · YouTube", "Synthwave beats to chill/game to", ["synthwave"], "#7b4fb8", "SR"),
   youtube("chillhop", "5yx6BWlEVcY", "Chillhop Radio", "YouTube", "Jazzy & lofi hip hop beats", ["lofi"], "#4f8a5b", "CH"),
 ];
 
-export const MOODS: Mood[] = ["focus", "lofi", "jazz", "synthwave", "ambient", "eclectic"];
+export const MOODS: Mood[] = ["coding", "focus", "lofi", "jazz", "classical", "hiphop", "synthwave", "ambient", "noise", "eclectic"];
 
 const YT_PATTERNS = [
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,

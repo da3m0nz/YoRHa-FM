@@ -1,14 +1,19 @@
 import type { ReactNode } from "react";
 import { MOODS, type Mood } from "../stations";
-import { moodKey, useI18n } from "../i18n";
+import { COUNTRY_LISTS } from "../radioBrowser";
+import { moodKey, useI18n, type TKey } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CodeIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
-export type Filter = "all" | "radio" | "video" | "favorites" | Mood;
+export type Filter = "all" | "radio" | "video" | "favorites" | Mood | `country:${string}`;
 
 const MOOD_ICONS: Record<Mood, ReactNode> = {
+  coding: <CodeIcon />,
   focus: <FocusIcon />,
+  classical: <ViolinIcon />,
+  hiphop: <HeadphonesIcon />,
+  noise: <LeafIcon />,
   lofi: <CoffeeIcon />,
   jazz: <SaxIcon />,
   synthwave: <SunsetIcon />,
@@ -80,6 +85,22 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
         <ul className="flex flex-col gap-0.5">
           {MOODS.map((m) => (
             <Item key={m} active={filter === m} icon={MOOD_ICONS[m]} label={t(moodKey(m))} onClick={() => onFilter(m)} />
+          ))}
+        </ul>
+        <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("countries")}</h2>
+        <ul className="flex flex-col gap-0.5">
+          {COUNTRY_LISTS.map((c) => (
+            <Item
+              key={c.id}
+              active={filter === `country:${c.id}`}
+              icon={
+                <span className="inline-flex h-[18px] w-[22px] items-center justify-center rounded-[4px] border border-current text-[9px] font-bold tracking-tight" dir="ltr">
+                  {c.code}
+                </span>
+              }
+              label={t(`country_${c.id}` as TKey)}
+              onClick={() => onFilter(`country:${c.id}`)}
+            />
           ))}
         </ul>
       </nav>

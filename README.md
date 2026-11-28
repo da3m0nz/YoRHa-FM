@@ -7,6 +7,10 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 ## Features
 
 - **17 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza, Radio Paradise (Main and Mellow), and YouTube live streams (Claude FM, Lofi Girl, Lofi Girl Synthwave, Chillhop).
+- **More moods**: Coding, Classical, Hip-Hop and Noise & Nature, with new stations picked from the Radio Browser directory (HTTPS streams that pass its availability checks).
+- **Countries**: live lists of the most popular working stations for the United States and Persian radio (stations in Iran plus Persian-language stations abroad), from [Radio Browser](https://www.radio-browser.info). Stations you play or star are kept in your library.
+- **Generated cover art** for every station without artwork, including ones you add: colours from the station, a motif from its mood.
+- **Remove any station** (built-in ones can be restored from Settings) and pick moods when adding your own.
 - **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art. They have their own section and a **Live Video** filter, separate from the radio stations.
 - **Add your own stations**: paste any YouTube link or direct audio stream URL.
 - **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.

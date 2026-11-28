@@ -21,7 +21,7 @@ export function RemoveStationDialog({ station, onCancel, onConfirm }: Props) {
               {t("removeStation")}: {station?.name}
             </AlertDialog.Title>
             <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">
-              {t("removeStationBody")}
+              {station?.custom ? t("removeStationBody") : t("removeStationBuiltinBody")}
             </AlertDialog.Description>
           </div>
           <div className="flex justify-end gap-2 pt-2">

@@ -25,6 +25,10 @@ interface Props {
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
+  /** Country sections load live; show their state. */
+  listStatus?: "idle" | "loading" | "error" | "ready";
+  listNote?: string;
+  onRetryList?: () => void;
   onUnlike: (t: LikedTrack) => void;
 }
 
@@ -126,16 +130,14 @@ function StationTile({ s, current: currentId, playing, favorites, onSelect, onTo
       >
         <StarIcon filled={fav} width={15} height={15} />
       </button>
-      {s.custom && (
-        <button
-          onClick={() => onRemove(s)}
-          aria-label={`${t("remove")} ${s.name}`}
-          title={t("removeStation")}
-          className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
-        >
-          <CloseIcon width={14} height={14} />
-        </button>
-      )}
+      <button
+        onClick={() => onRemove(s)}
+        aria-label={`${t("remove")} ${s.name}`}
+        title={t("removeStation")}
+        className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+      >
+        <CloseIcon width={14} height={14} />
+      </button>
     </li>
   );
 }
@@ -169,7 +171,24 @@ export function Library(p: Props) {
       </Tabs.List>
 
       <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
-        {p.stations.length === 0 ? (
+        {p.listNote && <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">{p.listNote}</p>}
+        {p.listStatus === "loading" ? (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5" aria-busy="true" aria-label={t("loadingStations")}>
+            {Array.from({ length: 12 }, (_, i) => (
+              <li key={i} className="flex flex-col gap-2">
+                <div className="aspect-square w-full rounded-xl bg-stone-900/[0.07] dark:bg-white/[0.07]" />
+                <div className="h-3.5 w-3/4 rounded bg-stone-900/[0.07] dark:bg-white/[0.07]" />
+              </li>
+            ))}
+          </ul>
+        ) : p.listStatus === "error" ? (
+          <div className="flex flex-col items-center gap-3 py-12 text-center">
+            <p className="text-sm text-stone-600 dark:text-stone-400">{t("couldNotLoad")}</p>
+            <button onClick={p.onRetryList} className="h-9 rounded-full bg-accent px-5 text-sm font-semibold text-white">
+              {t("retry")}
+            </button>
+          </div>
+        ) : p.stations.length === 0 ? (
           <Empty>{t("noResults")}</Empty>
         ) : (
           <div className="flex flex-col gap-6">

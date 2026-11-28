@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { STATIONS, type Station } from "./stations";
+import { STATIONS, type Mood, type Station } from "./stations";
 import { DICTS, I18nContext, localizeDigits, moodKey, type Lang, type TKey } from "./i18n";
 import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
@@ -27,6 +27,7 @@ import { useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
+import { useCountryStations } from "./useCountryStations";
 import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
@@ -51,8 +52,21 @@ export default function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<Station | null>(null);
 
-  const allStations = useMemo(() => [...STATIONS, ...customStations], [customStations]);
+  // Stations hidden by the user (built-in or directory ones; custom ones are deleted instead).
+  const [hiddenIds, setHiddenIds] = useLocalState<string[]>("yorha.hiddenStations", []);
+  // Country-list stations you've played or starred are kept in your library.
+  const [directoryStations, setDirectoryStations] = useLocalState<Station[]>("yorha.directoryStations", []);
+  const allStations = useMemo(() => {
+    const hidden = new Set(hiddenIds);
+    return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id));
+  }, [customStations, directoryStations, hiddenIds]);
   const station = useMemo(() => allStations.find((s) => s.id === lastStationId) ?? null, [allStations, lastStationId]);
+  const keepDirectoryStation = useCallback(
+    (s: Station) => {
+      if (s.directory) setDirectoryStations((list) => (list.some((x) => x.id === s.id) ? list : [...list, s]));
+    },
+    [setDirectoryStations],
+  );
   const [ambient, setAmbient] = useLocalState<Record<AmbientId, number>>(
     "yorha.ambient",
     Object.fromEntries(AMBIENT_IDS.map((id) => [id, 0])) as Record<AmbientId, number>,
@@ -125,12 +139,17 @@ export default function App() {
   const history = source.filter((tr) => trackKey(tr) !== trackKey(track)).slice(0, 30);
 
   const q = query.trim().toLowerCase();
-  const visibleStations = allStations.filter((s) => {
+  const countryId = filter.startsWith("country:") ? filter.slice("country:".length) : null;
+  const country = useCountryStations(countryId);
+  const matchesQuery = (s: Station) => !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
+  const visibleStations = countryId
+    ? country.stations.filter((s) => !hiddenIds.includes(s.id) && matchesQuery(s))
+    : allStations.filter((s) => {
     if (filter === "favorites" && !favorites.includes(s.id)) return false;
     if (filter === "radio" && s.youtube) return false;
     if (filter === "video" && !s.youtube) return false;
-    if (filter !== "all" && filter !== "favorites" && filter !== "radio" && filter !== "video" && !s.moods.includes(filter)) return false;
-    return !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
+    if (filter !== "all" && filter !== "favorites" && filter !== "radio" && filter !== "video" && !s.moods.includes(filter as Mood)) return false;
+    return matchesQuery(s);
   });
   const listTitle =
     filter === "all"
@@ -141,22 +160,28 @@ export default function App() {
           ? i18n.t("radioOnly")
           : filter === "video"
             ? i18n.t("videoOnly")
-            : i18n.t(moodKey(filter));
+            : countryId
+              ? i18n.t(`country_${countryId}` as TKey)
+              : i18n.t(moodKey(filter as Mood));
 
   const selectStation = useCallback(
     (s: Station) => {
+      keepDirectoryStation(s);
       setLastStationId(s.id);
       player.play(s);
     },
-    [player, setLastStationId],
+    [player, setLastStationId, keepDirectoryStation],
   );
 
   const step = useCallback(
     (d: 1 | -1) => {
-      const idx = station ? allStations.findIndex((s) => s.id === station.id) : -1;
-      selectStation(allStations[(idx + d + allStations.length) % allStations.length]);
+      // Step through the list on screen when the current station is in it, otherwise the whole library.
+      const list = station && visibleStations.some((s) => s.id === station.id) ? visibleStations : allStations;
+      if (!list.length) return;
+      const idx = station ? list.findIndex((s) => s.id === station.id) : -1;
+      selectStation(list[(idx + d + list.length) % list.length]);
     },
-    [station, selectStation, allStations],
+    [station, selectStation, allStations, visibleStations],
   );
 
   const toggle = useCallback(() => {
@@ -179,7 +204,9 @@ export default function App() {
       player.stop();
       setLastStationId(null);
     }
-    setCustomStations((list) => list.filter((x) => x.id !== s.id));
+    if (s.custom) setCustomStations((list) => list.filter((x) => x.id !== s.id));
+    else setHiddenIds((ids) => (ids.includes(s.id) ? ids : [...ids, s.id]));
+    setDirectoryStations((list) => list.filter((x) => x.id !== s.id));
     setFavorites((f) => f.filter((id) => id !== s.id));
     setRemoving(null);
   };
@@ -402,6 +429,8 @@ export default function App() {
                       onMiniAutoHide={setMiniAutoHide}
                       miniOpacity={miniOpacity}
                       onMiniOpacity={setMiniOpacity}
+                      hiddenCount={hiddenIds.length}
+                      onRestoreHidden={() => setHiddenIds([])}
                       discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
                 />
                 <NowPlaying
@@ -442,7 +471,14 @@ export default function App() {
                   liked={liked}
                   onSelect={selectStation}
                   onRemove={setRemoving}
-                  onToggleFavorite={(id) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
+                  listStatus={countryId ? country.status : undefined}
+                  listNote={countryId ? i18n.t("fromDirectory") : undefined}
+                  onRetryList={country.retry}
+                  onToggleFavorite={(id) => {
+                    const s = visibleStations.find((x) => x.id === id);
+                    if (s) keepDirectoryStation(s);
+                    setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+                  }}
                   onUnlike={(t) => setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)))}
                 />
               </main>

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { customStation, type Station } from "../stations";
-import { useI18n } from "../i18n";
+import { customStation, MOODS, type Mood, type Station } from "../stations";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { Toggle } from "@base-ui/react/toggle";
+import { moodKey, useI18n } from "../i18n";
 
 interface Props {
   open: boolean;
@@ -25,11 +27,13 @@ export function AddStationDialog({ open, onOpenChange, onAdd }: Props) {
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [error, setError] = useState(false);
+  const [moods, setMoods] = useState<Mood[]>([]);
 
   const reset = () => {
     setName("");
     setLink("");
     setError(false);
+    setMoods([]);
   };
 
   const submit = (e: React.FormEvent) => {
@@ -39,7 +43,7 @@ export function AddStationDialog({ open, onOpenChange, onAdd }: Props) {
       setError(true);
       return;
     }
-    onAdd(station);
+    onAdd({ ...station, moods });
     reset();
     onOpenChange(false);
   };
@@ -85,6 +89,20 @@ export function AddStationDialog({ open, onOpenChange, onAdd }: Props) {
                 </span>
               )}
             </label>
+            <div className="flex flex-col gap-1.5 text-sm font-medium">
+              {t("stationMoods")}
+              <ToggleGroup multiple value={moods} onValueChange={(v) => setMoods(v as Mood[])} className="flex flex-wrap gap-1.5">
+                {MOODS.map((m) => (
+                  <Toggle
+                    key={m}
+                    value={m}
+                    className="h-7 rounded-full border border-stone-900/15 px-3 text-xs font-normal text-stone-600 hover:border-stone-900/30 focus-visible:outline-2 focus-visible:outline-accent data-pressed:border-accent data-pressed:bg-accent data-pressed:text-white dark:border-white/20 dark:text-stone-300"
+                  >
+                    {t(moodKey(m))}
+                  </Toggle>
+                ))}
+              </ToggleGroup>
+            </div>
             <div className="flex justify-end gap-2 pt-2">
               <Dialog.Close className={buttonSecondary}>{t("cancel")}</Dialog.Close>
               <button type="submit" className={buttonPrimary}>

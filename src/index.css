@@ -182,3 +182,10 @@
     fill 500ms ease,
     stroke 500ms ease !important;
 }
+
+/* Vazirmatn's tabular figures are very wide (every Persian digit as wide as the widest),
+   which made "۲۵" look like "۲ ۵". Persian text uses its normal, proportional digits;
+   timer boxes keep a fixed width so nothing moves. */
+:root[lang="fa"] .tabular-nums {
+  font-variant-numeric: normal;
+}

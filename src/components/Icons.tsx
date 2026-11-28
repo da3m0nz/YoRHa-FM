@@ -224,3 +224,33 @@ export const SaxIcon = (p: P) => (
     <path d="M3.75 15h3" />
   </svg>
 );
+export const CodeIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+  </svg>
+);
+export const ViolinIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 20.5c-2.5 0-4.5-1.6-4.5-4 0-1.6 1-2.5 1-3.5S4.8 11.2 4.8 10c0-2 1.7-3.5 4.2-3.5s4.2 1.5 4.2 3.5c0 1.2-.7 2-.7 3s1 1.9 1 3.5c0 2.4-2 4-4.5 4z" transform="rotate(35 9 13.5)" />
+    <path d="m13.5 9.5 6-6M18 3l3 3M8.5 14.5l1 1" />
+  </svg>
+);
+export const HeadphonesIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+    <rect x="3" y="14" width="5" height="7" rx="2" />
+    <rect x="16" y="14" width="5" height="7" rx="2" />
+  </svg>
+);
+export const LeafIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15z" />
+    <path d="M5 19 13 11" />
+  </svg>
+);
+export const GlobeSmallIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z" />
+  </svg>
+);

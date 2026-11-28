@@ -24,6 +24,8 @@ interface Props {
   onMiniAutoHide: (v: boolean) => void;
   miniOpacity: number;
   onMiniOpacity: (v: number) => void;
+  hiddenCount: number;
+  onRestoreHidden: () => void;
   discord: boolean;
   onDiscord: (v: boolean) => void;
   lastfm: boolean;
@@ -217,6 +219,8 @@ export function SettingsDialog({
   onMiniAutoHide,
   miniOpacity,
   onMiniOpacity,
+  hiddenCount,
+  onRestoreHidden,
   discord,
   onDiscord,
   lastfm,
@@ -299,6 +303,19 @@ export function SettingsDialog({
               </div>
             </div>
           </section>
+          <Section
+            title={t("removedStations")}
+            body={t("removedStationsBody")}
+            action={
+              hiddenCount > 0 ? (
+                <button className={buttonSecondary + " shrink-0 whitespace-nowrap"} onClick={onRestoreHidden}>
+                  {t("restoreAll")} ({num(hiddenCount)})
+                </button>
+              ) : (
+                <span className="shrink-0 text-sm text-stone-500 dark:text-stone-400">{t("noneRemoved")}</span>
+              )
+            }
+          />
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("integrations")}</h2>
           <Section
             title={t("discordTitle")}
