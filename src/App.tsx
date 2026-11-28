@@ -12,7 +12,7 @@ import { setMiniWindow } from "./platform";
 import { Sidebar, type Filter } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { NowPlaying } from "./components/NowPlaying";
-import { Library, type LibraryTab, type LikedTrack } from "./components/Library";
+import { Library, type LibraryTab, type LikedTrack, type StationView } from "./components/Library";
 import { MiniPlayer } from "./components/MiniPlayer";
 import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
@@ -56,6 +56,9 @@ export default function App() {
   // Stations hidden by the user (built-in or directory ones; custom ones are deleted instead).
   const [hiddenIds, setHiddenIds] = useLocalState<string[]>("yorha.hiddenStations", []);
   // Country-list stations you've played or starred are kept in your library.
+  // Display mode, remembered separately for the library and for (long) country lists.
+  const [libraryView, setLibraryView] = useLocalState<StationView>("yorha.view", "grid");
+  const [countryView, setCountryView] = useLocalState<StationView>("yorha.countryView", "list");
   const [directoryStations, setDirectoryStations] = useLocalState<Station[]>("yorha.directoryStations", []);
   const allStations = useMemo(() => {
     const hidden = new Set(hiddenIds);
@@ -478,6 +481,8 @@ export default function App() {
                     setFilter(`country:${id}`);
                     setTab("stations");
                   }}
+                  view={countryId ? countryView : libraryView}
+                  onView={countryId ? setCountryView : setLibraryView}
                   listStatus={countryId ? country.status : undefined}
                   listNote={countryId ? i18n.t("fromDirectory") : undefined}
                   onRetryList={country.retry}

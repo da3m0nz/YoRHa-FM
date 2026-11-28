@@ -6,10 +6,13 @@ import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { searchLinks } from "./MoreMenu";
-import { CloseIcon, HeartIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CloseIcon, GridIcon, HeartIcon, ListIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { Toggle } from "@base-ui/react/toggle";
 
 export type LikedTrack = Track & { station: string; likedAt: number };
 export type LibraryTab = "stations" | "history" | "liked";
+export type StationView = "grid" | "list";
 
 interface Props {
   tab: LibraryTab;
@@ -31,6 +34,9 @@ interface Props {
   onRetryList?: () => void;
   /** On the Radio page: shortcuts to the country lists. */
   countries?: { id: string; code: string }[];
+  /** Cards with artwork, or a compact text list. */
+  view: StationView;
+  onView: (v: StationView) => void;
   onOpenCountry?: (id: string) => void;
   onUnlike: (t: LikedTrack) => void;
 }
@@ -145,6 +151,47 @@ function StationTile({ s, current: currentId, playing, favorites, onSelect, onTo
   );
 }
 
+/** Compact text row: name, where it's from, tags. No artwork, so long lists stay light. */
+function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+  const { t } = useI18n();
+  const current = s.id === currentId;
+  const fav = favorites.includes(s.id);
+  const small =
+    "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-stone-500 opacity-0 transition-opacity hover:bg-stone-900/5 hover:text-stone-900 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
+  return (
+    <li className={cn("group flex items-center gap-2 rounded-xl pe-1.5 transition-colors hover:bg-white/50 dark:hover:bg-white/5", current && "bg-accent/10 hover:bg-accent/15 dark:bg-accent/15")}>
+      <button
+        onClick={() => onSelect(s)}
+        aria-current={current ? "true" : undefined}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-start focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className={cn("size-2 shrink-0 rounded-full", current ? (playing ? "bg-red-500" : "bg-accent") : "bg-stone-900/15 dark:bg-white/20")} aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={cn("truncate text-sm font-medium rtl:text-right", current && "text-accent")} dir="auto">
+            {s.name}
+          </span>
+          <span className="truncate text-xs text-stone-500 rtl:text-right dark:text-stone-400" dir="auto">
+            {[s.network, s.tagline].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+        {current && playing && <SpeakerWaveIcon width={15} height={15} className="shrink-0 text-accent" />}
+      </button>
+      <button
+        onClick={() => onToggleFavorite(s.id)}
+        aria-pressed={fav}
+        aria-label={fav ? t("unfavorite") : t("favorite")}
+        title={fav ? t("unfavorite") : t("favorite")}
+        className={cn(small, fav && "text-amber-500 opacity-100 hover:text-amber-500 dark:text-amber-400")}
+      >
+        <StarIcon filled={fav} width={15} height={15} />
+      </button>
+      <button onClick={() => onRemove(s)} aria-label={`${t("remove")} ${s.name}`} title={t("removeStation")} className={small}>
+        <CloseIcon width={13} height={13} />
+      </button>
+    </li>
+  );
+}
+
 export function Library(p: Props) {
   const { t, lang, num } = useI18n();
   const radio = p.stations.filter((s) => !s.youtube);
@@ -170,12 +217,46 @@ export function Library(p: Props) {
           {t("liked")}
           {p.liked.length > 0 && <span className="text-xs text-stone-500 tabular-nums">{num(p.liked.length)}</span>}
         </Tabs.Tab>
+        {p.tab === "stations" && (
+          <ToggleGroup
+            aria-label={t("viewMode")}
+            value={[p.view]}
+            onValueChange={(v) => v[0] && p.onView(v[0] as StationView)}
+            className="ms-auto flex items-center gap-0.5 rounded-lg bg-stone-900/5 p-0.5 dark:bg-white/10"
+          >
+            {(
+              [
+                ["grid", <GridIcon width={15} height={15} />, t("viewGrid")],
+                ["list", <ListIcon width={15} height={15} />, t("viewList")],
+              ] as const
+            ).map(([v, icon, label]) => (
+              <Toggle
+                key={v}
+                value={v}
+                aria-label={label}
+                title={label}
+                className="inline-flex size-7 items-center justify-center rounded-md text-stone-500 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent data-pressed:bg-white data-pressed:text-stone-900 data-pressed:shadow-sm dark:text-stone-400 dark:hover:text-white dark:data-pressed:bg-white/15 dark:data-pressed:text-white"
+              >
+                {icon}
+              </Toggle>
+            ))}
+          </ToggleGroup>
+        )}
         <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-white/70 shadow-sm transition-[translate,width] duration-200 ease-out dark:bg-white/10" />
       </Tabs.List>
 
       <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
         {p.listNote && <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">{p.listNote}</p>}
-        {p.listStatus === "loading" ? (
+        {p.listStatus === "loading" && p.view === "list" ? (
+          <ul className="flex flex-col gap-1" aria-busy="true" aria-label={t("loadingStations")}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <li key={i} className="flex flex-col gap-1.5 px-3 py-2.5">
+                <div className="h-3.5 w-1/3 rounded bg-stone-900/[0.07] dark:bg-white/[0.07]" />
+                <div className="h-3 w-1/2 rounded bg-stone-900/[0.05] dark:bg-white/[0.05]" />
+              </li>
+            ))}
+          </ul>
+        ) : p.listStatus === "loading" ? (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5" aria-busy="true" aria-label={t("loadingStations")}>
             {Array.from({ length: 12 }, (_, i) => (
               <li key={i} className="flex flex-col gap-2">
@@ -221,21 +302,37 @@ export function Library(p: Props) {
             {radio.length > 0 && (
               <section>
                 {video.length > 0 && <SectionTitle>{t("sectionRadio")}</SectionTitle>}
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
-                  {radio.map((s) => (
-                    <StationTile key={s.id} s={s} {...tileProps} />
-                  ))}
-                </ul>
+                {p.view === "list" ? (
+                  <ul className="flex flex-col gap-0.5">
+                    {radio.map((s) => (
+                      <StationRow key={s.id} s={s} {...tileProps} />
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
+                    {radio.map((s) => (
+                      <StationTile key={s.id} s={s} {...tileProps} />
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
             {video.length > 0 && (
               <section>
                 {radio.length > 0 && <SectionTitle>{t("sectionVideo")}</SectionTitle>}
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-5">
-                  {video.map((s) => (
-                    <StationTile key={s.id} s={s} {...tileProps} />
-                  ))}
-                </ul>
+                {p.view === "list" ? (
+                  <ul className="flex flex-col gap-0.5">
+                    {video.map((s) => (
+                      <StationRow key={s.id} s={s} {...tileProps} />
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-5">
+                    {video.map((s) => (
+                      <StationTile key={s.id} s={s} {...tileProps} />
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
           </div>
