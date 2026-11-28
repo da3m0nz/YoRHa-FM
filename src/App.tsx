@@ -25,6 +25,7 @@ import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
 import { MINI_OPACITY_MIN, notify } from "./platform";
 import { useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
+import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
 import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
@@ -197,6 +198,18 @@ export default function App() {
     setAmbient((a) => ({ ...a, [id]: level }));
     ambientEngine.setLevel(id, level);
   };
+  // Quick toggles remember the last level you set, so switching back on restores it.
+  const [ambientLast, setAmbientLast] = useLocalState<Partial<Record<AmbientId, number>>>("yorha.ambientLast", {});
+  const toggleAmbient = (id: AmbientId) => {
+    const level = ambient[id] ?? 0;
+    if (level > 0) {
+      setAmbientLast((m) => ({ ...m, [id]: level }));
+      setAmbientLevel(id, 0);
+    } else {
+      setAmbientLevel(id, ambientLast[id] || 0.5);
+    }
+  };
+  const favoriteStations = favorites.map((id) => allStations.find((s) => s.id === id)).filter((s): s is Station => !!s);
   const timerText = pomodoro.started ? localizeDigits(fmtClock(pomodoro.left), lang) : null;
 
   // Discord status and Last.fm scrobbling.
@@ -414,6 +427,19 @@ export default function App() {
                   onMute={() => setMuted((m) => !m)}
                   onLike={toggleLike}
                   onRetry={() => station && player.play(station)}
+                  quick={
+                    <QuickStrip
+                      favorites={favoriteStations}
+                      currentId={station?.id ?? null}
+                      onSelect={selectStation}
+                      onShowFavorites={() => {
+                        setFilter("favorites");
+                        setTab("stations");
+                      }}
+                      ambient={ambient}
+                      onToggleAmbient={toggleAmbient}
+                    />
+                  }
                   onStart={() => selectStation(STATIONS[0])}
                 />
                 <Library

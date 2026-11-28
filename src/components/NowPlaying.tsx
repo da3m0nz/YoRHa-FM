@@ -29,6 +29,8 @@ interface Props {
   onLike: () => void;
   onRetry: () => void;
   onStart: () => void;
+  /** Rendered between the volume control and the like / more buttons. */
+  quick?: React.ReactNode;
 }
 
 export function NowPlaying(p: Props) {
@@ -129,12 +131,15 @@ export function NowPlaying(p: Props) {
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+      {/* Size container: the quick strip and listener count drop out as space runs out. */}
+      <div className="@container mt-5">
+        <div className="flex items-center gap-x-5 gap-y-3">
         <Transport status={p.status} active={p.active} onToggle={p.onToggle} onPrev={p.onPrev} onNext={p.onNext} />
         <Volume volume={p.volume} muted={p.muted} onVolume={p.onVolume} onMute={p.onMute} />
-        <div className="ms-auto flex items-center gap-1">
+        {p.quick}
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {p.np?.listeners !== undefined && (
-            <span className="me-2 text-xs text-stone-500 tabular-nums dark:text-stone-400">
+            <span className="me-2 text-xs whitespace-nowrap text-stone-500 tabular-nums @max-[860px]:hidden dark:text-stone-400">
               {num(p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US"))} {t("listeners")}
             </span>
           )}
@@ -150,6 +155,7 @@ export function NowPlaying(p: Props) {
             </button>
           )}
           <MoreMenu station={s} track={track} />
+        </div>
         </div>
       </div>
     </section>

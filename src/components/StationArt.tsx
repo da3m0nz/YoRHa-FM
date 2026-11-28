@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Station } from "../stations";
 import { cn } from "../cn";
 
@@ -13,13 +14,16 @@ interface Props {
 
 /** Cover art when available, otherwise a flat tile in the station's color. */
 export function StationArt({ station, src, size = "md", className }: Props) {
+  // If the image can't load (offline, blocked), fall back to the station's own tile.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed === src) src = undefined;
   return (
     <div
       className={cn("relative shrink-0 overflow-hidden rounded-md bg-stone-200 dark:bg-stone-800", className)}
       style={src ? undefined : { backgroundColor: station.color }}
     >
       {src ? (
-        <img src={src} alt="" draggable={false} className="size-full object-cover" />
+        <img src={src} alt="" draggable={false} className="size-full object-cover" onError={() => setFailed(src ?? null)} />
       ) : (
         <div className="flex size-full items-center justify-center">
           <span dir="ltr" className={cn("font-semibold text-white/90", GLYPH_SIZE[size])}>

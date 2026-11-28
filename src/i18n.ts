@@ -5,6 +5,9 @@ export type Lang = "en" | "fa";
 
 const en = {
   tagline: "Radio for deep work",
+  quickFavorites: "Favorite stations",
+  quickAmbient: "Ambient sounds",
+  pinFavoritesHint: "Star stations to pin them here",
   miniPlayerSettings: "Mini player",
   miniAutoHide: "Hide automatically",
   miniAutoHideBody: "Fades out 5 seconds after the track changes or the pointer leaves it; reappears on hover.",
@@ -153,6 +156,9 @@ type Dict = typeof en;
 
 const fa: Dict = {
   tagline: "رادیو برای کار عمیق",
+  quickFavorites: "ایستگاه‌های محبوب",
+  quickAmbient: "صداهای محیطی",
+  pinFavoritesHint: "به ایستگاه‌ها ستاره بزن تا اینجا بیایند",
   miniPlayerSettings: "مینی‌پلیر",
   miniAutoHide: "مخفی شدن خودکار",
   miniAutoHideBody: "۵ ثانیه بعد از عوض شدن آهنگ یا رفتن موس از رویش محو می‌شود و با بردن موس رویش دوباره ظاهر می‌شود.",
