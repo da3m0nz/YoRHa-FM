@@ -34,7 +34,9 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
-        .hidden_title(true);
+        .hidden_title(true)
+        // Sit the traffic lights inside the sidebar's header, clear of its rounded corner.
+        .traffic_light_position(tauri::LogicalPosition::new(24.0, 26.0));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false);
 

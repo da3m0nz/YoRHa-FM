@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Switch } from "@base-ui/react/switch";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { Toggle } from "@base-ui/react/toggle";
+import type { ThemeSetting } from "../useTheme";
+import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
 import { isMac, isTauri, openExternal } from "../platform";
 import { lastfmApi, type LastfmInfo } from "../useIntegrations";
@@ -9,6 +13,10 @@ import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
 
 interface Props {
+  theme: ThemeSetting;
+  onTheme: (t: ThemeSetting) => void;
+  lang: Lang;
+  onLang: (l: Lang) => void;
   discord: boolean;
   onDiscord: (v: boolean) => void;
   lastfm: boolean;
@@ -37,12 +45,16 @@ function Section({ title, body, action, children }: { title: string; body: strin
 function LastfmControls({ enabled, onEnabled }: { enabled: boolean; onEnabled: (v: boolean) => void }) {
   const { t } = useI18n();
   const [info, setInfo] = useState<LastfmInfo | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    lastfmApi.info().then((i) => setInfo(i ?? null)).catch(() => setInfo(null));
+    lastfmApi
+      .info()
+      .then((i) => setInfo(i ?? null))
+      .catch((e) => setLoadError(String(e)));
   }, []);
 
   const run = async (fn: () => Promise<void>) => {
@@ -58,6 +70,12 @@ function LastfmControls({ enabled, onEnabled }: { enabled: boolean; onEnabled: (
   };
 
   if (!isTauri) return <p className="text-sm text-stone-500">{t("desktopOnly")}</p>;
+  if (loadError)
+    return (
+      <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        {t("lastfmError")} {loadError}
+      </p>
+    );
   if (!info) return null;
   if (!info.available) return <p className="text-sm text-stone-500 dark:text-stone-400">{t("lastfmUnavailable")}</p>;
 
@@ -162,7 +180,28 @@ function DiscordStatus() {
   );
 }
 
-export function SettingsDialog({ discord, onDiscord, lastfm, onLastfm }: Props) {
+function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+  return (
+    <ToggleGroup
+      aria-label={label}
+      value={[value]}
+      onValueChange={(v) => v[0] && onChange(v[0] as T)}
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-stone-900/5 p-1 dark:bg-white/10"
+    >
+      {options.map(([v, text]) => (
+        <Toggle
+          key={v}
+          value={v}
+          className="h-8 rounded-md px-3 text-sm text-stone-600 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent data-pressed:bg-white data-pressed:font-medium data-pressed:text-stone-900 data-pressed:shadow-sm dark:text-stone-300 dark:hover:text-white dark:data-pressed:bg-white/15 dark:data-pressed:text-white"
+        >
+          {text}
+        </Toggle>
+      ))}
+    </ToggleGroup>
+  );
+}
+
+export function SettingsDialog({ theme, onTheme, lang, onLang, discord, onDiscord, lastfm, onLastfm }: Props) {
   const { t } = useI18n();
   const mod = isMac ? "⌘⌥" : "Ctrl+Alt+";
   const shortcuts: [string, string][] = [
@@ -179,8 +218,36 @@ export function SettingsDialog({ discord, onDiscord, lastfm, onLastfm }: Props) 
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdrop} />
         <Dialog.Popup className={dialogPopup + " max-h-[calc(100dvh-3rem)] w-[30rem] overflow-y-auto"}>
-          <Dialog.Title className="font-serif text-2xl font-medium">{t("settings")}</Dialog.Title>
-          <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("integrations")}</h2>
+          <Dialog.Title className="text-2xl font-semibold">{t("settings")}</Dialog.Title>
+          <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appearance")}</h2>
+          <section className="flex flex-col gap-3 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-sm font-semibold">{t("themeLabel")}</span>
+              <Segmented
+                label={t("themeLabel")}
+                value={theme}
+                onChange={onTheme}
+                options={[
+                  ["system", t("theme_system")],
+                  ["light", t("theme_light")],
+                  ["dark", t("theme_dark")],
+                ]}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-sm font-semibold">{t("languageLabel")}</span>
+              <Segmented
+                label={t("languageLabel")}
+                value={lang}
+                onChange={onLang}
+                options={[
+                  ["en", "English"],
+                  ["fa", "فارسی"],
+                ]}
+              />
+            </div>
+          </section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("integrations")}</h2>
           <Section
             title={t("discordTitle")}
             body={isTauri ? t("discordBody") : t("desktopOnly")}

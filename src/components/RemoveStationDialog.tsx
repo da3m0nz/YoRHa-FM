@@ -17,7 +17,7 @@ export function RemoveStationDialog({ station, onCancel, onConfirm }: Props) {
         <AlertDialog.Backdrop className={dialogBackdrop} />
         <AlertDialog.Popup className={dialogPopup}>
           <div className="flex flex-col gap-1">
-            <AlertDialog.Title className="font-serif text-2xl font-medium">
+            <AlertDialog.Title className="text-2xl font-semibold">
               {t("removeStation")}: {station?.name}
             </AlertDialog.Title>
             <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">

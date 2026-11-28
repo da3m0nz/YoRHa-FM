@@ -3,13 +3,14 @@ import { MOODS, type Mood } from "../stations";
 import { moodKey, useI18n } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
 export type Filter = "all" | "radio" | "video" | "favorites" | Mood;
 
 const MOOD_ICONS: Record<Mood, ReactNode> = {
   focus: <FocusIcon />,
   lofi: <CoffeeIcon />,
+  jazz: <SaxIcon />,
   synthwave: <SunsetIcon />,
   ambient: <CloudIcon />,
   eclectic: <ShuffleIcon />,
@@ -49,7 +50,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
     <aside className="glass m-2 me-0 flex w-60 shrink-0 flex-col rounded-2xl">
       <div className={cn("flex h-13 shrink-0 items-center px-5", isMac && "justify-end")} data-tauri-drag-region>
         {!isMac && (
-          <span className="font-serif text-xl font-medium" dir="ltr" data-tauri-drag-region>
+          <span className="text-xl font-semibold" dir="ltr" data-tauri-drag-region>
             YoRHa <span className="text-accent italic">FM</span>
           </span>
         )}

@@ -5756,6 +5756,7 @@ name = "yorha-fm"
 version = "0.1.0"
 dependencies = [
  "discord-rich-presence",
+ "libc",
  "md-5",
  "serde",
  "serde_json",

@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
+/* Dark mode follows the app's theme setting (a .dark class on <html>), not just the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
- * Warm paper palette with a serif/sans pairing (inspired by Claude's look):
- * Newsreader for display text, Inter for UI, Vazirmatn / Noto Naskh for Persian.
+ * Warm paper palette. Two typefaces only: Inter for Latin text and Vazirmatn
+ * for Persian (each stack falls back to the other for mixed text).
  */
 @theme inline {
   --color-accent: var(--accent);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
-  --font-sans: "Inter Variable", "Vazirmatn Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: "Newsreader Variable", "Noto Naskh Arabic Variable", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter Variable", "Vazirmatn Variable", sans-serif;
 }
 
 :root {
@@ -22,24 +24,23 @@
   --glass-edge: rgb(120 100 80 / 0.12);
   --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 40px -18px rgb(70 50 30 / 0.28);
   --spot: rgb(255 255 255 / 0.6);
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1f1e1c;
-    --ink: #ede9e1;
-    --accent: var(--accent-dark, #e0896a);
-    --glass-bg: rgb(48 46 43 / 0.5);
-    --glass-strong: rgb(40 38 35 / 0.85);
-    --glass-border: rgb(255 255 255 / 0.09);
-    --glass-edge: rgb(0 0 0 / 0.35);
-    --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 16px 48px -20px rgb(0 0 0 / 0.7);
-    --spot: rgb(255 255 255 / 0.13);
-  }
+:root.dark {
+  color-scheme: dark;
+  --paper: #1f1e1c;
+  --ink: #ede9e1;
+  --accent: var(--accent-dark, #e0896a);
+  --glass-bg: rgb(48 46 43 / 0.5);
+  --glass-strong: rgb(40 38 35 / 0.85);
+  --glass-border: rgb(255 255 255 / 0.09);
+  --glass-edge: rgb(0 0 0 / 0.35);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 16px 48px -20px rgb(0 0 0 / 0.7);
+  --spot: rgb(255 255 255 / 0.13);
 }
 
 :root[lang="fa"] {
-  --font-sans: "Vazirmatn Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
 }
 
 @layer base {

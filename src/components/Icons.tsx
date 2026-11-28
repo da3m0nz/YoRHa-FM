@@ -217,3 +217,10 @@ export const OfficeIcon = (p: P) => (
     <path d="M9 7.5h.01M12 7.5h.01M15 7.5h.01M9 11h.01M12 11h.01M15 11h.01M9 14.5h.01M15 14.5h.01M10.5 20.5v-3h3v3" />
   </svg>
 );
+export const SaxIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M15.5 3.5 18 6M16.75 4.75l-6.5 6.5v5.5a3.25 3.25 0 0 1-6.5 0V15" />
+    <path d="M10.25 13.5h.01M12.5 11.25h.01M14.25 9.5h.01" />
+    <path d="M3.75 15h3" />
+  </svg>
+);

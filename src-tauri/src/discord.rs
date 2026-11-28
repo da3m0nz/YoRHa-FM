@@ -75,7 +75,25 @@ fn apply(client: &mut DiscordIpcClient, p: &Presence) -> Result<(), discord_rich
     client.set_activity(activity)
 }
 
+/// Discord's IPC socket lives in the per-user temp folder ($TMPDIR on macOS).
+/// Apps started from Finder don't always inherit TMPDIR, so look it up directly.
+#[cfg(target_os = "macos")]
+fn ensure_tmpdir() {
+    if std::env::var_os("TMPDIR").is_some() {
+        return;
+    }
+    let mut buf = vec![0u8; 1024];
+    // SAFETY: confstr writes at most buf.len() bytes, including the terminating NUL.
+    let len = unsafe { libc::confstr(libc::_CS_DARWIN_USER_TEMP_DIR, buf.as_mut_ptr() as *mut libc::c_char, buf.len()) };
+    if len > 1 && len <= buf.len() {
+        let dir = String::from_utf8_lossy(&buf[..len - 1]).into_owned();
+        std::env::set_var("TMPDIR", dir);
+    }
+}
+
 pub fn start() -> DiscordState {
+    #[cfg(target_os = "macos")]
+    ensure_tmpdir();
     let (tx, rx) = channel::<Option<Presence>>();
     let status = Arc::new(Mutex::new("idle".to_string()));
     let thread_status = status.clone();

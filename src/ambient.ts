@@ -1,228 +1,127 @@
 /**
- * Ambient sounds. Rain, fireplace and keyboard are real recordings
- * (public domain / Creative Commons, see public/sounds/CREDITS.md); ocean and
- * brown noise are synthesized. Each plays as a seamless loop through its own
- * gain node so the sounds can be mixed.
+ * Ambient sounds, played through plain <audio> elements (the same playback
+ * path as the radio). Every sound is a file in public/sounds; credits are in
+ * public/sounds/CREDITS.md.
+ *
+ * A file can't loop without a tiny gap or click, so each sound uses two
+ * elements and cross-fades from one to the other shortly before the end.
  */
 
-export type AmbientId = "rain" | "waves" | "fire" | "keyboard" | "brown";
-export const AMBIENT_IDS: AmbientId[] = ["rain", "waves", "fire", "keyboard", "brown"];
+export type AmbientId = "rain" | "waves" | "fire" | "keyboard" | "cafe" | "brown";
+export const AMBIENT_IDS: AmbientId[] = ["rain", "waves", "fire", "keyboard", "cafe", "brown"];
 
-/** Sounds that come from recordings in public/sounds/<id>.mp3. */
-const RECORDED: Partial<Record<AmbientId, string>> = {
+const FILES: Record<AmbientId, string> = {
   rain: "/sounds/rain.mp3",
+  waves: "/sounds/waves.mp3",
   fire: "/sounds/fire.mp3",
   keyboard: "/sounds/keyboard.mp3",
+  cafe: "/sounds/cafe.mp3",
+  brown: "/sounds/brown.mp3",
 };
 
-const SR = 44100;
+/** Seconds of overlap between the end of one pass and the start of the next. */
+const CROSSFADE = 2;
+/** Time to fade a sound in or out when its slider moves from or to zero. */
+const FADE = 0.4;
+const TICK_MS = 50;
 
-/** Deterministic noise so loops sound the same every launch. */
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+class LoopTrack {
+  private els: [HTMLAudioElement, HTMLAudioElement];
+  private current = 0;
+  private target = 0;
+  private timer: number | undefined;
+  private crossfadeStart: number | null = null;
 
-/** One-pole low-pass, in place. */
-function lowpass(data: Float32Array, cutoff: number) {
-  const a = Math.exp((-2 * Math.PI * cutoff) / SR);
-  let y = 0;
-  for (let i = 0; i < data.length; i++) data[i] = y = (1 - a) * data[i] + a * y;
-}
-
-function highpass(data: Float32Array, cutoff: number) {
-  const copy = Float32Array.from(data);
-  lowpass(copy, cutoff);
-  for (let i = 0; i < data.length; i++) data[i] -= copy[i];
-}
-
-function normalize(data: Float32Array, peak = 0.9) {
-  let max = 0;
-  for (const v of data) max = Math.max(max, Math.abs(v));
-  if (max > 0) for (let i = 0; i < data.length; i++) data[i] *= peak / max;
-}
-
-/** Fade the end into the start so the loop point is seamless. */
-function makeLoopable(data: Float32Array, fadeSec = 0.5) {
-  const n = Math.floor(fadeSec * SR);
-  const out = data.slice(0, data.length - n);
-  for (let i = 0; i < n; i++) {
-    const t = i / n;
-    out[i] = out[i] * t + data[data.length - n + i] * (1 - t);
+  constructor(src: string) {
+    const make = () => {
+      const a = new Audio(src);
+      a.preload = "auto";
+      a.volume = 0;
+      return a;
+    };
+    this.els = [make(), make()];
   }
-  return out;
-}
 
-function white(len: number, r: () => number) {
-  const d = new Float32Array(len);
-  for (let i = 0; i < len; i++) d[i] = r() * 2 - 1;
-  return d;
-}
-
-function brownNoise(sec: number, seed: number) {
-  const r = rng(seed);
-  const d = new Float32Array(Math.floor(sec * SR));
-  let last = 0;
-  for (let i = 0; i < d.length; i++) {
-    last = (last + 0.02 * (r() * 2 - 1)) / 1.02;
-    d[i] = last;
+  /** 0–1 slider level; uses a squared curve so the slider feels even. */
+  setLevel(level: number) {
+    this.target = Math.max(0, Math.min(1, level)) ** 2;
+    if (this.target > 0) this.ensureRunning();
   }
-  highpass(d, 20);
-  normalize(d, 0.8);
-  return d;
-}
 
+  private ensureRunning() {
+    if (this.timer !== undefined) return;
+    const el = this.els[this.current];
+    const begin = () => {
+      // Start somewhere in the middle so the loop point isn't always heard first.
+      if (Number.isFinite(el.duration) && el.duration > CROSSFADE * 3) {
+        el.currentTime = Math.random() * (el.duration - CROSSFADE * 2);
+      }
+      el.play().catch(() => {});
+    };
+    if (el.readyState >= 1) begin();
+    else el.addEventListener("loadedmetadata", begin, { once: true });
+    this.timer = window.setInterval(() => this.tick(), TICK_MS);
+  }
 
-const SYNTH: Partial<Record<AmbientId, () => Float32Array>> = {
-  brown: () => makeLoopable(brownNoise(12, 1)),
+  private tick() {
+    const cur = this.els[this.current];
+    const next = this.els[1 - this.current];
+    const step = (TICK_MS / 1000 / FADE) * Math.max(this.target, this.els[this.current].volume, 0.05);
 
-
-  waves: () => {
-    // Swell period divides the loop length, so the loop stays in phase.
-    // 16.5 s rendered, 0.5 s cross-faded away: a 16 s loop holding two whole swells.
-    const sec = 16.5;
-    const d = brownNoise(sec, 3);
-    const r = rng(4);
-    const hiss = white(d.length, r);
-    lowpass(hiss, 1200);
-    for (let i = 0; i < d.length; i++) {
-      const t = i / SR;
-      const swell = Math.pow(0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 8), 1.6);
-      d[i] = d[i] * (0.25 + 0.75 * swell) + hiss[i] * 0.5 * swell * swell;
+    // Start the cross-fade shortly before the current pass ends.
+    if (this.crossfadeStart === null && Number.isFinite(cur.duration) && cur.duration - cur.currentTime <= CROSSFADE && !cur.paused) {
+      this.crossfadeStart = performance.now();
+      next.currentTime = 0;
+      next.volume = 0;
+      next.play().catch(() => {});
     }
-    normalize(d, 0.75);
-    return makeLoopable(d);
-  },
 
+    if (this.crossfadeStart !== null) {
+      const p = Math.min(1, (performance.now() - this.crossfadeStart) / (CROSSFADE * 1000));
+      // Equal-power curves keep the loudness steady through the overlap.
+      cur.volume = this.target * Math.cos((p * Math.PI) / 2);
+      next.volume = this.target * Math.sin((p * Math.PI) / 2);
+      if (p >= 1) {
+        cur.pause();
+        this.current = 1 - this.current;
+        this.crossfadeStart = null;
+      }
+      return;
+    }
 
-};
+    // Glide toward the slider's level.
+    const v = cur.volume;
+    if (Math.abs(v - this.target) <= step) cur.volume = this.target;
+    else cur.volume = v + Math.sign(this.target - v) * step;
+
+    if (this.target === 0 && cur.volume === 0) {
+      cur.pause();
+      next.pause();
+      window.clearInterval(this.timer);
+      this.timer = undefined;
+    }
+  }
+}
 
 class AmbientEngine {
-  private ctx: AudioContext | null = null;
-  private master: GainNode | null = null;
-  private nodes = new Map<AmbientId, { gain: GainNode; source: AudioBufferSourceNode | null }>();
-  private levels = new Map<AmbientId, number>();
+  private tracks = new Map<AmbientId, LoopTrack>();
 
-  private context() {
-    if (!this.ctx) {
-      this.ctx = new AudioContext();
-      this.master = this.ctx.createGain();
-      this.master.connect(this.ctx.destination);
-    }
-    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-    return this.ctx;
-  }
-
-  /** Decode a recording and make its ends meet without a gap or click. */
-  private async loadRecording(ctx: AudioContext, url: string): Promise<Float32Array> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const decoded = await ctx.decodeAudioData(await res.arrayBuffer());
-    // Mix to mono at the context's rate.
-    const len = decoded.length;
-    const mono = new Float32Array(len);
-    for (let c = 0; c < decoded.numberOfChannels; c++) {
-      const ch = decoded.getChannelData(c);
-      for (let i = 0; i < len; i++) mono[i] += ch[i] / decoded.numberOfChannels;
-    }
-    // Trim encoder padding / silence at both ends.
-    const threshold = 0.002;
-    let a = 0;
-    let b = len;
-    while (a < len && Math.abs(mono[a]) < threshold) a++;
-    while (b > a && Math.abs(mono[b - 1]) < threshold) b--;
-    const trimmed = mono.subarray(a, b);
-    const rate = decoded.sampleRate;
-    const n = Math.min(Math.floor(1.5 * rate), Math.floor(trimmed.length / 4));
-    const out = trimmed.slice(0, trimmed.length - n);
-    for (let i = 0; i < n; i++) {
-      const t = i / n;
-      // Equal-power cross-fade of the tail into the head.
-      out[i] = out[i] * Math.sin((t * Math.PI) / 2) + trimmed[trimmed.length - n + i] * Math.cos((t * Math.PI) / 2);
-    }
-    this.rates.set(url, rate);
-    return out;
-  }
-
-  private rates = new Map<string, number>();
-
-  private async startSound(id: AmbientId, gain: GainNode) {
-    const ctx = this.context();
-    let data: Float32Array;
-    let rate = SR;
-    const url = RECORDED[id];
-    try {
-      if (!url) throw new Error("synthesized");
-      data = await this.loadRecording(ctx, url);
-      rate = this.rates.get(url) ?? ctx.sampleRate;
-    } catch (err) {
-      // No recording (or it failed to load): fall back to the synthesized version, if any.
-      const synth = SYNTH[id];
-      if (!synth) throw err;
-      data = synth();
-    }
-    const buffer = ctx.createBuffer(1, data.length, rate);
-    buffer.getChannelData(0).set(data);
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(gain);
-    // Start at a random point so the loop isn't obvious when toggled.
-    source.start(0, Math.random() * buffer.duration);
-    const node = this.nodes.get(id);
-    if (node) node.source = source;
-  }
-
-  /** Set one sound's level (0–1). Loads it on first use, fades smoothly. */
   setLevel(id: AmbientId, level: number) {
-    this.levels.set(id, level);
-    if (level <= 0 && !this.nodes.has(id)) return;
-    const ctx = this.context();
-    let node = this.nodes.get(id);
-    if (!node) {
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      gain.connect(this.master!);
-      node = { gain, source: null };
-      this.nodes.set(id, node);
-      this.startSound(id, gain).catch(() => this.nodes.delete(id));
+    let track = this.tracks.get(id);
+    if (!track) {
+      if (level <= 0) return;
+      track = new LoopTrack(FILES[id]);
+      this.tracks.set(id, track);
     }
-    // Perceptual curve: slider position squared.
-    node.gain.gain.setTargetAtTime(level * level, ctx.currentTime, 0.15);
+    track.setLevel(level);
   }
 
-  setMaster(volume: number) {
-    if (!this.master || !this.ctx) return;
-    this.master.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.1);
-  }
-
-  /** A soft two-note chime for timer transitions. */
-  chime(volume = 0.4) {
-    const ctx = this.context();
-    const now = ctx.currentTime;
-    [880, 1318.5].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      const start = now + i * 0.18;
-      g.gain.setValueAtTime(0, start);
-      g.gain.linearRampToValueAtTime(volume, start + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, start + 1.6);
-      osc.connect(g).connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 1.7);
-    });
+  /** A soft two-note chime for focus-timer transitions. */
+  chime(volume = 0.6) {
+    const a = new Audio("/sounds/chime.mp3");
+    a.volume = volume;
+    a.play().catch(() => {});
   }
 }
 
 export const ambientEngine = new AmbientEngine();
-
-/** Exposed for tests. */
-export const __synth = SYNTH;

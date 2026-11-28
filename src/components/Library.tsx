@@ -60,7 +60,7 @@ function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?:
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-3 font-serif text-lg font-medium">{children}</h3>;
+  return <h3 className="mb-3 text-lg font-semibold">{children}</h3>;
 }
 
 interface TileProps {

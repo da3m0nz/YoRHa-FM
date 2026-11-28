@@ -25,12 +25,14 @@ import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
 import { notify } from "./platform";
 import { useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
+import { useTheme } from "./useTheme";
 import { useSpotlight } from "./useSpotlight";
 
 type SeenTrack = Track & { station: string };
 
 export default function App() {
   const [lang, setLang] = useLocalState<Lang>("yorha.lang", "en");
+  const { theme, setTheme } = useTheme();
   const [volume, setVolume] = useLocalState("yorha.volume", 0.8);
   const [muted, setMuted] = useLocalState("yorha.muted", false);
   const [favorites, setFavorites] = useLocalState<string[]>("yorha.favorites", []);
@@ -327,7 +329,7 @@ export default function App() {
         <div className="flex h-dvh">
           {mini ? (
             <div className="flex-1">
-              <MiniPlayer {...playerProps} onExpand={toggleMini} timer={timerText ?? undefined} />
+              <MiniPlayer {...playerProps} liked={isLiked} onLike={toggleLike} onExpand={toggleMini} timer={timerText ?? undefined} />
             </div>
           ) : (
             <>
@@ -349,7 +351,7 @@ export default function App() {
                   onToggleLang={() => setLang(lang === "en" ? "fa" : "en")}
                   onMini={toggleMini}
                   focus={<FocusPanel pomodoro={pomodoro} ambient={ambient} onAmbient={setAmbientLevel} />}
-                  settings={<SettingsDialog discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
+                  settings={<SettingsDialog theme={theme} onTheme={setTheme} lang={lang} onLang={setLang} discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
                 />
                 <NowPlaying
                   {...playerProps}

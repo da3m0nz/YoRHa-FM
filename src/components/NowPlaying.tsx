@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import type { NowPlaying as NowPlayingData } from "../metadata";
 import type { Station } from "../stations";
 import type { PlayerStatus } from "../usePlayer";
@@ -7,6 +6,7 @@ import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { Transport, Volume, iconButton } from "./Controls";
 import { MoreMenu } from "./MoreMenu";
+import { fmtTime, useProgress } from "../useProgress";
 import { ytEngine } from "../youtube";
 import { HeartIcon, RadioIcon } from "./Icons";
 
@@ -31,21 +31,6 @@ interface Props {
   onStart: () => void;
 }
 
-const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-function useProgress(np: NowPlayingData | null) {
-  const [now, setNow] = useState(Date.now());
-  const has = np?.elapsed !== undefined && !!np?.duration;
-  useEffect(() => {
-    if (!has) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [has]);
-  if (!np || !has) return null;
-  const elapsed = Math.min(np.duration!, np.elapsed! + (now - np.fetchedAt) / 1000);
-  return { elapsed, duration: np.duration!, pct: (elapsed / np.duration!) * 100 };
-}
-
 export function NowPlaying(p: Props) {
   const { t, lang } = useI18n();
   const progress = useProgress(p.np);
@@ -56,7 +41,7 @@ export function NowPlaying(p: Props) {
         <div className="flex size-16 items-center justify-center rounded-full bg-stone-900/5 text-stone-500 dark:bg-white/10 dark:text-stone-400">
           <RadioIcon width={28} height={28} />
         </div>
-        <h1 className="font-serif text-3xl font-medium text-balance">{t("pickStation")}</h1>
+        <h1 className="text-3xl font-semibold text-balance">{t("pickStation")}</h1>
         <p className="max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("pickStationHint")}</p>
         <button
           onClick={p.onStart}
@@ -103,7 +88,7 @@ export function NowPlaying(p: Props) {
             </div>
           ) : (
             <>
-              <h1 className="line-clamp-2 font-serif text-4xl leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
+              <h1 className="line-clamp-2 text-4xl leading-tight font-semibold text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
                 {track?.title || t("unknownTrack")}
               </h1>
               <p className="truncate text-xl text-accent select-text rtl:text-right" dir="auto">

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lastfm-logout"
+description = "Enables the lastfm_logout command without any pre-configured scope."
+commands.allow = ["lastfm_logout"]
+
+[[permission]]
+identifier = "deny-lastfm-logout"
+description = "Denies the lastfm_logout command without any pre-configured scope."
+commands.deny = ["lastfm_logout"]

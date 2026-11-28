@@ -7,6 +7,9 @@
   ],
   "permissions": [
     "core:default",
+    "core:window:allow-center",
+    "core:window:allow-set-position",
+    "core:window:allow-set-theme",
     "core:window:allow-start-dragging",
     "core:window:allow-minimize",
     "core:window:allow-close",
@@ -27,7 +30,17 @@
           "url": "http://*"
         }
       ]
-    }
+    },
+    "allow-icy-title",
+    "allow-update-tray",
+    "allow-discord-update",
+    "allow-discord-status",
+    "allow-lastfm-info",
+    "allow-lastfm-begin-auth",
+    "allow-lastfm-complete-auth",
+    "allow-lastfm-logout",
+    "allow-lastfm-now-playing",
+    "allow-lastfm-scrobble"
   ],
   "remote": {
     "urls": [

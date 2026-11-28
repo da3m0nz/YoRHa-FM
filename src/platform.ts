@@ -37,34 +37,51 @@ export async function openExternal(url: string): Promise<void> {
   }
 }
 
-const NORMAL_SIZE_KEY = "yorha.windowSize";
-export const MINI_SIZE = { width: 440, height: 116 };
+const NORMAL_BOUNDS_KEY = "yorha.windowBounds";
+export const MINI_SIZE = { width: 480, height: 136 };
 
+interface Bounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Switch between the full window and the compact always-on-top mini player.
+ * The full window's position and size are remembered, so expanding puts it
+ * back exactly where it was, wherever the mini player was dragged to.
+ */
 export async function setMiniWindow(mini: boolean): Promise<void> {
   const win = await appWindow();
   if (!win) return;
-  const { LogicalSize } = await import("@tauri-apps/api/dpi");
+  const { LogicalSize, PhysicalPosition, PhysicalSize } = await import("@tauri-apps/api/dpi");
   if (mini) {
-    const factor = await win.scaleFactor();
-    const size = (await win.innerSize()).toLogical(factor);
-    localStorage.setItem(NORMAL_SIZE_KEY, JSON.stringify({ width: size.width, height: size.height }));
+    const pos = await win.outerPosition();
+    const size = await win.innerSize();
+    const bounds: Bounds = { x: pos.x, y: pos.y, width: size.width, height: size.height };
+    localStorage.setItem(NORMAL_BOUNDS_KEY, JSON.stringify(bounds));
     await win.setResizable(false);
     await win.setSize(new LogicalSize(MINI_SIZE.width, MINI_SIZE.height));
     await win.setAlwaysOnTop(true);
   } else {
-    let size = { width: 1120, height: 720 };
+    let bounds: Bounds | null = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(NORMAL_SIZE_KEY) ?? "null");
-      if (saved && saved.width > 600 && saved.height > 400) size = saved;
+      bounds = JSON.parse(localStorage.getItem(NORMAL_BOUNDS_KEY) ?? "null");
     } catch {
       /* ignore */
     }
     await win.setAlwaysOnTop(false);
     await win.setResizable(true);
-    await win.setSize(new LogicalSize(size.width, size.height));
+    if (bounds && bounds.width > 400 && bounds.height > 300) {
+      await win.setSize(new PhysicalSize(bounds.width, bounds.height));
+      await win.setPosition(new PhysicalPosition(bounds.x, bounds.y));
+    } else {
+      await win.setSize(new LogicalSize(1120, 720));
+      await win.center();
+    }
   }
 }
-
 /** Show a system notification (asks for permission the first time). */
 export async function notify(title: string, body: string): Promise<void> {
   try {

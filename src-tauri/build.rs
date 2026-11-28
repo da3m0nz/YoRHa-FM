@@ -1,5 +1,24 @@
+/// The app's own commands. Because release builds load the UI from
+/// http://localhost (a "remote" origin to Tauri), every one of these must be
+/// listed here and allowed in capabilities/default.json, or calls are rejected.
+const COMMANDS: &[&str] = &[
+    "icy_title",
+    "update_tray",
+    "discord_update",
+    "discord_status",
+    "lastfm_info",
+    "lastfm_begin_auth",
+    "lastfm_complete_auth",
+    "lastfm_logout",
+    "lastfm_now_playing",
+    "lastfm_scrobble",
+];
+
 fn main() {
     // The Last.fm secret is compiled in from the environment (see src/lastfm.rs).
     println!("cargo:rerun-if-env-changed=LASTFM_API_SECRET");
-    tauri_build::build()
+    tauri_build::try_build(
+        tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
+    )
+    .expect("failed to run tauri-build");
 }

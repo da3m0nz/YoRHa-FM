@@ -1,4 +1,4 @@
-export type Mood = "focus" | "lofi" | "synthwave" | "ambient" | "eclectic";
+export type Mood = "focus" | "lofi" | "jazz" | "synthwave" | "ambient" | "eclectic";
 
 export type MetaSource =
   | { type: "azuracast"; url: string }
@@ -111,6 +111,9 @@ export const STATIONS: Station[] = [
   soma("fluid", "Fluid", "Instrumental hip-hop & future soul", ["lofi", "focus"], "#3f74c9", "FL"),
   soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient"], "#5458c0", "DS"),
   soma("dronezone", "Drone Zone", "Atmospheric textures with minimal beats", ["ambient", "focus"], "#33739a", "DZ"),
+  soma("sonicuniverse", "Sonic Universe", "Eclectic, modern takes on jazz", ["jazz", "focus"], "#3d6fa8", "SU"),
+  soma("bossa", "Bossa Beyond", "Laid-back bossa nova, samba and jazz", ["jazz", "lofi"], "#c08a3a", "BB"),
+  soma("secretagent", "Secret Agent", "Lounge and spy jazz for stylish focus", ["jazz", "focus"], "#4a4a5e", "SA"),
   soma("vaporwaves", "Vaporwaves", "All vaporwave, all the time", ["synthwave", "lofi"], "#b8548d", "VW"),
   nightride("nightride", "Nightride FM", "Synthwave & retro electronic", ["synthwave"], "#b63b74", "NR"),
   nightride("chillsynth", "Chillsynth", "Chill synthwave & lofi synth", ["synthwave", "lofi"], "#7c5ac4", "CS"),
@@ -157,7 +160,7 @@ export const STATIONS: Station[] = [
   youtube("chillhop", "5yx6BWlEVcY", "Chillhop Radio", "YouTube", "Jazzy & lofi hip hop beats", ["lofi"], "#4f8a5b", "CH"),
 ];
 
-export const MOODS: Mood[] = ["focus", "lofi", "synthwave", "ambient", "eclectic"];
+export const MOODS: Mood[] = ["focus", "lofi", "jazz", "synthwave", "ambient", "eclectic"];
 
 const YT_PATTERNS = [
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,

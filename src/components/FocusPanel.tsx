@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { Slider } from "@base-ui/react/slider";
 import { Switch } from "@base-ui/react/switch";
@@ -20,6 +20,7 @@ const AMBIENT_ICONS: Record<AmbientId, ReactNode> = {
   waves: <WavesIcon />,
   fire: <FlameIcon />,
   keyboard: <KeyboardIcon />,
+  cafe: <CoffeeIcon />,
   brown: <NoiseIcon />,
 };
 
@@ -81,7 +82,7 @@ export function FocusTrigger({ pomodoro }: { pomodoro: Pomodoro }) {
     return <TimerIcon />;
   }
   return (
-    <span className="flex items-center gap-1.5 px-1 text-sm tabular-nums">
+    <span className="flex w-[4.5rem] items-center justify-center gap-1.5 text-sm tabular-nums">
       {pomodoro.phase === "focus" ? (
         <span className="size-2 rounded-full bg-accent" aria-hidden />
       ) : (
@@ -96,11 +97,14 @@ export function FocusTrigger({ pomodoro }: { pomodoro: Pomodoro }) {
 export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
   const { t } = useI18n();
   const progress = 1 - p.left / p.total;
+  // Anchor to the whole top bar, not the trigger: the trigger widens when the timer starts.
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const sec = (k: TKey) => <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t(k)}</h3>;
 
   return (
     <Popover.Root>
       <Popover.Trigger
+        ref={triggerRef}
         className={cn(iconButton, p.started && "w-auto px-2.5 text-stone-800 dark:text-stone-100")}
         aria-label={t("focusTimer")}
         title={t("focusTimer")}
@@ -108,13 +112,13 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
         <FocusTrigger pomodoro={p} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner sideOffset={8} align="end" className="z-40">
+        <Popover.Positioner sideOffset={4} align="end" anchor={() => triggerRef.current?.parentElement ?? null} className="z-40">
           <Popover.Popup className="glass-thin max-h-[calc(100dvh-5rem)] w-[22rem] origin-(--transform-origin) overflow-y-auto rounded-2xl p-5 text-ink outline-none transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-            <Popover.Title className="font-serif text-2xl font-medium">{t("focus")}</Popover.Title>
+            <Popover.Title className="text-2xl font-semibold">{t("focus")}</Popover.Title>
 
             <div className="mt-3 flex flex-col items-center gap-3">
               <Ring progress={p.started ? progress : 0}>
-                <span className="font-serif text-4xl font-medium tabular-nums" dir="ltr">
+                <span className="inline-block w-[5ch] text-center text-4xl font-semibold tabular-nums" dir="ltr">
                   {fmtClock(p.left)}
                 </span>
                 <span className="text-xs text-stone-500 dark:text-stone-400">{t(`phase_${p.phase}` as TKey)}</span>

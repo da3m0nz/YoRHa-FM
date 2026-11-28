@@ -23,7 +23,7 @@ export function TopBar({ onToggleLang, onMini, focus, settings }: Props) {
   };
   return (
     <header
-      className={cn("flex h-12 shrink-0 items-center justify-end gap-1 px-3", isMac && lang === "fa" && "ps-20")}
+      className={cn("flex h-12 shrink-0 items-center justify-end gap-1 px-3", isMac && lang === "fa" && "pl-24")}
       data-tauri-drag-region
     >
       {focus}
