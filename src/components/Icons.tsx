@@ -104,3 +104,43 @@ export const RadioIcon = (p: P) => (
     <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" />
   </svg>
 );
+export const MoreIcon = (p: P) => (
+  <svg {...base(p)} fill="currentColor" stroke="none">
+    <circle cx="5.5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="18.5" cy="12" r="1.8" />
+  </svg>
+);
+export const FocusIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="8" />
+    <circle cx="12" cy="12" r="3.5" />
+  </svg>
+);
+export const CoffeeIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z" />
+    <path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v2.5M11.5 3.5v2.5" />
+  </svg>
+);
+export const SunsetIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6.5 16a5.5 5.5 0 0 1 11 0M3 16h18M5 20h14M12 4.5v3M4.6 8.6l2 2M19.4 8.6l-2 2" />
+  </svg>
+);
+export const CloudIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 11a3.75 3.75 0 0 0 0 7.5z" />
+  </svg>
+);
+export const ShuffleIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.4 0 2.4-1.2 3.2-2.8M13.3 9.8C14.1 8.2 15 7 16.5 7H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5" />
+  </svg>
+);
+export const SpeakerWaveIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+    <path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />
+  </svg>
+);

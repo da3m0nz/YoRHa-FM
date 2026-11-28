@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { STATIONS, type Station } from "./stations";
-import { DICTS, I18nContext, type Lang, type TKey } from "./i18n";
+import { DICTS, I18nContext, moodKey, type Lang, type TKey } from "./i18n";
 import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
 import { useNowPlaying } from "./useNowPlaying";
+import { useArtwork } from "./useArtwork";
+import { accentVars, hexToRgb, isColorful } from "./color";
 import { trackKey, type Track } from "./metadata";
 import { setMiniWindow } from "./platform";
-import { TitleBar } from "./components/TitleBar";
-import { StationList } from "./components/StationList";
-import { NowPlayingPanel } from "./components/NowPlayingPanel";
-import { TrackPanel, type LikedTrack } from "./components/TrackPanel";
+import { Sidebar, type Filter } from "./components/Sidebar";
+import { TopBar } from "./components/TopBar";
+import { NowPlaying } from "./components/NowPlaying";
+import { Library, type LibraryTab, type LikedTrack } from "./components/Library";
 import { MiniPlayer } from "./components/MiniPlayer";
 
 type SeenTrack = Track & { station: string };
@@ -23,20 +26,39 @@ export default function App() {
   const [lastStationId, setLastStationId] = useLocalState<string | null>("yorha.lastStation", null);
   const [mini, setMini] = useState(false);
   const [seen, setSeen] = useState<SeenTrack[]>([]);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<LibraryTab>("stations");
 
   const station = useMemo(() => STATIONS.find((s) => s.id === lastStationId) ?? null, [lastStationId]);
   const player = usePlayer(volume, muted);
   const np = useNowPlaying(station);
   const track = np?.track ?? null;
+  const art = useArtwork(track?.art);
 
   const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k] }), [lang]);
+  const dir = lang === "fa" ? "rtl" : "ltr";
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-  }, [lang]);
+    document.documentElement.dir = dir;
+  }, [lang, dir]);
 
-  // Keep a local log of tracks heard this session (for stations whose API has no history).
+  // One accent per view: the cover's color when it has one, otherwise the station's.
+  const accent = useMemo(() => {
+    if (art?.color && isColorful(art.color)) return accentVars(art.color);
+    return station ? accentVars(hexToRgb(station.color)) : undefined;
+  }, [art, station]);
+
+  // Accent variables live on <html> so popups rendered in portals pick them up too.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.removeProperty("--accent-light");
+    root.removeProperty("--accent-dark");
+    for (const [k, v] of Object.entries(accent ?? {})) root.setProperty(k, String(v));
+  }, [accent]);
+
+  // Local log of tracks heard this session (for stations whose API has no history).
   useEffect(() => {
     if (!track || !station) return;
     setSeen((prev) =>
@@ -44,10 +66,16 @@ export default function App() {
     );
   }, [track, station]);
 
-  const history = useMemo(() => {
-    const source = np?.history.length ? np.history : seen;
-    return source.filter((tr) => trackKey(tr) !== trackKey(track)).slice(0, 30);
-  }, [np, seen, track]);
+  const source = np?.history.length ? np.history : seen;
+  const history = source.filter((tr) => trackKey(tr) !== trackKey(track)).slice(0, 30);
+
+  const q = query.trim().toLowerCase();
+  const visibleStations = STATIONS.filter((s) => {
+    if (filter === "favorites" && !favorites.includes(s.id)) return false;
+    if (filter !== "all" && filter !== "favorites" && !s.moods.includes(filter)) return false;
+    return !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
+  });
+  const listTitle = filter === "all" ? i18n.t("stations") : filter === "favorites" ? i18n.t("favorites") : i18n.t(moodKey(filter));
 
   const selectStation = useCallback(
     (s: Station) => {
@@ -58,10 +86,9 @@ export default function App() {
   );
 
   const step = useCallback(
-    (dir: 1 | -1) => {
+    (d: 1 | -1) => {
       const idx = station ? STATIONS.findIndex((s) => s.id === station.id) : -1;
-      const next = STATIONS[(idx + dir + STATIONS.length) % STATIONS.length];
-      selectStation(next);
+      selectStation(STATIONS[(idx + d + STATIONS.length) % STATIONS.length]);
     },
     [station, selectStation],
   );
@@ -72,14 +99,14 @@ export default function App() {
   }, [player, station, selectStation]);
 
   const isLiked = !!track && liked.some((l) => trackKey(l) === trackKey(track));
-  const toggleLike = useCallback(() => {
+  const toggleLike = () => {
     if (!track || !station) return;
     setLiked((prev) =>
       prev.some((l) => trackKey(l) === trackKey(track))
         ? prev.filter((l) => trackKey(l) !== trackKey(track))
         : [{ ...track, station: station.name, likedAt: Date.now() }, ...prev],
     );
-  }, [track, station, setLiked]);
+  };
 
   const toggleMini = useCallback(async () => {
     const next = !mini;
@@ -127,7 +154,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      if (el?.closest("input, textarea, [contenteditable], [role=slider], [role=tab], [role=menu]")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = keyState.current;
       const rtl = document.documentElement.dir === "rtl";
@@ -164,70 +191,78 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const bgStyle = station ? ({ "--c1": station.colors[0], "--c2": station.colors[1] } as React.CSSProperties) : undefined;
+  const playerProps = {
+    station,
+    np,
+    artSrc: art?.src,
+    status: player.status,
+    active: player.isActive,
+    onToggle: toggle,
+    onPrev: () => step(-1),
+    onNext: () => step(1),
+  };
 
   return (
     <I18nContext.Provider value={i18n}>
-      <div className={`app ${mini ? "is-mini" : ""} ${player.status === "playing" ? "is-playing" : ""}`} style={bgStyle}>
-        <div className="backdrop" aria-hidden>
-          <div className="blob blob-a" />
-          <div className="blob blob-b" />
-          <div className="grid" />
-        </div>
-        {mini ? (
-          <MiniPlayer
-            station={station}
-            np={np}
-            status={player.status}
-            active={player.isActive}
-            onToggle={toggle}
-            onPrev={() => step(-1)}
-            onNext={() => step(1)}
-            onExpand={toggleMini}
-          />
-        ) : (
-          <>
-            <TitleBar onToggleLang={() => setLang(lang === "en" ? "fa" : "en")} onMini={toggleMini} />
-            <main className="layout">
-              <StationList
-                stations={STATIONS}
-                currentId={station?.id ?? null}
-                playing={player.status === "playing"}
-                favorites={favorites}
-                onSelect={selectStation}
-                onToggleFavorite={(id) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
+      <DirectionProvider direction={dir}>
+        <div className="flex h-dvh">
+          {mini ? (
+            <div className="flex-1">
+              <MiniPlayer {...playerProps} onExpand={toggleMini} />
+            </div>
+          ) : (
+            <>
+              <Sidebar
+                filter={filter}
+                query={query}
+                onFilter={(f) => {
+                  setFilter(f);
+                  setTab("stations");
+                }}
+                onQuery={(v) => {
+                  setQuery(v);
+                  setTab("stations");
+                }}
               />
-              <div className="content">
-                <NowPlayingPanel
-                  station={station}
-                  np={np}
-                  status={player.status}
-                  active={player.isActive}
+              <main
+                className="flex min-w-0 flex-1 flex-col"
+                style={{ backgroundColor: station ? "color-mix(in oklab, var(--accent) 7%, transparent)" : undefined }}
+              >
+                <TopBar onToggleLang={() => setLang(lang === "en" ? "fa" : "en")} onMini={toggleMini} />
+                <NowPlaying
+                  {...playerProps}
                   volume={volume}
                   muted={muted}
                   liked={isLiked}
-                  onToggle={toggle}
-                  onPrev={() => step(-1)}
-                  onNext={() => step(1)}
                   onVolume={(v) => {
                     setVolume(v);
                     if (v > 0) setMuted(false);
                   }}
                   onMute={() => setMuted((m) => !m)}
                   onLike={toggleLike}
+                  onRetry={() => station && player.play(station)}
+                  onStart={() => selectStation(STATIONS[0])}
                 />
-                <TrackPanel
+                <Library
+                  tab={tab}
+                  onTab={setTab}
+                  title={listTitle}
+                  stations={visibleStations}
+                  currentId={station?.id ?? null}
+                  playing={player.status === "playing"}
+                  favorites={favorites}
                   history={history}
                   next={np?.next}
                   liked={liked}
+                  onSelect={selectStation}
+                  onToggleFavorite={(id) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
                   onUnlike={(t) => setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)))}
                 />
-              </div>
-            </main>
-            <footer className="statusbar">{i18n.t("shortcuts")}</footer>
-          </>
-        )}
-      </div>
+              </main>
+            </>
+          )}
+        </div>
+      </DirectionProvider>
     </I18nContext.Provider>
   );
 }

@@ -1,0 +1,176 @@
+import { Tabs } from "@base-ui/react/tabs";
+import type { Track } from "../metadata";
+import type { Station } from "../stations";
+import { timeAgo, useI18n } from "../i18n";
+import { openExternal } from "../platform";
+import { cn } from "../cn";
+import { StationArt } from "./StationArt";
+import { searchLinks } from "./MoreMenu";
+import { HeartIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+
+export type LikedTrack = Track & { station: string; likedAt: number };
+export type LibraryTab = "stations" | "history" | "liked";
+
+interface Props {
+  tab: LibraryTab;
+  onTab: (t: LibraryTab) => void;
+  title: string;
+  stations: Station[];
+  currentId: string | null;
+  playing: boolean;
+  favorites: string[];
+  history: (Track & { station?: string })[];
+  next?: Track | null;
+  liked: LikedTrack[];
+  onSelect: (s: Station) => void;
+  onToggleFavorite: (id: string) => void;
+  onUnlike: (t: LikedTrack) => void;
+}
+
+const tabClass =
+  "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-neutral-600 outline-none select-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-accent data-active:text-neutral-900 dark:text-neutral-400 dark:hover:text-white dark:data-active:text-white";
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="px-2 py-12 text-center text-sm text-neutral-500 dark:text-neutral-400">{children}</p>;
+}
+
+function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?: React.ReactNode }) {
+  return (
+    <li className="group flex items-center gap-3 border-b border-neutral-200 py-2 last:border-0 dark:border-neutral-800">
+      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded bg-neutral-900/5 text-neutral-400 dark:bg-white/10">
+        {track.art ? <img src={track.art} alt="" className="size-full object-cover" referrerPolicy="no-referrer" /> : "♪"}
+      </div>
+      <button
+        className="flex min-w-0 flex-1 flex-col text-start focus-visible:outline-2 focus-visible:outline-accent"
+        onClick={() => openExternal(searchLinks(track)[0].url)}
+        title={`${track.artist} — ${track.title}`}
+      >
+        <span className="truncate text-sm rtl:text-right" dir="auto">
+          {track.title}
+        </span>
+        <span className="truncate text-sm text-neutral-500 rtl:text-right dark:text-neutral-400" dir="auto">
+          {track.artist}
+        </span>
+      </button>
+      {sub && <span className="shrink-0 text-xs text-neutral-500 tabular-nums dark:text-neutral-400">{sub}</span>}
+      {action}
+    </li>
+  );
+}
+
+export function Library(p: Props) {
+  const { t, lang } = useI18n();
+  return (
+    <Tabs.Root value={p.tab} onValueChange={(v) => p.onTab(v as LibraryTab)} className="flex min-h-0 flex-1 flex-col">
+      <Tabs.List className="relative z-0 mx-8 flex gap-1 border-b border-neutral-200 pb-2 dark:border-neutral-800">
+        <Tabs.Tab value="stations" className={tabClass}>
+          {p.title}
+        </Tabs.Tab>
+        <Tabs.Tab value="history" className={tabClass}>
+          {t("recentlyPlayed")}
+        </Tabs.Tab>
+        <Tabs.Tab value="liked" className={tabClass}>
+          {t("liked")}
+          {p.liked.length > 0 && <span className="text-xs text-neutral-500 tabular-nums">{p.liked.length}</span>}
+        </Tabs.Tab>
+        <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-md bg-neutral-900/[0.06] transition-[translate,width] duration-150 ease-out dark:bg-white/10" />
+      </Tabs.List>
+
+      <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-8 py-5 outline-none">
+        {p.stations.length === 0 ? (
+          <Empty>{t("noResults")}</Empty>
+        ) : (
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
+            {p.stations.map((s) => {
+              const current = s.id === p.currentId;
+              const fav = p.favorites.includes(s.id);
+              return (
+                <li key={s.id} className="group relative">
+                  <button
+                    onClick={() => p.onSelect(s)}
+                    className="flex w-full flex-col gap-2 text-start focus-visible:outline-none"
+                    aria-current={current ? "true" : undefined}
+                  >
+                    <StationArt
+                      station={s}
+                      className={cn(
+                        "aspect-square w-full rounded-lg shadow-sm group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent",
+                        current && "outline-2 outline-offset-2 outline-accent",
+                      )}
+                    />
+                    <span className="flex min-w-0 flex-col">
+                      <span className="flex items-center gap-1.5 truncate text-sm font-medium">
+                        {current && p.playing && <SpeakerWaveIcon width={14} height={14} className="shrink-0 text-accent" />}
+                        <span className="truncate">{s.name}</span>
+                      </span>
+                      <span className="truncate text-sm text-neutral-500 dark:text-neutral-400">{s.network}</span>
+                    </span>
+                  </button>
+                  <button
+                    onClick={() => p.onToggleFavorite(s.id)}
+                    aria-label={fav ? t("unfavorite") : t("favorite")}
+                    title={fav ? t("unfavorite") : t("favorite")}
+                    aria-pressed={fav}
+                    className={cn(
+                      "absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white",
+                      fav ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                    )}
+                  >
+                    <StarIcon filled={fav} width={15} height={15} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="history" className="min-h-0 flex-1 overflow-y-auto px-8 py-3 outline-none">
+        {p.next && (
+          <>
+            <h3 className="pt-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">{t("upNext")}</h3>
+            <ul>
+              <TrackRow track={p.next} />
+            </ul>
+            <h3 className="pt-4 text-xs font-semibold text-neutral-500 dark:text-neutral-400">{t("recentlyPlayed")}</h3>
+          </>
+        )}
+        {p.history.length === 0 ? (
+          <Empty>{t("nothingYet")}</Empty>
+        ) : (
+          <ul>
+            {p.history.map((tr, i) => (
+              <TrackRow key={`${tr.title}-${tr.playedAt ?? i}`} track={tr} sub={tr.playedAt ? timeAgo(tr.playedAt, t, lang) : tr.station} />
+            ))}
+          </ul>
+        )}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="liked" className="min-h-0 flex-1 overflow-y-auto px-8 py-3 outline-none">
+        {p.liked.length === 0 ? (
+          <Empty>{t("noLiked")}</Empty>
+        ) : (
+          <ul>
+            {p.liked.map((tr) => (
+              <TrackRow
+                key={`${tr.title}-${tr.likedAt}`}
+                track={tr}
+                sub={tr.station}
+                action={
+                  <button
+                    className="inline-flex size-8 items-center justify-center rounded-full text-accent hover:bg-neutral-900/5 dark:hover:bg-white/10"
+                    onClick={() => p.onUnlike(tr)}
+                    aria-label={t("unlike")}
+                    title={t("unlike")}
+                  >
+                    <HeartIcon filled width={15} height={15} />
+                  </button>
+                }
+              />
+            ))}
+          </ul>
+        )}
+      </Tabs.Panel>
+    </Tabs.Root>
+  );
+}

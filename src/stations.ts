@@ -16,8 +16,8 @@ export interface Station {
   stream: string;
   meta: MetaSource;
   homepage: string;
-  /** Two neon colors used for the station's generated artwork and the UI accent. */
-  colors: [string, string];
+  /** Station color: used for its generated artwork and as the accent when no cover art is available. */
+  color: string;
   glyph: string;
 }
 
@@ -26,7 +26,7 @@ const soma = (
   name: string,
   tagline: string,
   moods: Mood[],
-  colors: [string, string],
+  color: string,
   glyph: string,
 ): Station => ({
   id: `somafm-${channel}`,
@@ -37,7 +37,7 @@ const soma = (
   stream: `https://ice1.somafm.com/${channel}-128-mp3`,
   meta: { type: "somafm", channel },
   homepage: `https://somafm.com/${channel}/`,
-  colors,
+  color,
   glyph,
 });
 
@@ -46,7 +46,7 @@ const nightride = (
   name: string,
   tagline: string,
   moods: Mood[],
-  colors: [string, string],
+  color: string,
   glyph: string,
 ): Station => ({
   id: `nightride-${slug}`,
@@ -57,7 +57,7 @@ const nightride = (
   stream: `https://stream.nightride.fm/${slug}.mp3`,
   meta: { type: "icy" },
   homepage: "https://nightride.fm/",
-  colors,
+  color,
   glyph,
 });
 
@@ -74,18 +74,18 @@ export const STATIONS: Station[] = [
       url: "https://coderadio-admin-v2.freecodecamp.org/api/nowplaying_static/coderadio.json",
     },
     homepage: "https://coderadio.freecodecamp.org/",
-    colors: ["#00f0ff", "#7c3aed"],
+    color: "#2f6fde",
     glyph: "</>",
   },
-  soma("groovesalad", "Groove Salad", "Ambient & downtempo beats and grooves", ["focus", "ambient"], ["#22d3ee", "#10b981"], "GS"),
-  soma("defcon", "DEF CON Radio", "Music for hacking", ["focus", "synthwave"], ["#ff2d55", "#7c3aed"], "DC"),
-  soma("fluid", "Fluid", "Instrumental hip-hop & future soul", ["lofi", "focus"], ["#38bdf8", "#a855f7"], "FL"),
-  soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient"], ["#6366f1", "#0ea5e9"], "DS"),
-  soma("dronezone", "Drone Zone", "Atmospheric textures with minimal beats", ["ambient", "focus"], ["#0ea5e9", "#1e3a8a"], "DZ"),
-  soma("vaporwaves", "Vaporwaves", "All vaporwave, all the time", ["synthwave", "lofi"], ["#f472b6", "#22d3ee"], "VW"),
-  nightride("nightride", "Nightride FM", "Synthwave & retro electronic", ["synthwave"], ["#ff00aa", "#7c3aed"], "NR"),
-  nightride("chillsynth", "Chillsynth", "Chill synthwave & lofi synth", ["synthwave", "lofi"], ["#c084fc", "#22d3ee"], "CS"),
-  nightride("datawave", "Datawave", "Glitchy, data-driven electronica", ["synthwave", "focus"], ["#00ff9d", "#0891b2"], "DW"),
+  soma("groovesalad", "Groove Salad", "Ambient & downtempo beats and grooves", ["focus", "ambient"], "#2f8f62", "GS"),
+  soma("defcon", "DEF CON Radio", "Music for hacking", ["focus", "synthwave"], "#c8423a", "DC"),
+  soma("fluid", "Fluid", "Instrumental hip-hop & future soul", ["lofi", "focus"], "#3f74c9", "FL"),
+  soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient"], "#5458c0", "DS"),
+  soma("dronezone", "Drone Zone", "Atmospheric textures with minimal beats", ["ambient", "focus"], "#33739a", "DZ"),
+  soma("vaporwaves", "Vaporwaves", "All vaporwave, all the time", ["synthwave", "lofi"], "#b8548d", "VW"),
+  nightride("nightride", "Nightride FM", "Synthwave & retro electronic", ["synthwave"], "#b63b74", "NR"),
+  nightride("chillsynth", "Chillsynth", "Chill synthwave & lofi synth", ["synthwave", "lofi"], "#7c5ac4", "CS"),
+  nightride("datawave", "Datawave", "Glitchy, data-driven electronica", ["synthwave", "focus"], "#23887c", "DW"),
   {
     id: "plaza",
     name: "Nightwave Plaza",
@@ -95,7 +95,7 @@ export const STATIONS: Station[] = [
     stream: "https://radio.plaza.one/mp3",
     meta: { type: "plaza" },
     homepage: "https://plaza.one/",
-    colors: ["#ff71ce", "#01cdfe"],
+    color: "#c4558f",
     glyph: "NP",
   },
   {
@@ -107,7 +107,7 @@ export const STATIONS: Station[] = [
     stream: "https://stream.radioparadise.com/mellow-320",
     meta: { type: "radioparadise", chan: 1 },
     homepage: "https://radioparadise.com/",
-    colors: ["#f59e0b", "#ef4444"],
+    color: "#c0802a",
     glyph: "RP",
   },
   {
@@ -119,7 +119,7 @@ export const STATIONS: Station[] = [
     stream: "https://stream.radioparadise.com/aac-320",
     meta: { type: "radioparadise", chan: 0 },
     homepage: "https://radioparadise.com/",
-    colors: ["#fb923c", "#db2777"],
+    color: "#c95b33",
     glyph: "RP",
   },
 ];

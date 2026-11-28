@@ -1,10 +1,10 @@
 # YoRHa FM
 
-A neon radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a dark, glassy interface. It runs on macOS and Windows.
+A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a clean, minimal interface that follows your system's light or dark mode and picks its accent color from the cover art. It runs on macOS and Windows.
 
 ![YoRHa FM](docs/screenshot-en.png)
 
-## Features (Phase 1)
+## Features
 
 - **13 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza and Radio Paradise (Main and Mellow).
 - **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
@@ -15,9 +15,11 @@ A neon radio for coding and vibe coding. YoRHa FM streams hand-picked internet r
 - **OS media controls** through the Media Session API (media keys and Now Playing).
 - **Keyboard shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
 
-| Persian UI | Mini player |
+| Dark mode | Persian UI |
 |---|---|
-| ![Persian](docs/screenshot-fa.png) | ![Mini](docs/screenshot-mini.png) |
+| ![Dark](docs/screenshot-dark.png) | ![Persian](docs/screenshot-fa.png) |
+
+![Mini player](docs/screenshot-mini.png)
 
 ## Development
 
@@ -42,7 +44,7 @@ The builds are not code-signed yet:
 ## Project layout
 
 ```
-src/                 React + TypeScript UI
+src/                 React + TypeScript + Tailwind CSS UI (Base UI primitives)
   stations.ts        station catalog
   metadata.ts        now-playing providers (AzuraCast, SomaFM, Radio Paradise, Plaza, ICY)
   usePlayer.ts       live-stream audio engine with auto-retry
@@ -61,7 +63,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ## فارسی
 
-**YoRHa FM** یک رادیوی نئونی برای وقت کدنویسی است. ایستگاه‌های رادیویی اینترنتی را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و نسخه‌ی مک و ویندوز دارد.
+**YoRHa FM** یک رادیو برای وقت کدنویسی است. ایستگاه‌های رادیویی اینترنتی را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و نسخه‌ی مک و ویندوز دارد.
 
 - **اجرا در حالت توسعه:** `npm install` و بعد `npm run tauri dev`
 - **دانلود نسخه‌ی آماده:** از تب **Actions** در گیت‌هاب، آخرین اجرای موفق را باز کن و فایل نصبی را از بخش **Artifacts** بگیر.

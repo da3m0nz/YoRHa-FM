@@ -1,59 +1,79 @@
+import { Slider } from "@base-ui/react/slider";
 import { useI18n } from "../i18n";
 import type { PlayerStatus } from "../usePlayer";
+import { cn } from "../cn";
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, VolumeIcon } from "./Icons";
 
-interface Props {
+export const iconButton =
+  "inline-flex size-9 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-900/5 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-white";
+
+interface TransportProps {
   status: PlayerStatus;
   active: boolean;
-  volume: number;
-  muted: boolean;
   compact?: boolean;
   onToggle: () => void;
   onPrev: () => void;
   onNext: () => void;
+}
+
+export function Transport(p: TransportProps) {
+  const { t } = useI18n();
+  const loading = p.status === "loading" || p.status === "retrying";
+  const label = p.active ? t("pause") : t("play");
+  const iconSize = p.compact ? 18 : 22;
+  return (
+    <div className="flex items-center gap-2" dir="ltr">
+      <button className={iconButton} onClick={p.onPrev} aria-label={t("prevStation")} title={t("prevStation")}>
+        <PrevIcon />
+      </button>
+      <button
+        className={cn(
+          "relative inline-flex items-center justify-center rounded-full bg-neutral-900 text-white transition-transform duration-100 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:bg-white dark:text-neutral-900",
+          p.compact ? "size-10" : "size-12",
+        )}
+        onClick={p.onToggle}
+        aria-label={label}
+        title={label}
+        aria-busy={loading}
+      >
+        {p.active ? <PauseIcon width={iconSize} height={iconSize} /> : <PlayIcon width={iconSize} height={iconSize} />}
+        {loading && (
+          <span className="absolute -inset-1 animate-spin rounded-full border-2 border-transparent border-t-accent" aria-hidden />
+        )}
+      </button>
+      <button className={iconButton} onClick={p.onNext} aria-label={t("nextStation")} title={t("nextStation")}>
+        <NextIcon />
+      </button>
+    </div>
+  );
+}
+
+interface VolumeProps {
+  volume: number;
+  muted: boolean;
   onVolume: (v: number) => void;
   onMute: () => void;
 }
 
-export function Controls(p: Props) {
+export function Volume({ volume, muted, onVolume, onMute }: VolumeProps) {
   const { t } = useI18n();
-  const loading = p.status === "loading" || p.status === "retrying";
-  const level = p.muted ? 0 : p.volume;
+  const level = muted ? 0 : volume;
   return (
-    <div className={`controls ${p.compact ? "is-compact" : ""}`}>
-      <div className="transport" dir="ltr">
-        <button className="icon-btn" onClick={p.onPrev} aria-label={t("prevStation")} title={t("prevStation")}>
-          <PrevIcon />
-        </button>
-        <button
-          className={`play-btn ${loading ? "is-loading" : ""}`}
-          onClick={p.onToggle}
-          aria-label={p.active ? t("pause") : t("play")}
-          title={p.active ? t("pause") : t("play")}
-        >
-          {p.active ? <PauseIcon width={p.compact ? 18 : 24} height={p.compact ? 18 : 24} /> : <PlayIcon width={p.compact ? 18 : 24} height={p.compact ? 18 : 24} />}
-        </button>
-        <button className="icon-btn" onClick={p.onNext} aria-label={t("nextStation")} title={t("nextStation")}>
-          <NextIcon />
-        </button>
-      </div>
-      {!p.compact && (
-        <div className="volume" dir="ltr">
-          <button className="icon-btn" onClick={p.onMute} aria-label={p.muted ? t("unmute") : t("mute")} title={p.muted ? t("unmute") : t("mute")}>
-            <VolumeIcon level={level} />
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={level}
-            aria-label={t("volume")}
-            style={{ "--fill": `${level * 100}%` } as React.CSSProperties}
-            onChange={(e) => p.onVolume(Number(e.target.value))}
-          />
-        </div>
-      )}
+    <div className="flex items-center gap-1" dir="ltr">
+      <button className={iconButton} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={muted ? t("unmute") : t("mute")}>
+        <VolumeIcon level={level} />
+      </button>
+      <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
+        <Slider.Control className="flex w-28 touch-none items-center py-3 select-none">
+          <Slider.Track className="h-1 w-full rounded-full bg-neutral-900/15 select-none dark:bg-white/20">
+            <Slider.Indicator className="rounded-full bg-neutral-600 select-none dark:bg-neutral-300" />
+            <Slider.Thumb
+              aria-label={t("volume")}
+              className="size-3.5 rounded-full bg-white shadow-sm ring-1 ring-black/15 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+            />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
     </div>
   );
 }

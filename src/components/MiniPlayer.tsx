@@ -3,13 +3,15 @@ import type { Station } from "../stations";
 import type { PlayerStatus } from "../usePlayer";
 import { useI18n } from "../i18n";
 import { isMac } from "../platform";
+import { cn } from "../cn";
 import { StationArt } from "./StationArt";
-import { Controls } from "./Controls";
+import { Transport, iconButton } from "./Controls";
 import { ExpandIcon } from "./Icons";
 
 interface Props {
   station: Station | null;
   np: NowPlaying | null;
+  artSrc?: string;
   status: PlayerStatus;
   active: boolean;
   onToggle: () => void;
@@ -21,21 +23,19 @@ interface Props {
 export function MiniPlayer(p: Props) {
   const { t } = useI18n();
   const track = p.np?.track;
-  const style = p.station ? ({ "--c1": p.station.colors[0], "--c2": p.station.colors[1] } as React.CSSProperties) : undefined;
   return (
-    <div className={`mini glass ${isMac ? "is-mac" : ""}`} style={style} data-tauri-drag-region>
-      {p.station && <StationArt station={p.station} image={track?.art} size="sm" spinning={p.status === "playing"} />}
-      <div className="mini-text" data-tauri-drag-region>
-        <div className="mini-title" dir="auto" data-tauri-drag-region>
+    <div className={cn("flex h-full items-center gap-3 px-3", isMac && "pt-5")} data-tauri-drag-region>
+      {p.station && <StationArt station={p.station} src={p.artSrc} size="sm" className="size-14 rounded-md shadow-sm" />}
+      <div className="min-w-0 flex-1" data-tauri-drag-region>
+        <p className="truncate text-sm font-semibold rtl:text-right" dir="auto" data-tauri-drag-region>
           {p.station ? track?.title || t("unknownTrack") : t("pickStation")}
-        </div>
-        <div className="mini-sub" dir="auto" data-tauri-drag-region>
-          {track?.artist ? `${track.artist} · ` : ""}
-          {p.station?.name}
-        </div>
+        </p>
+        <p className="truncate text-sm text-neutral-500 rtl:text-right dark:text-neutral-400" dir="auto" data-tauri-drag-region>
+          {track?.artist || p.station?.name}
+        </p>
       </div>
-      <Controls compact status={p.status} active={p.active} volume={1} muted={false} onToggle={p.onToggle} onPrev={p.onPrev} onNext={p.onNext} onVolume={() => {}} onMute={() => {}} />
-      <button className="icon-btn" onClick={p.onExpand} aria-label={t("exitMini")} title={`${t("exitMini")} (Shift+M)`}>
+      <Transport compact status={p.status} active={p.active} onToggle={p.onToggle} onPrev={p.onPrev} onNext={p.onNext} />
+      <button className={iconButton} onClick={p.onExpand} aria-label={t("exitMini")} title={`${t("exitMini")} (Shift+M)`}>
         <ExpandIcon width={16} height={16} />
       </button>
     </div>

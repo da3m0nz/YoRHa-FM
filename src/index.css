@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-accent: var(--accent);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Vazirmatn", sans-serif;
+}
+
+/* The accent is set per view from the cover art (see accentVars in color.ts). */
+:root {
+  --accent: var(--accent-light, #d6304a);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: var(--accent-dark, #ff5c74);
+  }
+}
+
+:root[lang="fa"] {
+  --font-sans: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply overflow-hidden bg-white text-neutral-900 antialiased select-none dark:bg-neutral-900 dark:text-neutral-100;
+  }
+  button {
+    cursor: default;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full border-2 border-solid border-transparent bg-neutral-300 bg-clip-padding dark:bg-neutral-700;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,12 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@fontsource-variable/inter";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/vazirmatn/400.css";
 import "@fontsource/vazirmatn/600.css";
-import "@fontsource/vazirmatn/800.css";
-import "./styles.css";
+import "@fontsource/vazirmatn/700.css";
+import "./index.css";
 import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(

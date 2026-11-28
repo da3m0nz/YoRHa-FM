@@ -1,30 +1,30 @@
-import { useEffect, useState } from "react";
 import type { Station } from "../stations";
+import { cn } from "../cn";
+
+const GLYPH_SIZE = { sm: "text-xs", md: "text-2xl", lg: "text-5xl" } as const;
 
 interface Props {
   station: Station;
-  image?: string;
-  size?: "sm" | "md" | "lg";
-  spinning?: boolean;
+  /** Already-loaded image URL (see useArtwork). */
+  src?: string;
+  size?: keyof typeof GLYPH_SIZE;
+  className?: string;
 }
 
-/** Album art when we have it, otherwise generated neon artwork for the station. */
-export function StationArt({ station, image, size = "md", spinning }: Props) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [image]);
-  const [c1, c2] = station.colors;
-  const showImage = image && !failed;
+/** Cover art when available, otherwise a flat tile in the station's color. */
+export function StationArt({ station, src, size = "md", className }: Props) {
   return (
     <div
-      className={`art art-${size} ${spinning ? "is-live" : ""}`}
-      style={{ "--c1": c1, "--c2": c2 } as React.CSSProperties}
+      className={cn("relative shrink-0 overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800", className)}
+      style={src ? undefined : { backgroundColor: station.color }}
     >
-      {showImage ? (
-        <img src={image} alt="" draggable={false} onError={() => setFailed(true)} referrerPolicy="no-referrer" />
+      {src ? (
+        <img src={src} alt="" draggable={false} className="size-full object-cover" />
       ) : (
-        <div className="art-generated">
-          <div className="art-rings" />
-          <span className="art-glyph">{station.glyph}</span>
+        <div className="flex size-full items-center justify-center">
+          <span dir="ltr" className={cn("font-semibold text-white/90", GLYPH_SIZE[size])}>
+            {station.glyph}
+          </span>
         </div>
       )}
     </div>
