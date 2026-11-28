@@ -12,6 +12,7 @@ interface Props {
   station: Station | null;
   np: NowPlaying | null;
   artSrc?: string;
+  showVideo: boolean;
   status: PlayerStatus;
   active: boolean;
   onToggle: () => void;
@@ -25,7 +26,12 @@ export function MiniPlayer(p: Props) {
   const track = p.np?.track;
   return (
     <div className={cn("glass flex h-full items-center gap-3 px-3", isMac && "pt-5")} data-tauri-drag-region>
-      {p.station && <StationArt station={p.station} src={p.artSrc} size="sm" className="sheen size-14 rounded-xl shadow-md" />}
+      {p.station &&
+        (p.showVideo ? (
+          <div data-yt-slot className="aspect-video w-24 shrink-0 rounded-lg bg-black shadow-md" />
+        ) : (
+          <StationArt station={p.station} src={p.artSrc} size="sm" className="sheen size-14 rounded-xl shadow-md" />
+        ))}
       <div className="min-w-0 flex-1" data-tauri-drag-region>
         <p className="truncate font-serif text-base font-medium rtl:text-right" dir="auto" data-tauri-drag-region>
           {p.station ? track?.title || t("unknownTrack") : t("pickStation")}

@@ -6,7 +6,7 @@ import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { searchLinks } from "./MoreMenu";
-import { HeartIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CloseIcon, HeartIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
 
 export type LikedTrack = Track & { station: string; likedAt: number };
 export type LibraryTab = "stations" | "history" | "liked";
@@ -24,6 +24,7 @@ interface Props {
   liked: LikedTrack[];
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
+  onRemove: (s: Station) => void;
   onUnlike: (t: LikedTrack) => void;
 }
 
@@ -118,6 +119,16 @@ export function Library(p: Props) {
                   >
                     <StarIcon filled={fav} width={15} height={15} />
                   </button>
+                  {s.custom && (
+                    <button
+                      onClick={() => p.onRemove(s)}
+                      aria-label={`${t("remove")} ${s.name}`}
+                      title={t("removeStation")}
+                      className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <CloseIcon width={14} height={14} />
+                    </button>
+                  )}
                 </li>
               );
             })}

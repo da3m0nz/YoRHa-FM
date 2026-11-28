@@ -111,6 +111,20 @@ async function plaza(): Promise<NowPlaying> {
   };
 }
 
+async function youtubeMeta(videoId: string): Promise<NowPlaying> {
+  const watch = `https://www.youtube.com/watch?v=${videoId}`;
+  const d: Json = await fetchJson(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(watch)}`);
+  return {
+    track: {
+      title: str(d?.title) || "YouTube",
+      artist: str(d?.author_name),
+      art: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+    },
+    history: [],
+    fetchedAt: Date.now(),
+  };
+}
+
 async function icy(stream: string): Promise<NowPlaying> {
   const raw = await icyTitle(stream);
   return { track: raw ? splitTitle(raw) : null, history: [], fetchedAt: Date.now() };
@@ -127,6 +141,8 @@ export async function fetchNowPlaying(station: Station): Promise<NowPlaying> {
       return radioParadise(m.chan);
     case "plaza":
       return plaza();
+    case "youtube":
+      return youtubeMeta(station.youtube!);
     case "icy":
       return icy(station.stream);
   }
@@ -136,9 +152,9 @@ export async function fetchNowPlaying(station: Station): Promise<NowPlaying> {
 export async function fetchNowPlayingWithFallback(station: Station): Promise<NowPlaying> {
   try {
     const np = await fetchNowPlaying(station);
-    if (np.track || station.meta.type === "icy") return np;
+    if (np.track || station.meta.type === "icy" || station.youtube) return np;
   } catch (err) {
-    if (station.meta.type === "icy") throw err;
+    if (station.meta.type === "icy" || station.youtube) throw err;
   }
   return icy(station.stream);
 }

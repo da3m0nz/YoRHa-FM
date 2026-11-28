@@ -1,8 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for the main YoRHa FM window",
-  "windows": ["main"],
+  "description": "Permissions for the main YoRHa FM window (also served from localhost in release builds)",
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",
@@ -16,7 +18,19 @@
     "opener:default",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://*" }, { "url": "http://*" }]
+      "allow": [
+        {
+          "url": "https://*"
+        },
+        {
+          "url": "http://*"
+        }
+      ]
     }
-  ]
+  ],
+  "remote": {
+    "urls": [
+      "http://localhost:47813"
+    ]
+  }
 }

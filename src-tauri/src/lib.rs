@@ -1,11 +1,82 @@
 mod icy;
+mod shortcuts;
+mod tray;
+
+use tauri::{WebviewUrl, WebviewWindowBuilder};
+
+/// Release builds serve the UI from http://localhost:PORT instead of the custom
+/// tauri:// scheme: YouTube's embedded player refuses pages without a regular
+/// http(s) origin (error 150/153).
+#[cfg(not(debug_assertions))]
+const LOCALHOST_PORT: u16 = 47813;
+
+fn main_window_url() -> WebviewUrl {
+    #[cfg(debug_assertions)]
+    {
+        WebviewUrl::App("index.html".into())
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        WebviewUrl::External(format!("http://localhost:{LOCALHOST_PORT}").parse().expect("valid url"))
+    }
+}
+
+fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
+    let builder = WebviewWindowBuilder::new(app, "main", main_window_url())
+        .title("YoRHa FM")
+        .inner_size(1120.0, 720.0)
+        .min_inner_size(380.0, 110.0)
+        .center()
+        .resizable(true);
+
+    #[cfg(target_os = "macos")]
+    let builder = builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true);
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.decorations(false);
+
+    builder.build()?;
+    Ok(())
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
+        // Must come first: a second launch focuses the running app instead.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_main(app)))
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![icy::icy_title])
-        .run(tauri::generate_context!())
-        .expect("error while running YoRHa FM");
+        .plugin(shortcuts::plugin());
+
+    #[cfg(not(debug_assertions))]
+    let builder = builder.plugin(tauri_plugin_localhost::Builder::new(LOCALHOST_PORT).build());
+
+    let app = builder
+        .invoke_handler(tauri::generate_handler![icy::icy_title, tray::update_tray])
+        .setup(|app| {
+            create_main_window(app)?;
+            tray::create(app.handle())?;
+            shortcuts::register(app.handle());
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Closing the window keeps the music playing in the tray / menu bar.
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building YoRHa FM");
+
+    app.run(|_app, _event| {
+        // Clicking the Dock icon brings the hidden window back.
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Reopen { .. } = _event {
+            tray::show_main(_app);
+        }
+    });
 }

@@ -6,14 +6,18 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 
 ## Features
 
-- **13 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza and Radio Paradise (Main and Mellow).
+- **17 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza, Radio Paradise (Main and Mellow), and YouTube live streams (Claude FM, Lofi Girl, Lofi Girl Synthwave, Chillhop).
+- **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art.
+- **Add your own stations**: paste any YouTube link or direct audio stream URL.
+- **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.
+- **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
 - **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
 - **Mood filters, search and favorite stations.**
 - **Liked tracks**, with one click to find them on Spotify, YouTube Music or Apple Music.
 - **Mini player**: a compact, always-on-top strip (`Shift+M`).
 - **English and Persian UI**, with full right-to-left layout.
 - **OS media controls** through the Media Session API (media keys and Now Playing).
-- **Keyboard shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
+- **In-app shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
 
 | Dark mode | Persian UI |
 |---|---|
@@ -41,6 +45,11 @@ The builds are not code-signed yet:
 - **macOS**: on first launch, right-click the app, choose **Open**, then **Open** again.
 - **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
 
+## Notes
+
+- Release builds serve the interface from `http://localhost:47813` inside the app, because YouTube's embedded player doesn't work from Tauri's custom `tauri://` origin. If that port is taken on your computer, the app can't start; please open an issue.
+- Only one copy of the app runs at a time; launching it again brings the existing window forward.
+
 ## Project layout
 
 ```
@@ -51,6 +60,8 @@ src/                 React + TypeScript + Tailwind CSS UI (Base UI primitives)
   components/        UI components
 src-tauri/           Tauri 2 (Rust) shell
   src/icy.rs         in-stream ICY metadata reader
+  src/tray.rs        menu bar / tray icon and menu
+  src/shortcuts.rs   global keyboard shortcuts
 ```
 
 ## Credits and notice
@@ -67,4 +78,5 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 - **اجرا در حالت توسعه:** `npm install` و بعد `npm run tauri dev`
 - **دانلود نسخه‌ی آماده:** از تب **Actions** در گیت‌هاب، آخرین اجرای موفق را باز کن و فایل نصبی را از بخش **Artifacts** بگیر.
-- **میانبرها:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` مینی‌پلیر
+- **میانبرهای سراسری (حتی وقتی برنامه پشت پنجره‌های دیگر است):** `⌘⌥P` یا `Ctrl+Alt+P` پخش/مکث · `⌘⌥→` / `⌘⌥←` ایستگاه بعدی/قبلی · `⌘⌥Y` نمایش پنجره
+- **میانبرهای داخل برنامه:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` مینی‌پلیر

@@ -13,6 +13,8 @@ interface Props {
   station: Station | null;
   np: NowPlayingData | null;
   artSrc?: string;
+  /** A YouTube video is loaded and should be shown in place of the cover. */
+  showVideo: boolean;
   status: PlayerStatus;
   active: boolean;
   volume: number;
@@ -73,7 +75,11 @@ export function NowPlaying(p: Props) {
   return (
     <section className="glass mx-4 rounded-3xl p-6">
       <div className="flex items-end gap-8">
-        <StationArt station={s} src={p.artSrc} size="lg" className="sheen size-48 rounded-2xl shadow-2xl shadow-stone-900/25 max-[720px]:size-36" />
+        {p.showVideo ? (
+          <div data-yt-slot className="aspect-video w-96 shrink-0 rounded-2xl bg-black shadow-2xl shadow-stone-900/25 max-[900px]:w-72 max-[720px]:w-56" />
+        ) : (
+          <StationArt station={s} src={p.artSrc} size="lg" className="sheen size-48 rounded-2xl shadow-2xl shadow-stone-900/25 max-[720px]:size-36" />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1 pb-1">
           <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
             <span
@@ -117,7 +123,7 @@ export function NowPlaying(p: Props) {
           )}
           {p.status === "error" && (
             <p className="flex items-center gap-3 pt-1 text-sm text-red-600 dark:text-red-400" role="alert">
-              {t("streamFailed")}
+              {s.youtube ? t("youtubeOffline") : t("streamFailed")}
               <button onClick={p.onRetry} className="font-semibold underline underline-offset-2">
                 {t("retry")}
               </button>

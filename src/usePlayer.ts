@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Station } from "./stations";
+import { ytEngine } from "./youtube";
 
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "retrying" | "error";
 
@@ -30,6 +31,18 @@ export function usePlayer(volume: number, muted: boolean) {
     stationRef.current = station;
     wantPlay.current = true;
     setStatus((s) => (s === "retrying" ? s : "loading"));
+    if (station.youtube) {
+      // Silence the audio element, then hand over to YouTube.
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+      ytEngine.play(station.youtube).catch(() => {
+        wantPlay.current = false;
+        setStatus("error");
+      });
+      return;
+    }
+    ytEngine.stop();
     a.src = station.stream;
     a.play().catch(() => {
       /* handled by the error event */
@@ -41,6 +54,7 @@ export function usePlayer(volume: number, muted: boolean) {
     if (!a) return;
     window.clearTimeout(retryTimer.current);
     wantPlay.current = false;
+    if (stationRef.current?.youtube) ytEngine.pause();
     a.pause();
     a.removeAttribute("src");
     a.load();
@@ -95,6 +109,30 @@ export function usePlayer(volume: number, muted: boolean) {
       a.removeEventListener("ended", onError);
     };
   }, [start]);
+
+  // YouTube reports its own state changes (including clicks on the video itself).
+  useEffect(() => {
+    ytEngine.onStatus((s) => {
+      if (!stationRef.current?.youtube) return;
+      if (s === "playing") {
+        wantPlay.current = true;
+        setStatus("playing");
+      } else if (s === "buffering") {
+        if (wantPlay.current) setStatus("loading");
+      } else if (s === "paused") {
+        wantPlay.current = false;
+        setStatus("paused");
+      } else {
+        // "ended" on a live stream means it went offline.
+        wantPlay.current = false;
+        setStatus("error");
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    ytEngine.setVolume(volume, muted);
+  }, [volume, muted]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;

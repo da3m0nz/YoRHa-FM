@@ -15,6 +15,10 @@ import { NowPlaying } from "./components/NowPlaying";
 import { Library, type LibraryTab, type LikedTrack } from "./components/Library";
 import { MiniPlayer } from "./components/MiniPlayer";
 import { Backdrop } from "./components/Backdrop";
+import { YouTubeHost } from "./components/YouTubeHost";
+import { AddStationDialog } from "./components/AddStationDialog";
+import { RemoveStationDialog } from "./components/RemoveStationDialog";
+import { useDesktopBridge } from "./useDesktopBridge";
 import { useSpotlight } from "./useSpotlight";
 
 type SeenTrack = Track & { station: string };
@@ -31,8 +35,12 @@ export default function App() {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<LibraryTab>("stations");
+  const [customStations, setCustomStations] = useLocalState<Station[]>("yorha.customStations", []);
+  const [addOpen, setAddOpen] = useState(false);
+  const [removing, setRemoving] = useState<Station | null>(null);
 
-  const station = useMemo(() => STATIONS.find((s) => s.id === lastStationId) ?? null, [lastStationId]);
+  const allStations = useMemo(() => [...STATIONS, ...customStations], [customStations]);
+  const station = useMemo(() => allStations.find((s) => s.id === lastStationId) ?? null, [allStations, lastStationId]);
   const player = usePlayer(volume, muted);
   const np = useNowPlaying(station);
   const track = np?.track ?? null;
@@ -73,7 +81,7 @@ export default function App() {
   const history = source.filter((tr) => trackKey(tr) !== trackKey(track)).slice(0, 30);
 
   const q = query.trim().toLowerCase();
-  const visibleStations = STATIONS.filter((s) => {
+  const visibleStations = allStations.filter((s) => {
     if (filter === "favorites" && !favorites.includes(s.id)) return false;
     if (filter !== "all" && filter !== "favorites" && !s.moods.includes(filter)) return false;
     return !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
@@ -90,10 +98,10 @@ export default function App() {
 
   const step = useCallback(
     (d: 1 | -1) => {
-      const idx = station ? STATIONS.findIndex((s) => s.id === station.id) : -1;
-      selectStation(STATIONS[(idx + d + STATIONS.length) % STATIONS.length]);
+      const idx = station ? allStations.findIndex((s) => s.id === station.id) : -1;
+      selectStation(allStations[(idx + d + allStations.length) % allStations.length]);
     },
-    [station, selectStation],
+    [station, selectStation, allStations],
   );
 
   const toggle = useCallback(() => {
@@ -110,6 +118,32 @@ export default function App() {
         : [{ ...track, station: station.name, likedAt: Date.now() }, ...prev],
     );
   };
+
+  const removeStation = (s: Station) => {
+    if (station?.id === s.id) {
+      player.stop();
+      setLastStationId(null);
+    }
+    setCustomStations((list) => list.filter((x) => x.id !== s.id));
+    setFavorites((f) => f.filter((id) => id !== s.id));
+    setRemoving(null);
+  };
+
+  const showVideo = !!station?.youtube && ["playing", "loading", "retrying", "paused"].includes(player.status);
+
+  // Tray / menu bar and global shortcuts.
+  useDesktopBridge((c) => (c === "toggle" ? toggle() : step(c === "next" ? 1 : -1)), {
+    text: station ? [track?.title, track?.artist || station.name].filter(Boolean).join(" — ") : "",
+    playing: player.isActive,
+    labels: {
+      show: i18n.t("trayShow"),
+      play: i18n.t("play"),
+      pause: i18n.t("pause"),
+      next: i18n.t("trayNext"),
+      prev: i18n.t("trayPrev"),
+      quit: i18n.t("trayQuit"),
+    },
+  });
 
   const toggleMini = useCallback(async () => {
     const next = !mini;
@@ -198,6 +232,7 @@ export default function App() {
     station,
     np,
     artSrc: art?.src,
+    showVideo,
     status: player.status,
     active: player.isActive,
     onToggle: toggle,
@@ -209,6 +244,18 @@ export default function App() {
     <I18nContext.Provider value={i18n}>
       <DirectionProvider direction={dir}>
         <Backdrop station={station} artSrc={art?.src} />
+        <YouTubeHost active={showVideo} />
+        <AddStationDialog
+          open={addOpen}
+          onOpenChange={setAddOpen}
+          onAdd={(s) => {
+            setCustomStations((list) => [...list, s]);
+            setFilter("all");
+            setTab("stations");
+            selectStation(s);
+          }}
+        />
+        <RemoveStationDialog station={removing} onCancel={() => setRemoving(null)} onConfirm={removeStation} />
         <div className="flex h-dvh">
           {mini ? (
             <div className="flex-1">
@@ -227,6 +274,7 @@ export default function App() {
                   setQuery(v);
                   setTab("stations");
                 }}
+                onAddStation={() => setAddOpen(true)}
               />
               <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar onToggleLang={() => setLang(lang === "en" ? "fa" : "en")} onMini={toggleMini} />
@@ -256,6 +304,7 @@ export default function App() {
                   next={np?.next}
                   liked={liked}
                   onSelect={selectStation}
+                  onRemove={setRemoving}
                   onToggleFavorite={(id) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))}
                   onUnlike={(t) => setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)))}
                 />

@@ -3,7 +3,7 @@ import { MOODS, type Mood } from "../stations";
 import { moodKey, useI18n } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CloudIcon, CoffeeIcon, FocusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CloudIcon, CoffeeIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
 export type Filter = "all" | "favorites" | Mood;
 
@@ -20,6 +20,7 @@ interface Props {
   query: string;
   onFilter: (f: Filter) => void;
   onQuery: (q: string) => void;
+  onAddStation: () => void;
 }
 
 function Item({ active, icon, label, onClick }: { active: boolean; icon: ReactNode; label: string; onClick: () => void }) {
@@ -42,7 +43,7 @@ function Item({ active, icon, label, onClick }: { active: boolean; icon: ReactNo
   );
 }
 
-export function Sidebar({ filter, query, onFilter, onQuery }: Props) {
+export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Props) {
   const { t } = useI18n();
   return (
     <aside className="glass m-2 me-0 flex w-60 shrink-0 flex-col rounded-2xl">
@@ -70,6 +71,7 @@ export function Sidebar({ filter, query, onFilter, onQuery }: Props) {
         <ul className="flex flex-col gap-0.5">
           <Item active={filter === "all"} icon={<RadioIcon />} label={t("allStations")} onClick={() => onFilter("all")} />
           <Item active={filter === "favorites"} icon={<StarIcon />} label={t("favorites")} onClick={() => onFilter("favorites")} />
+          <Item active={false} icon={<PlusIcon />} label={t("addStation")} onClick={onAddStation} />
         </ul>
         <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("moods")}</h2>
         <ul className="flex flex-col gap-0.5">
