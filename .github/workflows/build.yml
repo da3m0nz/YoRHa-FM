@@ -6,6 +6,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Create a draft GitHub Release (tag v<version from tauri.conf.json>)"
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -56,9 +61,10 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           args: ${{ matrix.args }} ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--config src-tauri/tauri.updater.conf.json' || '' }}
-          # Only tagged pushes (v0.1.0, …) create a draft GitHub Release.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: YoRHa FM ${{ github.ref_name }}
+          # Tagged pushes (v1.0.0, …) or a manual run with "release" create a draft
+          # GitHub Release; tauri-action creates the tag if it doesn't exist yet.
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (inputs.release && 'v__VERSION__' || '') }}
+          releaseName: YoRHa FM ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v__VERSION__' }}
           releaseDraft: true
           releaseBody: |
             See the [README](https://github.com/da3m0nz/YoRHa-FM#install) for install notes.

@@ -81,6 +81,7 @@ To publish a release, push a version tag (after bumping `version` in `package.js
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
+# or: Actions → Build → Run workflow → tick "release"
 ```
 
 CI builds both platforms and creates a **draft** GitHub Release with the installers. Review the notes and publish it.
