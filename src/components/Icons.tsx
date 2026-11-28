@@ -282,18 +282,10 @@ export const UsaIcon = (p: P) => (
 /** Lion and Sun — used for the Persian Radio list. */
 export const PersianIcon = (p: P) => (
   <svg {...base(p)} fill="currentColor" stroke="none">
-    <circle cx="14.6" cy="10.4" r="3.1"/>
-    <g stroke="currentColor" strokeWidth="0.95" strokeLinecap="round"><path d="M10.60 10.40L9.10 10.40"/><path d="M10.90 8.87L9.52 8.30"/><path d="M11.77 7.57L10.71 6.51"/><path d="M13.07 6.70L12.50 5.32"/><path d="M14.60 6.40L14.60 4.90"/><path d="M16.13 6.70L16.70 5.32"/><path d="M17.43 7.57L18.49 6.51"/><path d="M18.30 8.87L19.68 8.30"/><path d="M18.60 10.40L20.10 10.40"/></g>
-    <path d="M9.60 10.40A1.05 1.05 0 0 1 9.12 12.02A1.05 1.05 0 0 1 7.85 13.13A1.05 1.05 0 0 1 6.17 13.37A1.05 1.05 0 0 1 4.64 12.67A1.05 1.05 0 0 1 3.72 11.25A1.05 1.05 0 0 1 3.72 9.55A1.05 1.05 0 0 1 4.64 8.13A1.05 1.05 0 0 1 6.17 7.43A1.05 1.05 0 0 1 7.85 7.67A1.05 1.05 0 0 1 9.12 8.78A1.05 1.05 0 0 1 9.60 10.40z"/>
-    <path d="M3.4 9.6c-.9.1-1.5.8-1.5 1.6 0 .7.5 1.3 1.2 1.3l1.7-.2z"/>
-    <path d="M7.6 12.2h9c1.2 0 2.2 1 2.2 2.2s-1 2.1-2.2 2.1H8.4z"/>
-    <rect x="7.2" y="14.6" width="1.6" height="6.4" rx=".7"/>
-    <rect x="9.4" y="14.6" width="1.5" height="6" rx=".7"/>
-    <rect x="14.8" y="14.6" width="1.5" height="6" rx=".7"/>
-    <rect x="16.9" y="14.6" width="1.6" height="6.4" rx=".7"/>
-    <path d="M18.6 13.2c1.6-.2 2-1.5 2.2-2.9" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round"/>
-    <path d="M4.1 7.9 2.2 1.9" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round"/>
-    <path d="M2.6 6.6 4.7 5.9" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round"/>
-    <path d="M20.8 8.3c.8.4 1.1 1.3.8 2-.4.7-1.3.8-1.8.3-.3-.9.3-1.8 1-2.3z"/>
+    <circle cx="14.6" cy="4.4" r="1.9" />
+    <g stroke="currentColor" strokeWidth="1" strokeLinecap="round"><path d="M17.00 5.39L18.02 5.82"/><path d="M15.59 6.80L16.02 7.82"/><path d="M13.61 6.80L13.18 7.82"/><path d="M12.20 5.39L11.18 5.82"/><path d="M12.20 3.41L11.18 2.98"/><path d="M13.61 2.00L13.18 0.98"/><path d="M15.59 2.00L16.02 0.98"/><path d="M17.00 3.41L18.02 2.98"/></g>
+    <path d="M2 11.9L3 9.9L3.9 8.9L3.9 7.6L5.1 8L5.6 6.6L6.6 7.6L7.5 6.4L8.1 7.8L9.4 7.3L9.3 8.7L10.7 8.9L10 10.1L11.2 10.9L10.6 11.6L11.4 12.2H17.6C19 12.2 20 13.2 20 14.5V21H18.4L18 17.6H17L16.6 20.6H15.1L14.9 17.6H11.1L10.8 20.6H9.3L9.1 17.6L8.7 21H7.1V16.4L6.1 16.6L6.4 15.3L5.2 15.3L5.6 14.2L4.4 14L4.5 13.1L3.3 13.2L2.2 12.8Z" />
+    <path d="M19.6 13.4c1.4-.3 1.9-1.6 2-3" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+    <path d="M21.7 8.2c.8.5 1.1 1.4.7 2.1-.4.6-1.3.7-1.8.2-.2-.9.4-1.8 1.1-2.3z" />
   </svg>
 );
