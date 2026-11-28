@@ -4,9 +4,8 @@ import { useI18n } from "../i18n";
 import { countryDisplayName, fetchCountries, type Country } from "../radioBrowser";
 import { dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { SearchIcon } from "./Icons";
+import { Flag } from "./Flag";
 
-/** Regional-indicator flag emoji for an ISO country code. */
-export const flagOf = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
 interface Props {
   open: boolean;
@@ -72,9 +71,7 @@ export function CountriesDialog({ open, onOpenChange, onPick }: Props) {
                       }}
                       className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start text-sm hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent dark:hover:bg-white/10"
                     >
-                      <span className="text-lg leading-none" aria-hidden>
-                        {flagOf(c.code)}
-                      </span>
+                      <Flag code={c.code} />
                       <span className="min-w-0 flex-1 truncate">{c.name}</span>
                       <span className="shrink-0 text-xs text-stone-500 tabular-nums dark:text-stone-400">
                         {c.stations.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")} {t("stationCount")}

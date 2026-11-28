@@ -190,9 +190,14 @@ export const STATIONS: Station[] = [
   directory("mynoise-zen", "Zen Garden", "myNoise", "Water, wind and gentle chimes", ["noise", "ambient"], "https://zengarden-mynoise.radioca.st/stream", "https://mynoise.net/", "#4f7a6d", "ZG"),
   directory("nature-rain", "Rain", "Nature Radio", "Rainfall, all day", ["noise", "ambient"], "https://maggie.torontocast.com:2020/stream/natureradiorain", "https://natureradio.org/", "#3d5a80", "RN"),
   youtube("claude-fm", "tRsQsTMvPNg", "Claude FM", "YouTube", "Music for coding with Claude", ["coding", "focus", "lofi"], "#c4623f", "C"),
-  youtube("lofi-girl", "jfKfPfyJRdk", "Lofi Girl", "YouTube", "lofi hip hop radio, beats to relax/study to", ["lofi", "focus"], "#a0663c", "LG"),
+  youtube("lofi-girl", "rFZHOHl-L8A", "Lofi Girl", "YouTube", "lofi hip hop radio, beats to relax/study to", ["lofi", "focus"], "#a0663c", "LG"),
   youtube("lofi-girl-synth", "4xDzrJKXOOY", "Synthwave Radio", "Lofi Girl · YouTube", "Synthwave beats to chill/game to", ["synthwave"], "#7b4fb8", "SR"),
   youtube("chillhop", "5yx6BWlEVcY", "Chillhop Radio", "YouTube", "Jazzy & lofi hip hop beats", ["lofi"], "#4f8a5b", "CH"),
+  youtube("lofi-girl-jazz", "E2vONfzoyRI", "Jazz Lofi Radio", "Lofi Girl · YouTube", "Jazzy beats to chill/study to", ["jazz", "lofi"], "#9b5a3a", "JL"),
+  youtube("lofi-girl-ambient", "S_MOd40zlYU", "Dark Ambient Radio", "Lofi Girl · YouTube", "Music to escape/dream to", ["ambient", "focus"], "#3c4f7a", "DA"),
+  youtube("coffee-shop", "blAFxjhg62k", "Coffee Shop Radio", "STEEZYASFUCK · YouTube", "Chill lo-fi & jazzy beats", ["lofi", "coding"], "#8a6a45", "CS"),
+  youtube("jazz-piano", "Dx5qFachd3A", "Relaxing Jazz Piano", "Cafe Music BGM · YouTube", "Slow jazz piano, around the clock", ["jazz", "focus"], "#6f4a6b", "JP"),
+  youtube("classical-piano", "y6TZHLAzg5o", "Classical Piano & Fireplace", "Odd Eagle · YouTube", "Mozart, Chopin, Beethoven, Bach", ["classical", "focus"], "#7a5a2e", "CP"),
 ];
 
 export const MOODS: Mood[] = ["coding", "focus", "lofi", "jazz", "classical", "hiphop", "synthwave", "ambient", "noise", "eclectic"];

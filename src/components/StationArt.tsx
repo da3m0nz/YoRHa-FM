@@ -11,10 +11,12 @@ interface Props {
   src?: string;
   size?: keyof typeof GLYPH_SIZE;
   className?: string;
+  /** Cover design variant (see assignCoverVariants). */
+  variant?: number;
 }
 
 /** Cover art when available, otherwise a flat tile in the station's color. */
-export function StationArt({ station, src, size = "md", className }: Props) {
+export function StationArt({ station, src, size = "md", className, variant }: Props) {
   // If the image can't load (offline, blocked), fall back to the station's own tile.
   const [failed, setFailed] = useState<string | null>(null);
   if (src && failed === src) src = undefined;
@@ -25,7 +27,7 @@ export function StationArt({ station, src, size = "md", className }: Props) {
       {src ? (
         <img src={src} alt="" draggable={false} className="size-full object-cover" onError={() => setFailed(src ?? null)} />
       ) : (
-        <StationCover station={station} showGlyph={size !== "sm"} />
+        <StationCover station={station} showGlyph={size !== "sm"} variant={variant} />
       )}
     </div>
   );

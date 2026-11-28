@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { MOODS, type Mood } from "../stations";
 import { COUNTRY_LISTS, countryDisplayName } from "../radioBrowser";
-import { flagOf } from "./CountriesDialog";
+import { Flag } from "./Flag";
 import { moodKey, useI18n, type TKey } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CodeIcon, GlobeIcon, PersianIcon, UsaIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CodeIcon, GlobeIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
 export type Filter = "all" | "radio" | "video" | "favorites" | Mood | `country:${string}`;
 
@@ -92,7 +92,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
             <Item
               key={c.id}
               active={filter === `country:${c.id}`}
-              icon={c.id === "US" ? <UsaIcon width={21} height={21} /> : <PersianIcon width={21} height={21} />}
+              icon={<Flag code={c.code} className="w-[19px]" />}
               label={t(`country_${c.id}` as TKey)}
               onClick={() => onFilter(`country:${c.id}`)}
             />
@@ -100,7 +100,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
           {extraCountry && (
             <Item
               active
-              icon={<span className="inline-flex w-[21px] justify-center text-base leading-none">{flagOf(extraCountry)}</span>}
+              icon={<Flag code={extraCountry} className="w-[19px]" />}
               label={countryDisplayName(extraCountry, lang)}
               onClick={() => onFilter(`country:${extraCountry}`)}
             />

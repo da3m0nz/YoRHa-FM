@@ -64,14 +64,12 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     )?;
 
     // macOS: monochrome template icon that adapts to the menu bar.
-    // Windows: the colored app icon, which stays visible on light and dark taskbars.
+    // Windows: the colored app icon, edge to edge so it matches other tray icons,
+    // and visible on light and dark taskbars.
     #[cfg(target_os = "macos")]
     let icon = Image::from_bytes(include_bytes!("../icons/tray-template.png"))?;
     #[cfg(not(target_os = "macos"))]
-    let icon = app
-        .default_window_icon()
-        .cloned()
-        .unwrap_or(Image::from_bytes(include_bytes!("../icons/32x32.png"))?);
+    let icon = Image::from_bytes(include_bytes!("../icons/tray-windows.png"))?;
 
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)

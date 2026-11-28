@@ -21,8 +21,8 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 ## Features
 
 **Listening**
-- **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus YouTube live streams (Claude FM, Lofi Girl, Synthwave Radio, Chillhop).
-- **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned, **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
+- **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
+- **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
 - **Your own stations**: paste any YouTube link or audio stream URL. Remove any station (built-in ones can be restored from Settings).
 - **Stream quality**: High, Standard or Data saver, for stations that offer more than one stream.
 - **Reconnects by itself** when a stream drops, the network comes back or your computer wakes from sleep.
@@ -32,7 +32,7 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 - **Live track info**: title, artist, album, cover art, progress and listener count where the station provides them, or the stream's own metadata.
 - **History** of every track you've heard, across stations, with one click to open it in Spotify or YouTube Music, or copy its name.
 - **Liked tracks**, kept in their own list.
-- **Generated cover art** for every station without artwork; each list can be shown as cards or as a compact text list.
+- **Generated cover art** for every station without artwork, with several designs per mood so neighbouring stations never look alike; each list can be shown as cards or as a compact text list.
 
 **Around your desktop**
 - **Menu bar (macOS) / system tray (Windows)** with playback controls and the current track. Closing the window keeps the music playing.

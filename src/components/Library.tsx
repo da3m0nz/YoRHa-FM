@@ -6,8 +6,10 @@ import { timeAgo, useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
+import { Flag } from "./Flag";
+import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, PersianIcon, SpeakerWaveIcon, StarIcon, UsaIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
 
@@ -114,6 +116,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 interface TileProps {
   s: Station;
+  variant?: number;
   current: string | null;
   playing: boolean;
   favorites: string[];
@@ -122,7 +125,7 @@ interface TileProps {
   onRemove: (s: Station) => void;
 }
 
-function StationTile({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
   const { t } = useI18n();
   const current = s.id === currentId;
   const fav = favorites.includes(s.id);
@@ -139,13 +142,19 @@ function StationTile({ s, current: currentId, playing, favorites, onSelect, onTo
       >
         {s.youtube ? (
           <div className={cn(artClass, "relative aspect-video overflow-hidden bg-stone-900")}>
+            {/* Generated cover underneath: shows if the video has no thumbnail. */}
+            <StationCover station={s} variant={variant} />
             <img
               src={`https://i.ytimg.com/vi/${s.youtube}/mqdefault.jpg`}
               alt=""
               draggable={false}
               referrerPolicy="no-referrer"
-              className="size-full object-cover"
+              className="relative size-full object-cover"
               onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+              onLoad={(e) => {
+                // YouTube answers missing thumbnails with a 120×90 grey placeholder.
+                if (e.currentTarget.naturalWidth <= 120) e.currentTarget.style.visibility = "hidden";
+              }}
             />
             <span className="absolute start-2 bottom-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
               <span className="size-1.5 rounded-full bg-white" aria-hidden />
@@ -153,7 +162,7 @@ function StationTile({ s, current: currentId, playing, favorites, onSelect, onTo
             </span>
           </div>
         ) : (
-          <StationArt station={s} className={cn(artClass, "aspect-square")} />
+          <StationArt station={s} variant={variant} className={cn(artClass, "aspect-square")} />
         )}
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-1.5 truncate text-sm font-medium">
@@ -232,6 +241,8 @@ export function Library(p: Props) {
   const { t, lang, num } = useI18n();
   const radio = p.stations.filter((s) => !s.youtube);
   const video = p.stations.filter((s) => s.youtube);
+  // Neighbouring cards get different cover designs.
+  const variants = assignCoverVariants([...radio, ...video]);
   const tileProps = {
     current: p.currentId,
     playing: p.playing,
@@ -323,7 +334,7 @@ export function Library(p: Props) {
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          {c.id === "US" ? <UsaIcon width={30} height={30} /> : <PersianIcon width={30} height={30} />}
+                          <Flag code={c.code} className="w-8 rounded-[4px]" />
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-semibold">{t(`country_${c.id}` as TKey)}</span>
@@ -363,7 +374,7 @@ export function Library(p: Props) {
                 ) : (
                   <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
                     {radio.map((s) => (
-                      <StationTile key={s.id} s={s} {...tileProps} />
+                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps} />
                     ))}
                   </ul>
                 )}
@@ -381,7 +392,7 @@ export function Library(p: Props) {
                 ) : (
                   <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-5">
                     {video.map((s) => (
-                      <StationTile key={s.id} s={s} {...tileProps} />
+                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps} />
                     ))}
                   </ul>
                 )}

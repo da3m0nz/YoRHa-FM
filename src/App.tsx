@@ -51,7 +51,8 @@ export default function App() {
   const [muted, setMuted] = useLocalState("yorha.muted", false);
   const [favorites, setFavorites] = useLocalState<string[]>("yorha.favorites", []);
   const [liked, setLiked] = useLocalState<LikedTrack[]>("yorha.liked", []);
-  const [lastStationId, setLastStationId] = useLocalState<string | null>("yorha.lastStation", null);
+  // Every launch starts on "Pick a station"; nothing plays or is selected until you choose.
+  const [lastStationId, setLastStationId] = useState<string | null>(null);
   const [mini, setMini] = useState(false);
   // Every track heard, across stations and sessions (newest first).
   const [seen, setSeen] = useLocalState<SeenTrack[]>("yorha.history", []);

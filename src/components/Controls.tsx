@@ -6,7 +6,7 @@ import { cn } from "../cn";
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon, VolumeIcon } from "./Icons";
 
 export const iconButton =
-  "inline-flex size-9 items-center justify-center rounded-full text-stone-600 transition-transform duration-150 ease-out hover:scale-110 hover:bg-stone-900/5 hover:text-stone-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white";
+  "inline-flex size-9 items-center justify-center rounded-full text-stone-600 transition-transform duration-150 ease-out hover:scale-110 data-popup-open:scale-110 hover:bg-stone-900/5 hover:text-stone-900 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white";
 
 interface TransportProps {
   status: PlayerStatus;
