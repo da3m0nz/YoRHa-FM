@@ -1,8 +1,10 @@
+mod discord;
 mod icy;
+mod lastfm;
 mod shortcuts;
 mod tray;
 
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
 /// Release builds serve the UI from http://localhost:PORT instead of the custom
 /// tauri:// scheme: YouTube's embedded player refuses pages without a regular
@@ -54,11 +56,23 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_localhost::Builder::new(LOCALHOST_PORT).build());
 
     let app = builder
-        .invoke_handler(tauri::generate_handler![icy::icy_title, tray::update_tray])
+        .invoke_handler(tauri::generate_handler![
+            icy::icy_title,
+            tray::update_tray,
+            discord::discord_update,
+            lastfm::lastfm_info,
+            lastfm::lastfm_begin_auth,
+            lastfm::lastfm_complete_auth,
+            lastfm::lastfm_logout,
+            lastfm::lastfm_now_playing,
+            lastfm::lastfm_scrobble,
+        ])
         .setup(|app| {
             create_main_window(app)?;
             tray::create(app.handle())?;
             shortcuts::register(app.handle());
+            app.manage(discord::start());
+            app.manage(lastfm::load(app.handle()));
             Ok(())
         })
         .on_window_event(|window, event| {

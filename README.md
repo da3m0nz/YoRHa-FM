@@ -12,6 +12,8 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 - **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.
 - **Focus timer (Pomodoro)**: focus and break cycles with adjustable lengths. During breaks the music can be lowered, paused or left alone; a chime and a system notification mark each transition. The countdown shows in the top bar, the mini player and the macOS menu bar.
 - **Ambient sounds**: rain, ocean, fireplace, keyboard typing and brown noise, each with its own level, mixed over the music. They're synthesized in code, so there are no audio files.
+- **Discord status**: shows the track you're listening to on your Discord profile (needs the Discord app running).
+- **Last.fm scrobbling**: connect your account in Settings; radio tracks are scrobbled after half the track or 4 minutes (90 seconds when the length is unknown). YouTube streams aren't scrobbled.
 - **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
 - **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
 - **Mood filters, search and favorite stations.**
@@ -47,6 +49,10 @@ The builds are not code-signed yet:
 - **macOS**: on first launch, right-click the app, choose **Open**, then **Open** again.
 - **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
 
+## Last.fm setup (for builds)
+
+The Last.fm shared secret is never committed. Add it as a repository secret named `LASTFM_API_SECRET` (GitHub → Settings → Secrets and variables → Actions); CI compiles it into the app. Builds without it simply show Last.fm as unavailable. The API key in `src-tauri/src/lastfm.rs` is public by design. For a local build, run `LASTFM_API_SECRET=… npm run tauri build`.
+
 ## Notes
 
 - Release builds serve the interface from `http://localhost:47813` inside the app, because YouTube's embedded player doesn't work from Tauri's custom `tauri://` origin. If that port is taken on your computer, the app can't start; please open an issue.
@@ -67,6 +73,8 @@ src-tauri/           Tauri 2 (Rust) shell
   src/icy.rs         in-stream ICY metadata reader
   src/tray.rs        menu bar / tray icon and menu
   src/shortcuts.rs   global keyboard shortcuts
+  src/discord.rs     Discord Rich Presence
+  src/lastfm.rs      Last.fm auth and scrobbling
 ```
 
 ## Credits and notice

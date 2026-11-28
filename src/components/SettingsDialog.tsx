@@ -1,0 +1,181 @@
+import { useEffect, useState } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { Switch } from "@base-ui/react/switch";
+import { useI18n } from "../i18n";
+import { isMac, isTauri, openExternal } from "../platform";
+import { lastfmApi, type LastfmInfo } from "../useIntegrations";
+import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
+import { iconButton } from "./Controls";
+import { GearIcon } from "./Icons";
+
+interface Props {
+  discord: boolean;
+  onDiscord: (v: boolean) => void;
+  lastfm: boolean;
+  onLastfm: (v: boolean) => void;
+}
+
+const switchRoot =
+  "relative flex h-6 w-10 shrink-0 rounded-full bg-stone-900/20 p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-checked:bg-accent dark:bg-white/20";
+const switchThumb = "size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out data-checked:translate-x-4 rtl:data-checked:-translate-x-4";
+
+function Section({ title, body, action, children }: { title: string; body: string; action?: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          <p className="text-sm text-pretty text-stone-600 dark:text-stone-400">{body}</p>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function LastfmControls({ enabled, onEnabled }: { enabled: boolean; onEnabled: (v: boolean) => void }) {
+  const { t } = useI18n();
+  const [info, setInfo] = useState<LastfmInfo | null>(null);
+  const [pending, setPending] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    lastfmApi.info().then((i) => setInfo(i ?? null)).catch(() => setInfo(null));
+  }, []);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!isTauri) return <p className="text-sm text-stone-500">{t("desktopOnly")}</p>;
+  if (!info) return null;
+  if (!info.available) return <p className="text-sm text-stone-500 dark:text-stone-400">{t("lastfmUnavailable")}</p>;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {info.user ? (
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm">
+            {t("lastfmConnected")} <strong className="font-semibold">{info.user}</strong>
+          </span>
+          <div className="flex items-center gap-3">
+            <Switch.Root checked={enabled} onCheckedChange={onEnabled} className={switchRoot} aria-label={t("lastfmTitle")}>
+              <Switch.Thumb className={switchThumb} />
+            </Switch.Root>
+            <button
+              className={buttonSecondary}
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await lastfmApi.logout();
+                  setInfo({ ...info, user: null });
+                })
+              }
+            >
+              {t("lastfmDisconnect")}
+            </button>
+          </div>
+        </div>
+      ) : pending ? (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm">{t("lastfmStep2")}</p>
+          <button
+            className={buttonPrimary}
+            disabled={busy}
+            onClick={() =>
+              run(async () => {
+                const user = await lastfmApi.completeAuth();
+                setInfo({ ...info, user: user ?? null });
+                setPending(false);
+                onEnabled(true);
+              })
+            }
+          >
+            {t("lastfmFinish")}
+          </button>
+        </div>
+      ) : (
+        <button
+          className={buttonPrimary + " self-start"}
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              const url = await lastfmApi.beginAuth();
+              if (url) await openExternal(url);
+              setPending(true);
+            })
+          }
+        >
+          {t("lastfmConnect")}
+        </button>
+      )}
+      {error && (
+        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function SettingsDialog({ discord, onDiscord, lastfm, onLastfm }: Props) {
+  const { t } = useI18n();
+  const mod = isMac ? "⌘⌥" : "Ctrl+Alt+";
+  const shortcuts: [string, string][] = [
+    [t("shortcutToggle"), `${mod}P`],
+    [t("shortcutNext"), `${mod}→`],
+    [t("shortcutPrev"), `${mod}←`],
+    [t("shortcutShow"), `${mod}Y`],
+  ];
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger className={iconButton} aria-label={t("settings")} title={t("settings")}>
+        <GearIcon />
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={dialogBackdrop} />
+        <Dialog.Popup className={dialogPopup + " max-h-[calc(100dvh-3rem)] w-[30rem] overflow-y-auto"}>
+          <Dialog.Title className="font-serif text-2xl font-medium">{t("settings")}</Dialog.Title>
+          <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("integrations")}</h2>
+          <Section
+            title={t("discordTitle")}
+            body={isTauri ? t("discordBody") : t("desktopOnly")}
+            action={
+              <Switch.Root checked={discord} onCheckedChange={onDiscord} disabled={!isTauri} className={switchRoot} aria-label={t("discordTitle")}>
+                <Switch.Thumb className={switchThumb} />
+              </Switch.Root>
+            }
+          />
+          <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
+            <LastfmControls enabled={lastfm} onEnabled={onLastfm} />
+          </Section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("shortcutsTitle")}</h2>
+          <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
+            {shortcuts.map(([label, keys]) => (
+              <li key={label} className="flex items-center justify-between py-1.5 text-sm">
+                {label}
+                <kbd className="rounded-md bg-stone-900/5 px-2 py-0.5 font-sans text-xs tabular-nums dark:bg-white/10" dir="ltr">
+                  {keys}
+                </kbd>
+              </li>
+            ))}
+          </ul>
+          <div className="flex justify-end pt-1">
+            <Dialog.Close className={buttonSecondary}>{t("close")}</Dialog.Close>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+

@@ -48,6 +48,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Optional: enables Last.fm scrobbling (Settings → Secrets and variables → Actions).
+          LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
         with:
           args: ${{ matrix.args }}
           # Only tagged pushes (v0.1.0, …) create a draft GitHub Release.

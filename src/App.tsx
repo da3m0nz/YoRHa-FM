@@ -23,6 +23,8 @@ import { FocusPanel } from "./components/FocusPanel";
 import { usePomodoro, fmtClock, type Phase } from "./usePomodoro";
 import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
 import { notify } from "./platform";
+import { useIntegrations } from "./useIntegrations";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { useSpotlight } from "./useSpotlight";
 
 type SeenTrack = Track & { station: string };
@@ -180,6 +182,11 @@ export default function App() {
   };
   const timerText = pomodoro.started ? fmtClock(pomodoro.left) : null;
 
+  // Discord status and Last.fm scrobbling.
+  const [discordOn, setDiscordOn] = useLocalState("yorha.discord", true);
+  const [lastfmOn, setLastfmOn] = useLocalState("yorha.lastfm", true);
+  useIntegrations({ station, np, status: player.status, discord: discordOn, lastfm: lastfmOn, art: track?.art });
+
   // Tray / menu bar and global shortcuts.
   useDesktopBridge((c) => (c === "toggle" ? toggle() : step(c === "next" ? 1 : -1)), {
     text: station ? [track?.title, track?.artist || station.name].filter(Boolean).join(" — ") : "",
@@ -331,6 +338,7 @@ export default function App() {
                   onToggleLang={() => setLang(lang === "en" ? "fa" : "en")}
                   onMini={toggleMini}
                   focus={<FocusPanel pomodoro={pomodoro} ambient={ambient} onAmbient={setAmbientLevel} />}
+                  settings={<SettingsDialog discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
                 />
                 <NowPlaying
                   {...playerProps}

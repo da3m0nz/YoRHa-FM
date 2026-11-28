@@ -9,12 +9,13 @@ interface Props {
   onToggleLang: () => void;
   onMini: () => void;
   focus?: ReactNode;
+  settings?: ReactNode;
 }
 
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ onToggleLang, onMini, focus }: Props) {
+export function TopBar({ onToggleLang, onMini, focus, settings }: Props) {
   const { t, lang } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
@@ -37,6 +38,7 @@ export function TopBar({ onToggleLang, onMini, focus }: Props) {
       <button className={iconButton} onClick={onMini} title={`${t("miniPlayer")} (Shift+M)`} aria-label={t("miniPlayer")}>
         <MiniIcon />
       </button>
+      {settings}
       {isTauri && !isMac && (
         <div className="ms-2 flex" dir="ltr">
           <button className={winButton} onClick={winAction("minimize")} aria-label={t("minimize")}>
