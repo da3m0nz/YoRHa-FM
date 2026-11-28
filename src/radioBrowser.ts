@@ -18,6 +18,13 @@ export const COUNTRY_LISTS: CountryList[] = [
   { id: "IR", code: "IR", queries: ["countrycode=IR", "language=persian"] },
 ];
 
+/** Any country by ISO code: the curated lists above, or a plain country query. */
+export function countryList(id: string): CountryList | null {
+  const known = COUNTRY_LISTS.find((c) => c.id === id);
+  if (known) return known;
+  return /^[A-Z]{2}$/.test(id) ? { id, code: id, queries: [`countrycode=${id}`] } : null;
+}
+
 const SERVERS = ["https://de1.api.radio-browser.info", "https://de2.api.radio-browser.info", "https://fi1.api.radio-browser.info"];
 const PLAYABLE_CODECS = new Set(["MP3", "AAC", "AAC+"]);
 const CACHE_MS = 6 * 60 * 60 * 1000;
@@ -102,16 +109,74 @@ function toStation(s: RBStation): Station {
   };
 }
 
-async function query(params: string): Promise<RBStation[]> {
+async function api<T>(path: string): Promise<T> {
   let lastError: unknown;
   for (const server of SERVERS) {
     try {
-      return await fetchJson<RBStation[]>(`${server}/json/stations/search?${params}&hidebroken=true&order=votes&reverse=true&limit=80`);
+      return await fetchJson<T>(`${server}/json/${path}`);
     } catch (e) {
       lastError = e;
     }
   }
   throw lastError;
+}
+
+const query = (params: string, limit = 80) =>
+  api<RBStation[]>(`stations/search?${params}&hidebroken=true&order=votes&reverse=true&limit=${limit}`);
+
+const playable = (s: RBStation) => s.lastcheckok === 1 && !s.hls && PLAYABLE_CODECS.has(s.codec.toUpperCase()) && /^https?:\/\//.test(s.url_resolved);
+
+function dedupe(list: RBStation[]) {
+  const seen = new Set<string>();
+  return list.filter((s) => {
+    const k = s.name.trim().toLowerCase();
+    if (seen.has(k) || seen.has(s.url_resolved)) return false;
+    seen.add(k);
+    seen.add(s.url_resolved);
+    return true;
+  });
+}
+
+/** Search every station in the directory by name. */
+export async function searchDirectory(text: string): Promise<Station[]> {
+  const results = await query(`name=${encodeURIComponent(text)}`, 60);
+  return dedupe(results.filter(playable).sort((a, b) => b.votes - a.votes))
+    .slice(0, 30)
+    .map(toStation);
+}
+
+export interface Country {
+  code: string;
+  stations: number;
+}
+
+/** Every country with stations, cached for a day. */
+export async function fetchCountries(): Promise<Country[]> {
+  const key = "yorha.rb.countries.v1";
+  try {
+    const cached = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (cached && Date.now() - cached.at < 24 * CACHE_MS && Array.isArray(cached.list)) return cached.list;
+  } catch {
+    /* ignore */
+  }
+  const raw = await api<{ iso_3166_1: string; stationcount: number }[]>("countries?hidebroken=true");
+  const byCode = new Map<string, number>();
+  for (const c of raw) {
+    const code = c.iso_3166_1?.toUpperCase();
+    if (code && /^[A-Z]{2}$/.test(code)) byCode.set(code, (byCode.get(code) ?? 0) + c.stationcount);
+  }
+  const list = [...byCode].filter(([, n]) => n >= 5).map(([code, stations]) => ({ code, stations }));
+  localStorage.setItem(key, JSON.stringify({ at: Date.now(), list }));
+  return list;
+}
+
+/** A country's name in the interface language. */
+export function countryDisplayName(code: string, lang: string) {
+  try {
+    return new Intl.DisplayNames([lang], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 /** The most-voted working stations for a country list, cached for a few hours. */
@@ -123,18 +188,8 @@ export async function fetchCountry(list: CountryList): Promise<Station[]> {
   } catch {
     /* ignore */
   }
-  const results = (await Promise.all(list.queries.map(query))).flat();
-  const seen = new Set<string>();
-  const stations = results
-    .filter((s) => s.lastcheckok === 1 && !s.hls && PLAYABLE_CODECS.has(s.codec.toUpperCase()) && /^https?:\/\//.test(s.url_resolved))
-    .sort((a, b) => b.votes - a.votes)
-    .filter((s) => {
-      const k = s.name.trim().toLowerCase();
-      if (seen.has(k) || seen.has(s.url_resolved)) return false;
-      seen.add(k);
-      seen.add(s.url_resolved);
-      return true;
-    })
+  const results = (await Promise.all(list.queries.map((q) => query(q)))).flat();
+  const stations = dedupe(results.filter(playable).sort((a, b) => b.votes - a.votes))
     .slice(0, 40)
     .map(toStation);
   localStorage.setItem(key, JSON.stringify({ at: Date.now(), stations }));

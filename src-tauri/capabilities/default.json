@@ -49,7 +49,18 @@
     "allow-lastfm-logout",
     "allow-lastfm-now-playing",
     "allow-lastfm-scrobble",
-    "allow-set-window-buttons-hidden"
+    "allow-set-window-buttons-hidden",
+    "allow-media-update",
+    "allow-get-start-minimized",
+    "allow-set-start-minimized",
+    "allow-write-text-file",
+    "allow-read-text-file",
+    "core:event:default",
+    "autostart:default",
+    "updater:default",
+    "process:allow-restart",
+    "dialog:allow-save",
+    "dialog:allow-open"
   ],
   "remote": {
     "urls": [

@@ -50,12 +50,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional: enables Last.fm scrobbling (Settings → Secrets and variables → Actions).
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+          # Signs in-app updates (see README → Releases). Without it the build
+          # still works, but produces no update packages.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
-          args: ${{ matrix.args }}
+          args: ${{ matrix.args }} ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--config src-tauri/tauri.updater.conf.json' || '' }}
           # Only tagged pushes (v0.1.0, …) create a draft GitHub Release.
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: YoRHa FM ${{ github.ref_name }}
           releaseDraft: true
+          releaseBody: |
+            See the [README](https://github.com/da3m0nz/YoRHa-FM#install) for install notes.
+            Already installed? YoRHa FM updates itself from Settings → Updates.
 
       - uses: actions/upload-artifact@v4
         with:

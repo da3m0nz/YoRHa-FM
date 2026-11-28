@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
 import type { Station } from "../stations";
@@ -6,7 +7,7 @@ import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { searchLinks } from "./MoreMenu";
-import { CloseIcon, GridIcon, HeartIcon, ListIcon, PersianIcon, SpeakerWaveIcon, StarIcon, UsaIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, PersianIcon, SpeakerWaveIcon, StarIcon, UsaIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
 
@@ -39,6 +40,11 @@ interface Props {
   onView: (v: StationView) => void;
   onOpenCountry?: (id: string) => void;
   onUnlike: (t: LikedTrack) => void;
+  onClearHistory: () => void;
+  /** Worldwide results for the current search. */
+  directory?: { status: "idle" | "loading" | "error" | "ready"; stations: Station[] };
+  /** Opens the list of every country. */
+  onAllCountries?: () => void;
 }
 
 const tabClass =
@@ -46,6 +52,35 @@ const tabClass =
 
 function Empty({ children }: { children: React.ReactNode }) {
   return <p className="px-2 py-12 text-center text-sm text-stone-500 dark:text-stone-400">{children}</p>;
+}
+
+const trackAction =
+  "inline-flex size-8 items-center justify-center rounded-full text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
+
+/** Open the track in Spotify / YouTube Music, or copy "Artist — Title". Shown on hover. */
+function TrackActions({ track }: { track: Track }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState(false);
+  const q = encodeURIComponent([track.artist, track.title].filter(Boolean).join(" "));
+  const copy = () => {
+    navigator.clipboard?.writeText([track.artist, track.title].filter(Boolean).join(" — ")).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    });
+  };
+  return (
+    <div className={cn("flex shrink-0 items-center opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100", copied && "opacity-100")}>
+      <button className={trackAction} onClick={() => openExternal(`https://open.spotify.com/search/${q}`)} aria-label={t("openSpotify")} title={t("openSpotify")}>
+        <SpotifyIcon width={16} height={16} />
+      </button>
+      <button className={trackAction} onClick={() => openExternal(`https://music.youtube.com/search?q=${q}`)} aria-label={t("openYouTube")} title={t("openYouTube")}>
+        <YoutubeIcon width={16} height={16} />
+      </button>
+      <button className={cn(trackAction, copied && "text-emerald-600 dark:text-emerald-400")} onClick={copy} aria-label={copied ? t("copied") : t("copyTrack")} title={copied ? t("copied") : t("copyTrack")}>
+        {copied ? <CheckIcon width={15} height={15} /> : <CopyIcon width={15} height={15} />}
+      </button>
+    </div>
+  );
 }
 
 function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?: React.ReactNode }) {
@@ -66,6 +101,7 @@ function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?:
           {track.artist}
         </span>
       </button>
+      <TrackActions track={track} />
       {sub && <span className="shrink-0 text-xs text-stone-500 tabular-nums dark:text-stone-400">{sub}</span>}
       {action}
     </li>
@@ -272,7 +308,7 @@ export function Library(p: Props) {
               {t("retry")}
             </button>
           </div>
-        ) : p.stations.length === 0 ? (
+        ) : p.stations.length === 0 && (!p.directory || p.directory.status === "idle" || (p.directory.status !== "loading" && p.directory.stations.length === 0)) ? (
           <Empty>{t("noResults")}</Empty>
         ) : (
           <div className="flex flex-col gap-6">
@@ -296,6 +332,22 @@ export function Library(p: Props) {
                       </button>
                     </li>
                   ))}
+                  {p.onAllCountries && (
+                    <li>
+                      <button
+                        onClick={p.onAllCountries}
+                        className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
+                      >
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                          <GlobeIcon width={26} height={26} />
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-semibold">{t("allCountries")}</span>
+                          <span className="truncate text-xs text-stone-500 dark:text-stone-400">{t("allCountriesBody")}</span>
+                        </span>
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </section>
             )}
@@ -335,6 +387,26 @@ export function Library(p: Props) {
                 )}
               </section>
             )}
+            {p.directory && p.directory.status !== "idle" && (
+              <section>
+                <SectionTitle>{t("directoryResults")}</SectionTitle>
+                {p.directory.status === "loading" ? (
+                  <p className="text-sm text-stone-500 dark:text-stone-400" role="status">
+                    {t("searchingDirectory")}
+                  </p>
+                ) : p.directory.status === "error" ? (
+                  <p className="text-sm text-stone-500 dark:text-stone-400">{t("couldNotLoad")}</p>
+                ) : p.directory.stations.length === 0 ? (
+                  <p className="text-sm text-stone-500 dark:text-stone-400">{t("noResults")}</p>
+                ) : (
+                  <ul className="flex flex-col gap-0.5">
+                    {p.directory.stations.map((s) => (
+                      <StationRow key={s.id} s={s} {...tileProps} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
           </div>
         )}
       </Tabs.Panel>
@@ -352,11 +424,22 @@ export function Library(p: Props) {
         {p.history.length === 0 ? (
           <Empty>{t("nothingYet")}</Empty>
         ) : (
-          <ul>
-            {p.history.map((tr, i) => (
-              <TrackRow key={`${tr.title}-${tr.playedAt ?? i}`} track={tr} sub={tr.playedAt ? timeAgo(tr.playedAt, t, lang) : tr.station} />
-            ))}
-          </ul>
+          <>
+            <ul>
+              {p.history.map((tr, i) => (
+                <TrackRow
+                  key={`${tr.title}-${tr.playedAt ?? i}`}
+                  track={tr}
+                  sub={[tr.station, tr.playedAt ? timeAgo(tr.playedAt, t, lang) : null].filter(Boolean).join(" · ")}
+                />
+              ))}
+            </ul>
+            <div className="flex justify-center py-3">
+              <button onClick={p.onClearHistory} className="text-xs text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">
+                {t("clearHistory")}
+              </button>
+            </div>
+          </>
         )}
       </Tabs.Panel>
 

@@ -28,11 +28,19 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
 import { useCountryStations } from "./useCountryStations";
-import { COUNTRY_LISTS } from "./radioBrowser";
+import { COUNTRY_LISTS, countryDisplayName } from "./radioBrowser";
+import { useDirectorySearch } from "./useDirectorySearch";
+import { CountriesDialog } from "./components/CountriesDialog";
 import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
 import { useSpotlight } from "./useSpotlight";
+import { useSleepTimer } from "./useSleepTimer";
+import { useSystemMedia } from "./useSystemMedia";
+import { checkForUpdate } from "./updater";
+import { isTauri } from "./platform";
+import { SleepTimer } from "./components/SleepTimer";
+import { prefetchQuality, type Quality } from "./quality";
 
 type SeenTrack = Track & { station: string };
 
@@ -45,13 +53,15 @@ export default function App() {
   const [liked, setLiked] = useLocalState<LikedTrack[]>("yorha.liked", []);
   const [lastStationId, setLastStationId] = useLocalState<string | null>("yorha.lastStation", null);
   const [mini, setMini] = useState(false);
-  const [seen, setSeen] = useState<SeenTrack[]>([]);
+  // Every track heard, across stations and sessions (newest first).
+  const [seen, setSeen] = useLocalState<SeenTrack[]>("yorha.history", []);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<LibraryTab>("stations");
   const [customStations, setCustomStations] = useLocalState<Station[]>("yorha.customStations", []);
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<Station | null>(null);
+  const [countriesOpen, setCountriesOpen] = useState(false);
 
   // Stations hidden by the user (built-in or directory ones; custom ones are deleted instead).
   const [hiddenIds, setHiddenIds] = useLocalState<string[]>("yorha.hiddenStations", []);
@@ -100,7 +110,12 @@ export default function App() {
   breakActionRef.current = pomodoro.settings.breakAction;
   const ducked = pomodoro.started && pomodoro.phase !== "focus" && pomodoro.settings.breakAction === "lower";
 
-  const player = usePlayer(ducked ? volume * 0.3 : volume, muted);
+  // Sleep timer: fades the music out, then stops it.
+  const sleep = useSleepTimer(() => playerRef.current?.stop());
+  const [quality, setQuality] = useLocalState<Quality>("yorha.quality", "standard");
+  useEffect(() => prefetchQuality(quality), [quality]);
+
+  const player = usePlayer((ducked ? volume * 0.3 : volume) * sleep.fade, muted, quality);
   playerRef.current = player;
   stationRef.current = station;
   const np = useNowPlaying(station);
@@ -131,20 +146,24 @@ export default function App() {
     for (const [k, v] of Object.entries(accent ?? {})) root.setProperty(k, String(v));
   }, [accent]);
 
-  // Local log of tracks heard this session (for stations whose API has no history).
+  // Log tracks while they're actually being heard.
+  const hearing = player.isActive;
   useEffect(() => {
-    if (!track || !station) return;
+    if (!track || !station || !hearing || !track.title) return;
     setSeen((prev) =>
-      trackKey(prev[0]) === trackKey(track) ? prev : [{ ...track, station: station.name, playedAt: track.playedAt ?? Date.now() }, ...prev].slice(0, 50),
+      trackKey(prev[0]) === trackKey(track)
+        ? prev
+        : [{ title: track.title, artist: track.artist, album: track.album, art: track.art, station: station.name, playedAt: Date.now() }, ...prev].slice(0, 500),
     );
-  }, [track, station]);
+  }, [track, station, hearing, setSeen]);
 
-  const source = np?.history.length ? np.history : seen;
-  const history = source.filter((tr) => trackKey(tr) !== trackKey(track)).slice(0, 30);
+  const history = seen.filter((tr, i) => i > 0 || trackKey(tr) !== trackKey(track) || !hearing);
 
   const q = query.trim().toLowerCase();
   const countryId = filter.startsWith("country:") ? filter.slice("country:".length) : null;
   const country = useCountryStations(countryId);
+  // Searching also looks through every station in the worldwide directory.
+  const directorySearch = useDirectorySearch(query, !countryId);
   const matchesQuery = (s: Station) => !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
   const visibleStations = countryId
     ? country.stations.filter((s) => !hiddenIds.includes(s.id) && matchesQuery(s))
@@ -165,7 +184,9 @@ export default function App() {
           : filter === "video"
             ? i18n.t("videoOnly")
             : countryId
-              ? i18n.t(`country_${countryId}` as TKey)
+              ? COUNTRY_LISTS.some((c) => c.id === countryId)
+                ? i18n.t(`country_${countryId}` as TKey)
+                : countryDisplayName(countryId, lang)
               : i18n.t(moodKey(filter as Mood));
 
   const selectStation = useCallback(
@@ -282,39 +303,29 @@ export default function App() {
     }
   }, [mini]);
 
-  // OS media controls (media keys, Now Playing widget, Windows media flyout).
+  // Look for a new version shortly after launch; mention it once.
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
-    const ms = navigator.mediaSession;
-    ms.metadata = station
-      ? new MediaMetadata({
-          title: track?.title || station.name,
-          artist: track?.artist || station.network,
-          album: track?.album || `${station.name} · YoRHa FM`,
-          artwork: track?.art ? [{ src: track.art, sizes: "512x512" }] : [],
-        })
-      : null;
-    ms.playbackState = player.isActive ? "playing" : station ? "paused" : "none";
-  }, [station, track, player.isActive]);
-
-  useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
-    const ms = navigator.mediaSession;
-    const handlers: [MediaSessionAction, MediaSessionActionHandler][] = [
-      ["play", () => station && player.play(station)],
-      ["pause", () => player.stop()],
-      ["stop", () => player.stop()],
-      ["nexttrack", () => step(1)],
-      ["previoustrack", () => step(-1)],
-    ];
-    for (const [action, handler] of handlers) {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {
-        /* unsupported action */
+    if (!isTauri) return;
+    const id = window.setTimeout(async () => {
+      const st = await checkForUpdate();
+      if (st.kind === "available") {
+        const t = DICTS[langRef.current];
+        notify("YoRHa FM", t.updateAvailable.replace("{v}", localizeDigits(st.version, langRef.current)));
       }
-    }
-  }, [station, player, step]);
+    }, 8000);
+    return () => window.clearTimeout(id);
+  }, []);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  // OS media controls (media keys, Now Playing widget, Windows media flyout).
+  useSystemMedia(station, track, player.isActive, (a) => {
+    if (a === "next" || a === "prev") step(a === "next" ? 1 : -1);
+    else if (a === "toggle") toggle();
+    else if (a === "play") {
+      if (station && !player.isActive) player.play(station);
+    } else player.stop();
+  });
 
   // Keyboard shortcuts.
   const keyState = useRef({ toggle, step, toggleMini, setVolume, setMuted });
@@ -388,6 +399,14 @@ export default function App() {
             selectStation(s);
           }}
         />
+        <CountriesDialog
+          open={countriesOpen}
+          onOpenChange={setCountriesOpen}
+          onPick={(code) => {
+            setFilter(`country:${code}`);
+            setTab("stations");
+          }}
+        />
         <RemoveStationDialog station={removing} onCancel={() => setRemoving(null)} onConfirm={removeStation} />
         <div
           data-app-layout
@@ -415,6 +434,7 @@ export default function App() {
                   setTab("stations");
                 }}
                 onAddStation={() => setAddOpen(true)}
+                onAllCountries={() => setCountriesOpen(true)}
               />
               <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar
@@ -424,6 +444,7 @@ export default function App() {
                   onDark={(d) => setTheme(d ? "dark" : "light")}
                   onMini={toggleMini}
                   focus={<FocusPanel pomodoro={pomodoro} ambient={ambient} onAmbient={setAmbientLevel} />}
+                  sleep={<SleepTimer left={sleep.left} onStart={sleep.start} onCancel={sleep.cancel} />}
                   settings={
                     <SettingsDialog
                       theme={theme}
@@ -434,6 +455,8 @@ export default function App() {
                       onMiniAutoHide={setMiniAutoHide}
                       miniOpacity={miniOpacity}
                       onMiniOpacity={setMiniOpacity}
+                      quality={quality}
+                      onQuality={setQuality}
                       hiddenCount={hiddenIds.length}
                       onRestoreHidden={() => setHiddenIds([])}
                       discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
@@ -491,6 +514,9 @@ export default function App() {
                     if (s) keepDirectoryStation(s);
                     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
                   }}
+                  onClearHistory={() => setSeen([])}
+                  directory={directorySearch}
+                  onAllCountries={() => setCountriesOpen(true)}
                   onUnlike={(t) => setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)))}
                 />
               </main>

@@ -289,3 +289,33 @@ export const PersianIcon = (p: P) => (
     <path d="M21.7 8.2c.8.5 1.1 1.4.7 2.1-.4.6-1.3.7-1.8.2-.2-.9.4-1.8 1.1-2.3z" />
   </svg>
 );
+export const MoonIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+  </svg>
+);
+export const CopyIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="8" y="8" width="12" height="12" rx="2.5" />
+    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+  </svg>
+);
+export const CheckIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+/** Circle with three arcs (stands for Spotify). */
+export const SpotifyIcon = (p: P) => (
+  <svg {...base(p)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M7.5 9.6c3-1 6.4-.7 9 .8M8 12.6c2.5-.7 5.2-.4 7.3.8M8.6 15.4c1.9-.5 3.9-.3 5.5.6" />
+  </svg>
+);
+/** Play button in a rounded rectangle (stands for YouTube Music). */
+export const YoutubeIcon = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="5.5" width="18" height="13" rx="3.5" />
+    <path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" />
+  </svg>
+);

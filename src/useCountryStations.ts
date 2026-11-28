@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Station } from "./stations";
-import { COUNTRY_LISTS, fetchCountry } from "./radioBrowser";
+import { countryList, fetchCountry } from "./radioBrowser";
 
 export type CountryState = { status: "idle" | "loading" | "error" | "ready"; stations: Station[]; retry: () => void };
 
@@ -10,7 +10,7 @@ export function useCountryStations(id: string | null): CountryState {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const list = COUNTRY_LISTS.find((c) => c.id === id);
+    const list = id ? countryList(id) : null;
     if (!list) return;
     let alive = true;
     setState({ id, status: "loading", stations: [] });

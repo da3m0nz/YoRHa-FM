@@ -1,0 +1,44 @@
+//! "Open at login" and "Start minimized".
+//!
+//! The login item (autostart plugin) launches the app with `--autostart`.
+//! Whether that launch should stay in the menu bar / tray is kept in a small
+//! file, because it has to be known before the window (and its web view) exist.
+
+use std::path::PathBuf;
+use tauri::{AppHandle, Manager};
+
+pub const AUTOSTART_ARG: &str = "--autostart";
+
+fn file(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("start-minimized"))
+}
+
+pub fn start_minimized(app: &AppHandle) -> bool {
+    file(app).is_some_and(|f| f.exists())
+}
+
+/// Launched by the login item (rather than by the user)?
+pub fn launched_at_login() -> bool {
+    std::env::args().any(|a| a == AUTOSTART_ARG)
+}
+
+#[tauri::command]
+pub fn get_start_minimized(app: AppHandle) -> bool {
+    start_minimized(&app)
+}
+
+#[tauri::command]
+pub fn set_start_minimized(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let f = file(&app).ok_or("no config directory")?;
+    if enabled {
+        if let Some(dir) = f.parent() {
+            std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(&f, b"1").map_err(|e| e.to_string())
+    } else {
+        match std::fs::remove_file(&f) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.to_string()),
+            _ => Ok(()),
+        }
+    }
+}

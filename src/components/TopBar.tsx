@@ -13,13 +13,14 @@ interface Props {
   onDark: (dark: boolean) => void;
   onMini: () => void;
   focus?: ReactNode;
+  sleep?: ReactNode;
   settings?: ReactNode;
 }
 
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ lang, onLang, dark, onDark, onMini, focus, settings }: Props) {
+export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, settings }: Props) {
   const { t } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
@@ -30,6 +31,7 @@ export function TopBar({ lang, onLang, dark, onDark, onMini, focus, settings }: 
       className={cn("flex h-12 shrink-0 items-center justify-end gap-1 px-3", isMac && lang === "fa" && "pl-24")}
       data-tauri-drag-region
     >
+      {sleep}
       {focus}
       <ThemeToggle dark={dark} onChange={onDark} />
       <LanguageToggle lang={lang} onChange={onLang} />

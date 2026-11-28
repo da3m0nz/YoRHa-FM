@@ -1,33 +1,59 @@
 # YoRHa FM
 
-A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio stations and shows what's playing in a warm, glassy interface: serif headlines, frosted panels with a soft light that follows the mouse, light and dark modes that follow your system, and an accent color taken from the cover art. It runs on macOS and Windows.
+A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio and live YouTube music, shows what's playing, and stays out of your way in the menu bar. It runs on macOS and Windows, in English and Persian.
 
 ![YoRHa FM](docs/screenshot-en.png)
 
+## Install
+
+Download the latest version from **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)**:
+
+- **macOS** (Apple Silicon and Intel): `YoRHa.FM_x.y.z_universal.dmg`. Open it and drag YoRHa FM to Applications.
+- **Windows**: `YoRHa.FM_x.y.z_x64-setup.exe` (or the `.msi`).
+
+The app isn't code-signed yet, so the first launch needs one extra step:
+
+- **macOS**: right-click YoRHa FM in Applications, choose **Open**, then **Open** again. If macOS says the app "is damaged", run `xattr -cr "/Applications/YoRHa FM.app"` in Terminal once.
+- **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
+
+After that, YoRHa FM keeps itself up to date (Settings → Updates).
+
 ## Features
 
-- **17 stations**: Code Radio (freeCodeCamp), SomaFM (Groove Salad, DEF CON Radio, Fluid, Deep Space One, Drone Zone, Vaporwaves), Nightride FM (Nightride, Chillsynth, Datawave), Nightwave Plaza, Radio Paradise (Main and Mellow), and YouTube live streams (Claude FM, Lofi Girl, Lofi Girl Synthwave, Chillhop).
-- **More moods**: Coding, Classical, Hip-Hop and Noise & Nature, with new stations picked from the Radio Browser directory (HTTPS streams that pass its availability checks).
-- **Countries**: live lists of the most popular working stations — **USA Radio** and **Persian Radio** (stations in Iran plus Persian-language stations abroad), from [Radio Browser](https://www.radio-browser.info). Stations you play or star are kept in your library.
-- **Generated cover art** for every station without artwork, including ones you add: colours from the station, a motif from its mood.
-- **Cards or list**: switch any station list between artwork cards and a compact text list (country lists default to the text list).
-- **Remove any station** (built-in ones can be restored from Settings) and pick moods when adding your own.
-- **YouTube streams** play through YouTube's official embedded player, shown in place of the cover art. They have their own section and a **Live Video** filter, separate from the radio stations.
-- **Add your own stations**: paste any YouTube link or direct audio stream URL.
-- **Menu bar (macOS) / system tray (Windows)** with play/pause, next and previous station, and the current track. Closing the window keeps the music playing; quit from the tray.
-- **Focus timer (Pomodoro)**: focus and break cycles with adjustable lengths. During breaks the music can be lowered, paused or left alone; a chime and a system notification mark each transition. The countdown shows in the top bar, the mini player and the macOS menu bar.
-- **Ambient sounds**: rain, ocean, fireplace, keyboard typing, café and brown noise, each with its own level, mixed over the music. See [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) for sources and licenses.
-- **Discord status**: shows the track you're listening to on your Discord profile (needs the Discord app running).
-- **Last.fm scrobbling**: connect your account in Settings; radio tracks are scrobbled after half the track or 4 minutes (90 seconds when the length is unknown). YouTube streams aren't scrobbled.
+**Listening**
+- **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus YouTube live streams (Claude FM, Lofi Girl, Synthwave Radio, Chillhop).
+- **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned, **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
+- **Your own stations**: paste any YouTube link or audio stream URL. Remove any station (built-in ones can be restored from Settings).
+- **Stream quality**: High, Standard or Data saver, for stations that offer more than one stream.
+- **Reconnects by itself** when a stream drops, the network comes back or your computer wakes from sleep.
+- **Sleep timer**: stop the music after 15 minutes to 2 hours, with a gentle fade-out.
+
+**What's playing**
+- **Live track info**: title, artist, album, cover art, progress and listener count where the station provides them, or the stream's own metadata.
+- **History** of every track you've heard, across stations, with one click to open it in Spotify or YouTube Music, or copy its name.
+- **Liked tracks**, kept in their own list.
+- **Generated cover art** for every station without artwork; each list can be shown as cards or as a compact text list.
+
+**Around your desktop**
+- **Menu bar (macOS) / system tray (Windows)** with playback controls and the current track. Closing the window keeps the music playing.
+- **Media keys and Now Playing**: keyboard and headphone play/pause/next/previous, the macOS Control Center widget and the Windows media flyout.
+- **Mini player** (`Shift+M`): a compact, always-on-top strip that can fade out when you're not using it, with adjustable opacity.
+- **Open at login**, optionally straight to the menu bar / tray.
 - **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
-- **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
-- **Mood filters, search and favorite stations.**
-- **Liked tracks**, with one click to find them on Spotify, YouTube Music or Apple Music.
-- **Favourites strip** beside the player controls: your favourite stations for one-click switching.
-- **Mini player**: a compact, always-on-top strip (`Shift+M`) with cover, track, like, controls, focus timer and progress, without window buttons. Resizable within limits; it remembers its own position and size, and expanding puts the full window back where it was. It can fade out 5 seconds after the track changes or the pointer leaves (click-through while hidden, back on hover), with adjustable opacity in Settings.
-- **Light, dark or system theme**, and **English or Persian** (full right-to-left layout), from the top bar (animated day/night and language switches) or Settings. Fonts: Inter for English, Vazirmatn for Persian; numbers use Persian digits in the Persian UI.
-- **OS media controls** through the Media Session API (media keys and Now Playing).
 - **In-app shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
+
+**Focus**
+- **Focus timer (Pomodoro)** with adjustable focus and break lengths; music can be lowered or paused during breaks.
+- **Ambient sounds** mixed over the music: rain, ocean, fireplace, keyboard, café and brown noise. See [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md).
+
+**Connected**
+- **Discord status** shows what you're listening to.
+- **Last.fm scrobbling** for radio tracks.
+
+**Yours**
+- **Light, dark or system theme**, and **English or Persian** with a full right-to-left layout and Persian digits.
+- **Backup**: export your stations, favorites, liked tracks, history and settings to a file, and restore them on another computer.
+- **Automatic updates** from GitHub Releases.
 
 | Dark mode | Persian UI |
 |---|---|
@@ -47,13 +73,23 @@ npm run tauri build    # build an installer for the current OS
 
 `npm run dev` runs only the web UI in a browser. Playback works there, but some stations' track info needs the desktop app, because their APIs don't allow browser (CORS) requests.
 
-## Builds
+## Builds and releases
 
-GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and Windows `.msi` and `.exe` installers on every push to `main`. Download them from the run's **Artifacts**. Pushing a tag like `v0.1.0` also creates a draft GitHub Release.
+GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and Windows `.msi` and `.exe` installers on every push to `main`; download them from the run's **Artifacts**.
 
-The builds are not code-signed yet:
-- **macOS**: on first launch, right-click the app, choose **Open**, then **Open** again.
-- **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
+To publish a release, push a version tag (after bumping `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`):
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+CI builds both platforms and creates a **draft** GitHub Release with the installers. Review the notes and publish it.
+
+### In-app updates
+
+Updates are signed so the app only installs builds you made. Add the updater's private key as a repository secret named `TAURI_SIGNING_PRIVATE_KEY` (GitHub → Settings → Secrets and variables → Actions); its public key is in `src-tauri/tauri.conf.json`. With the secret set, each release also gets the update packages and a `latest.json`, and installed apps update themselves from Settings → Updates. Without it, builds still work and the app only tells people that a new version is available, linking to the Releases page.
+
+Keep the private key safe: if it's lost, already-installed copies can't update automatically to builds signed with a new key.
 
 ## Last.fm setup (for builds)
 
@@ -70,9 +106,13 @@ The Last.fm shared secret is never committed. Add it as a repository secret name
 src/                 React + TypeScript + Tailwind CSS UI (Base UI primitives)
   stations.ts        station catalog
   metadata.ts        now-playing providers (AzuraCast, SomaFM, Radio Paradise, Plaza, ICY)
-  usePlayer.ts       live-stream audio engine with auto-retry
+  usePlayer.ts       live-stream audio engine: retries, reconnects, quality
+  quality.ts         stream quality per station
+  radioBrowser.ts    Radio Browser directory: countries and worldwide search
+  updater.ts         in-app updates
+  backup.ts          export / import
   youtube.ts         YouTube IFrame Player wrapper
-  ambient.ts         procedural ambient sounds
+  ambient.ts         ambient sound mixer
   usePomodoro.ts     focus timer
   components/        UI components
 src-tauri/           Tauri 2 (Rust) shell
@@ -81,6 +121,8 @@ src-tauri/           Tauri 2 (Rust) shell
   src/shortcuts.rs   global keyboard shortcuts
   src/discord.rs     Discord Rich Presence
   src/lastfm.rs      Last.fm auth and scrobbling
+  src/media.rs       macOS Now Playing and media keys
+  src/startup.rs     open at login / start minimized
 ```
 
 ## Credits and notice
@@ -93,9 +135,39 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ## فارسی
 
-**YoRHa FM** یک رادیو برای وقت کدنویسی است. ایستگاه‌های رادیویی اینترنتی را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و نسخه‌ی مک و ویندوز دارد.
+**YoRHa FM** یک رادیو برای وقت کدنویسی است: ایستگاه‌های رادیویی و پخش زنده‌ی یوتیوب را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و در منوبار کنار شما می‌ماند. نسخه‌ی مک و ویندوز دارد و رابط کاملاً فارسی است.
 
-- **اجرا در حالت توسعه:** `npm install` و بعد `npm run tauri dev`
-- **دانلود نسخه‌ی آماده:** از تب **Actions** در گیت‌هاب، آخرین اجرای موفق را باز کن و فایل نصبی را از بخش **Artifacts** بگیر.
-- **میانبرهای سراسری (حتی وقتی برنامه پشت پنجره‌های دیگر است):** `⌘⌥P` یا `Ctrl+Alt+P` پخش/مکث · `⌘⌥→` / `⌘⌥←` ایستگاه بعدی/قبلی · `⌘⌥Y` نمایش پنجره
-- **میانبرهای داخل برنامه:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` مینی‌پلیر
+### نصب
+
+آخرین نسخه را از صفحه‌ی **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)** دانلود کنید:
+
+- **مک** (اپل سیلیکون و اینتل): فایل `.dmg` را باز کنید و YoRHa FM را به Applications بکشید.
+- **ویندوز**: فایل `-setup.exe` (یا `.msi`) را اجرا کنید.
+
+چون برنامه هنوز امضای دیجیتال ندارد، اولین اجرا یک قدم اضافه دارد:
+
+- **مک**: روی YoRHa FM در Applications راست‌کلیک کنید، **Open** و دوباره **Open** را بزنید. اگر پیام «damaged» دیدید، یک بار در Terminal بزنید: `xattr -cr "/Applications/YoRHa FM.app"`
+- **ویندوز**: در پنجره‌ی SmartScreen روی **More info** و بعد **Run anyway** بزنید.
+
+بعد از آن برنامه خودش به‌روز می‌شود (تنظیمات ← به‌روزرسانی).
+
+### امکانات
+
+- ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زنده‌ی یوتیوب
+- رادیو آمریکا و رادیو فارسی، **همه‌ی کشورها** و جستجو در ده‌ها هزار ایستگاه دنیا
+- انتخاب کیفیت پخش، وصل شدن دوباره‌ی خودکار و تایمر خواب
+- تاریخچه‌ی آهنگ‌ها با باز کردن در Spotify / YouTube Music و کپی نام
+- کلیدهای مدیا، Now Playing مک و منوی مدیای ویندوز
+- پخش‌کننده‌ی کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)
+- تایمر تمرکز (پومودورو) و صداهای محیطی
+- وضعیت دیسکورد و اسکراب Last.fm
+- تم روشن و تیره، فارسی و انگلیسی، پشتیبان‌گیری و به‌روزرسانی خودکار
+
+### میانبرها
+
+- **سراسری (حتی وقتی برنامه پشت پنجره‌های دیگر است):** `⌘⌥P` یا `Ctrl+Alt+P` پخش/مکث · `⌘⌥→` / `⌘⌥←` ایستگاه بعدی/قبلی · `⌘⌥Y` نمایش پنجره
+- **داخل برنامه:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` پخش‌کننده‌ی کوچک
+
+### توسعه
+
+`npm install` و بعد `npm run tauri dev`

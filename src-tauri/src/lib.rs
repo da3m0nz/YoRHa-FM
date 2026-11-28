@@ -1,7 +1,10 @@
 mod discord;
+mod files;
 mod icy;
 mod lastfm;
+mod media;
 mod shortcuts;
+mod startup;
 mod tray;
 mod window_chrome;
 
@@ -25,7 +28,10 @@ fn main_window_url() -> WebviewUrl {
 }
 
 fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
+    // Opened by the login item with "Start minimized" on: stay in the menu bar / tray.
+    let hidden = startup::launched_at_login() && startup::start_minimized(app.handle());
     let builder = WebviewWindowBuilder::new(app, "main", main_window_url())
+        .visible(!hidden)
         .title("YoRHa FM")
         .inner_size(1120.0, 720.0)
         .min_inner_size(380.0, 110.0)
@@ -56,6 +62,13 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![startup::AUTOSTART_ARG]),
+        ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(shortcuts::plugin());
 
     #[cfg(not(debug_assertions))]
@@ -74,11 +87,17 @@ pub fn run() {
             lastfm::lastfm_now_playing,
             lastfm::lastfm_scrobble,
             window_chrome::set_window_buttons_hidden,
+            media::media_update,
+            startup::get_start_minimized,
+            startup::set_start_minimized,
+            files::write_text_file,
+            files::read_text_file,
         ])
         .setup(|app| {
             create_main_window(app)?;
             tray::create(app.handle())?;
             shortcuts::register(app.handle());
+            media::register(app.handle());
             app.manage(discord::start());
             app.manage(lastfm::load(app.handle()));
             Ok(())

@@ -14,6 +14,9 @@ import { lastfmApi, type LastfmInfo } from "../useIntegrations";
 import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
+import type { Quality } from "../quality";
+import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
+import { exportBackup, importBackup } from "../backup";
 
 interface Props {
   theme: ThemeSetting;
@@ -24,6 +27,8 @@ interface Props {
   onMiniAutoHide: (v: boolean) => void;
   miniOpacity: number;
   onMiniOpacity: (v: number) => void;
+  quality: Quality;
+  onQuality: (q: Quality) => void;
   hiddenCount: number;
   onRestoreHidden: () => void;
   discord: boolean;
@@ -210,6 +215,136 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
   );
 }
 
+function StartupSettings() {
+  const { t } = useI18n();
+  const [login, setLogin] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  useEffect(() => {
+    if (!isTauri) return;
+    import("@tauri-apps/plugin-autostart").then(({ isEnabled }) => isEnabled().then(setLogin)).catch(() => {});
+    import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("get_start_minimized").then(setMinimized)).catch(() => {});
+  }, []);
+  const changeLogin = async (v: boolean) => {
+    setLogin(v);
+    try {
+      const m = await import("@tauri-apps/plugin-autostart");
+      await (v ? m.enable() : m.disable());
+      setLogin(await m.isEnabled());
+    } catch {
+      setLogin(!v);
+    }
+  };
+  const changeMinimized = async (v: boolean) => {
+    setMinimized(v);
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("set_start_minimized", { enabled: v }).catch(() => setMinimized(!v));
+  };
+  return (
+    <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+      <SwitchRow title={t("launchAtLogin")} body={isTauri ? t("launchAtLoginBody") : t("desktopOnly")} checked={login} onChange={changeLogin} disabled={!isTauri} />
+      <SwitchRow title={t("startMinimized")} body={t("startMinimizedBody")} checked={minimized} onChange={changeMinimized} disabled={!isTauri || !login} />
+    </section>
+  );
+}
+
+function SwitchRow({ title, body, checked, onChange, disabled }: { title: string; body: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+  return (
+    <div className={`flex items-start justify-between gap-4 ${disabled ? "opacity-60" : ""}`}>
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-semibold">{title}</span>
+        <p className="text-sm text-pretty text-stone-600 dark:text-stone-400">{body}</p>
+      </div>
+      <Switch.Root checked={checked} onCheckedChange={onChange} disabled={disabled} className={switchRoot} aria-label={title}>
+        <Switch.Thumb className={switchThumb} />
+      </Switch.Root>
+    </div>
+  );
+}
+
+function UpdateSettings() {
+  const { t, num } = useI18n();
+  const [st, setSt] = useState<UpdateState>(getUpdateState);
+  useEffect(() => onUpdateState(setSt), []);
+  const busy = st.kind === "checking" || st.kind === "installing";
+  const status =
+    st.kind === "checking"
+      ? t("checkingUpdates")
+      : st.kind === "none"
+        ? t("upToDate")
+        : st.kind === "available"
+          ? t("updateAvailable").replace("{v}", num(st.version))
+          : st.kind === "installing"
+            ? t("installingUpdate")
+            : st.kind === "error"
+              ? t("updateFailed")
+              : null;
+  return (
+    <Section
+      title={t("updates")}
+      body={isTauri ? t("updatesBody") : t("desktopOnly")}
+      action={
+        st.kind === "available" ? (
+          <button
+            className={buttonPrimary + " shrink-0 whitespace-nowrap"}
+            onClick={() => (st.install ? st.install() : openExternal(st.url))}
+          >
+            {t("installUpdate")}
+          </button>
+        ) : (
+          <button className={buttonSecondary + " shrink-0 whitespace-nowrap"} disabled={!isTauri || busy} onClick={() => checkForUpdate()}>
+            {t("checkUpdates")}
+          </button>
+        )
+      }
+    >
+      {status && (
+        <p className={`text-sm ${st.kind === "error" ? "text-red-600 dark:text-red-400" : st.kind === "available" ? "text-accent" : "text-stone-500 dark:text-stone-400"}`} role="status">
+          {status}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+function BackupSettings() {
+  const { t } = useI18n();
+  const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const run = async (fn: () => Promise<boolean>, ok: string) => {
+    setMsg(null);
+    try {
+      if (await fn()) {
+        setMsg({ text: ok });
+        return true;
+      }
+    } catch {
+      setMsg({ text: t("backupInvalid"), error: true });
+    }
+    return false;
+  };
+  return (
+    <Section title={t("backup")} body={t("backupBody")}>
+      <div className="flex items-center gap-2">
+        <button className={buttonSecondary} onClick={() => run(exportBackup, t("backupSaved"))}>
+          {t("exportBackup")}
+        </button>
+        <button
+          className={buttonSecondary}
+          onClick={async () => {
+            if (await run(importBackup, t("backupRestored"))) window.setTimeout(() => window.location.reload(), 700);
+          }}
+        >
+          {t("importBackup")}
+        </button>
+        {msg && (
+          <span className={`ms-2 text-sm ${msg.error ? "text-red-600 dark:text-red-400" : "text-emerald-700 dark:text-emerald-400"}`} role="status">
+            {msg.text}
+          </span>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 export function SettingsDialog({
   theme,
   onTheme,
@@ -219,6 +354,8 @@ export function SettingsDialog({
   onMiniAutoHide,
   miniOpacity,
   onMiniOpacity,
+  quality,
+  onQuality,
   hiddenCount,
   onRestoreHidden,
   discord,
@@ -233,6 +370,13 @@ export function SettingsDialog({
     [t("shortcutNext"), `${mod}→`],
     [t("shortcutPrev"), `${mod}←`],
     [t("shortcutShow"), `${mod}Y`],
+  ];
+  const appShortcuts: [string, string][] = [
+    [t("scPlayPause"), "Space"],
+    [t("scStation"), "← →"],
+    [t("scVolume"), "↑ ↓"],
+    [t("scMute"), "M"],
+    [t("scMini"), "Shift+M"],
   ];
   return (
     <Dialog.Root>
@@ -271,6 +415,21 @@ export function SettingsDialog({
               />
             </div>
           </section>
+          <Section
+            title={t("quality")}
+            body={t("qualityBody")}
+          >
+            <Segmented
+              label={t("quality")}
+              value={quality}
+              onChange={onQuality}
+              options={[
+                ["high", t("quality_high")],
+                ["standard", t("quality_standard")],
+                ["saver", t("quality_saver")],
+              ]}
+            />
+          </Section>
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("miniPlayerSettings")}</h2>
           <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <div className="flex items-start justify-between gap-4">
@@ -303,6 +462,8 @@ export function SettingsDialog({
               </div>
             </div>
           </section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("startup")}</h2>
+          <StartupSettings />
           <Section
             title={t("removedStations")}
             body={t("removedStationsBody")}
@@ -331,9 +492,22 @@ export function SettingsDialog({
           <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />
           </Section>
+          <BackupSettings />
+          <UpdateSettings />
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("shortcutsTitle")}</h2>
           <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
             {shortcuts.map(([label, keys]) => (
+              <li key={label} className="flex items-center justify-between py-1.5 text-sm">
+                {label}
+                <kbd className="rounded-md bg-stone-900/5 px-2 py-0.5 font-sans text-xs tabular-nums dark:bg-white/10" dir="ltr">
+                  {keys}
+                </kbd>
+              </li>
+            ))}
+          </ul>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appShortcutsTitle")}</h2>
+          <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
+            {appShortcuts.map(([label, keys]) => (
               <li key={label} className="flex items-center justify-between py-1.5 text-sm">
                 {label}
                 <kbd className="rounded-md bg-stone-900/5 px-2 py-0.5 font-sans text-xs tabular-nums dark:bg-white/10" dir="ltr">
