@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocalState } from "./useLocalState";
 import { appWindow } from "./platform";
 
@@ -20,7 +20,8 @@ export function useTheme() {
 
   const dark = theme === "dark" || (theme === "system" && systemDark);
 
-  useEffect(() => {
+  // Layout effect: the class must change in the same commit, so theme transitions capture it.
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 

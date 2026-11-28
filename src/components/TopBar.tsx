@@ -1,12 +1,16 @@
 import type { ReactNode } from "react";
 import { appWindow, isMac, isTauri } from "../platform";
-import { useI18n } from "../i18n";
+import { useI18n, type Lang } from "../i18n";
+import { LanguageToggle, ThemeToggle } from "./AppearanceToggles";
 import { cn } from "../cn";
 import { iconButton } from "./Controls";
 import { CloseIcon, MaximizeIcon, MiniIcon, MinimizeIcon } from "./Icons";
 
 interface Props {
-  onToggleLang: () => void;
+  lang: Lang;
+  onLang: (l: Lang) => void;
+  dark: boolean;
+  onDark: (dark: boolean) => void;
   onMini: () => void;
   focus?: ReactNode;
   settings?: ReactNode;
@@ -15,8 +19,8 @@ interface Props {
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ onToggleLang, onMini, focus, settings }: Props) {
-  const { t, lang } = useI18n();
+export function TopBar({ lang, onLang, dark, onDark, onMini, focus, settings }: Props) {
+  const { t } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
     await w?.[fn]();
@@ -27,14 +31,8 @@ export function TopBar({ onToggleLang, onMini, focus, settings }: Props) {
       data-tauri-drag-region
     >
       {focus}
-      <button
-        className="inline-flex h-8 items-center rounded-md px-2.5 text-sm text-stone-600 hover:bg-stone-900/5 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white"
-        onClick={onToggleLang}
-        title={t("language")}
-        aria-label={t("language")}
-      >
-        {t("languageShort")}
-      </button>
+      <ThemeToggle dark={dark} onChange={onDark} />
+      <LanguageToggle lang={lang} onChange={onLang} />
       <button className={iconButton} onClick={onMini} title={`${t("miniPlayer")} (Shift+M)`} aria-label={t("miniPlayer")}>
         <MiniIcon />
       </button>

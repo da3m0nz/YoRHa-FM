@@ -18,8 +18,8 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 - **Live track info**: title, artist, album, cover art, progress, listener count, up next and recently played, where the station provides them. Stations with no API fall back to the stream's own ICY metadata.
 - **Mood filters, search and favorite stations.**
 - **Liked tracks**, with one click to find them on Spotify, YouTube Music or Apple Music.
-- **Mini player**: a compact, always-on-top strip (`Shift+M`) with cover, track, like, controls, focus timer and progress. Expanding puts the full window back where it was.
-- **Light, dark or system theme**, and **English or Persian** (full right-to-left layout), both in Settings. Fonts: Inter for English, Vazirmatn for Persian.
+- **Mini player**: a compact, always-on-top strip (`Shift+M`) with cover, track, like, controls, focus timer and progress, without window buttons. Expanding puts the full window back where it was.
+- **Light, dark or system theme**, and **English or Persian** (full right-to-left layout), from the top bar (animated day/night and language switches) or Settings. Fonts: Inter for English, Vazirmatn for Persian.
 - **OS media controls** through the Media Session API (media keys and Now Playing).
 - **In-app shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
 

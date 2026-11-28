@@ -151,3 +151,32 @@
     transition: none !important;
   }
 }
+
+/* ---- Theme and language transitions (see transitions.ts) ---- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+/* Theme: the new theme is revealed by a growing circle; the old one stays put underneath. */
+.vt-theme::view-transition-old(root),
+.vt-theme::view-transition-new(root) {
+  animation: none;
+}
+/* Language: a slow, soft cross-fade. */
+.vt-lang::view-transition-old(root),
+.vt-lang::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: ease-in-out;
+}
+/* Fallback when the webview has no View Transitions. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 500ms ease,
+    color 500ms ease,
+    border-color 500ms ease,
+    fill 500ms ease,
+    stroke 500ms ease !important;
+}

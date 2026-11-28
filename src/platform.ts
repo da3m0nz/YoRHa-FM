@@ -38,13 +38,20 @@ export async function openExternal(url: string): Promise<void> {
 }
 
 const NORMAL_BOUNDS_KEY = "yorha.windowBounds";
-export const MINI_SIZE = { width: 480, height: 136 };
+export const MINI_SIZE = { width: 480, height: 112 };
 
 interface Bounds {
   x: number;
   y: number;
   width: number;
   height: number;
+}
+
+/** macOS: hide the traffic-light buttons while in the mini player. */
+async function setWindowButtonsHidden(hidden: boolean) {
+  if (!isTauri || !isMac) return;
+  const { invoke } = await import("@tauri-apps/api/core");
+  await invoke("set_window_buttons_hidden", { hidden }).catch(() => {});
 }
 
 /**
@@ -61,6 +68,7 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
     const size = await win.innerSize();
     const bounds: Bounds = { x: pos.x, y: pos.y, width: size.width, height: size.height };
     localStorage.setItem(NORMAL_BOUNDS_KEY, JSON.stringify(bounds));
+    await setWindowButtonsHidden(true);
     await win.setResizable(false);
     await win.setSize(new LogicalSize(MINI_SIZE.width, MINI_SIZE.height));
     await win.setAlwaysOnTop(true);
@@ -73,6 +81,7 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
     }
     await win.setAlwaysOnTop(false);
     await win.setResizable(true);
+    await setWindowButtonsHidden(false);
     if (bounds && bounds.width > 400 && bounds.height > 300) {
       await win.setSize(new PhysicalSize(bounds.width, bounds.height));
       await win.setPosition(new PhysicalPosition(bounds.x, bounds.y));

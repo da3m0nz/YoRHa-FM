@@ -40,7 +40,8 @@
     "allow-lastfm-complete-auth",
     "allow-lastfm-logout",
     "allow-lastfm-now-playing",
-    "allow-lastfm-scrobble"
+    "allow-lastfm-scrobble",
+    "allow-set-window-buttons-hidden"
   ],
   "remote": {
     "urls": [

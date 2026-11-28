@@ -3,6 +3,7 @@ mod icy;
 mod lastfm;
 mod shortcuts;
 mod tray;
+mod window_chrome;
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -69,6 +70,7 @@ pub fn run() {
             lastfm::lastfm_logout,
             lastfm::lastfm_now_playing,
             lastfm::lastfm_scrobble,
+            window_chrome::set_window_buttons_hidden,
         ])
         .setup(|app| {
             create_main_window(app)?;

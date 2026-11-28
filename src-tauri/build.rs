@@ -12,6 +12,7 @@ const COMMANDS: &[&str] = &[
     "lastfm_logout",
     "lastfm_now_playing",
     "lastfm_scrobble",
+    "set_window_buttons_hidden",
 ];
 
 fn main() {
