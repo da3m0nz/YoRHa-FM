@@ -1,6 +1,6 @@
 [package]
 name = "yorha-fm"
-version = "0.1.0"
+version = "1.0.0"
 description = "Radio for coding and vibe coding"
 authors = ["da3m0nz"]
 edition = "2021"
