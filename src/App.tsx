@@ -28,6 +28,7 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
 import { useCountryStations } from "./useCountryStations";
+import { COUNTRY_LISTS } from "./radioBrowser";
 import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
@@ -386,6 +387,7 @@ export default function App() {
         />
         <RemoveStationDialog station={removing} onCancel={() => setRemoving(null)} onConfirm={removeStation} />
         <div
+          data-app-layout
           className={cn(
             "flex h-dvh transition-[opacity,scale] ease-out",
             // Scale only while switching: a resting transform would break the glass blur and fixed elements.
@@ -422,9 +424,9 @@ export default function App() {
                   settings={
                     <SettingsDialog
                       theme={theme}
-                      onTheme={(v) => transitionTheme(() => setTheme(v))}
+                      onTheme={(v) => transitionTheme(() => setTheme(v), undefined, undefined, { snapshot: false })}
                       lang={lang}
-                      onLang={(v) => transitionLanguage(() => setLang(v))}
+                      onLang={(v) => transitionLanguage(() => setLang(v), { snapshot: false })}
                       miniAutoHide={miniAutoHide}
                       onMiniAutoHide={setMiniAutoHide}
                       miniOpacity={miniOpacity}
@@ -471,6 +473,11 @@ export default function App() {
                   liked={liked}
                   onSelect={selectStation}
                   onRemove={setRemoving}
+                  countries={filter === "radio" && !q ? COUNTRY_LISTS : undefined}
+                  onOpenCountry={(id) => {
+                    setFilter(`country:${id}`);
+                    setTab("stations");
+                  }}
                   listStatus={countryId ? country.status : undefined}
                   listNote={countryId ? i18n.t("fromDirectory") : undefined}
                   onRetryList={country.retry}

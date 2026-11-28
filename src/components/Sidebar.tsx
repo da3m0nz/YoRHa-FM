@@ -81,12 +81,6 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
           <Item active={filter === "favorites"} icon={<StarIcon />} label={t("favorites")} onClick={() => onFilter("favorites")} />
           <Item active={false} icon={<PlusIcon />} label={t("addStation")} onClick={onAddStation} />
         </ul>
-        <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("moods")}</h2>
-        <ul className="flex flex-col gap-0.5">
-          {MOODS.map((m) => (
-            <Item key={m} active={filter === m} icon={MOOD_ICONS[m]} label={t(moodKey(m))} onClick={() => onFilter(m)} />
-          ))}
-        </ul>
         <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("countries")}</h2>
         <ul className="flex flex-col gap-0.5">
           {COUNTRY_LISTS.map((c) => (
@@ -101,6 +95,12 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation }: Prop
               label={t(`country_${c.id}` as TKey)}
               onClick={() => onFilter(`country:${c.id}`)}
             />
+          ))}
+        </ul>
+        <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("moods")}</h2>
+        <ul className="flex flex-col gap-0.5">
+          {MOODS.map((m) => (
+            <Item key={m} active={filter === m} icon={MOOD_ICONS[m]} label={t(moodKey(m))} onClick={() => onFilter(m)} />
           ))}
         </ul>
       </nav>

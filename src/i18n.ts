@@ -6,6 +6,7 @@ export type Lang = "en" | "fa";
 const en = {
   tagline: "Radio for deep work",
   countries: "Countries",
+  countryCardBody: "Most popular stations, live",
   country_US: "United States",
   country_IR: "Persian Radio",
   loadingStations: "Loading stations…",
@@ -172,6 +173,7 @@ type Dict = typeof en;
 const fa: Dict = {
   tagline: "رادیو برای کار عمیق",
   countries: "کشورها",
+  countryCardBody: "محبوب‌ترین ایستگاه‌ها، به‌صورت زنده",
   country_US: "آمریکا",
   country_IR: "رادیوهای فارسی",
   loadingStations: "در حال بارگذاری ایستگاه‌ها…",

@@ -1,7 +1,7 @@
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
 import type { Station } from "../stations";
-import { timeAgo, useI18n } from "../i18n";
+import { timeAgo, useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
@@ -29,6 +29,9 @@ interface Props {
   listStatus?: "idle" | "loading" | "error" | "ready";
   listNote?: string;
   onRetryList?: () => void;
+  /** On the Radio page: shortcuts to the country lists. */
+  countries?: { id: string; code: string }[];
+  onOpenCountry?: (id: string) => void;
   onUnlike: (t: LikedTrack) => void;
 }
 
@@ -192,6 +195,29 @@ export function Library(p: Props) {
           <Empty>{t("noResults")}</Empty>
         ) : (
           <div className="flex flex-col gap-6">
+            {p.countries && p.countries.length > 0 && (
+              <section>
+                <SectionTitle>{t("countries")}</SectionTitle>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
+                  {p.countries.map((c) => (
+                    <li key={c.id}>
+                      <button
+                        onClick={() => p.onOpenCountry?.(c.id)}
+                        className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
+                      >
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-sm font-bold text-accent" dir="ltr">
+                          {c.code}
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate text-sm font-semibold">{t(`country_${c.id}` as TKey)}</span>
+                          <span className="truncate text-xs text-stone-500 dark:text-stone-400">{t("countryCardBody")}</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {radio.length > 0 && (
               <section>
                 {video.length > 0 && <SectionTitle>{t("sectionRadio")}</SectionTitle>}

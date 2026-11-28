@@ -189,3 +189,13 @@
 :root[lang="fa"] .tabular-nums {
   font-variant-numeric: normal;
 }
+
+/* Language switch without snapshots: the page behind any dialog fades back in. */
+@keyframes lang-fade-in {
+  from {
+    opacity: 0.35;
+  }
+}
+.lang-fade [data-app-layout] {
+  animation: lang-fade-in 450ms ease-out;
+}

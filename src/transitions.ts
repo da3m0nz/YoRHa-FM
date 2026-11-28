@@ -11,14 +11,16 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
  * Uses the View Transitions API where the webview has it, otherwise a short
  * colour cross-fade.
  */
-export function transitionTheme(apply: () => void, x?: number, y?: number) {
+export function transitionTheme(apply: () => void, x?: number, y?: number, opts: { snapshot?: boolean } = {}) {
   const doc = document as DocWithVT;
   const root = document.documentElement;
   if (reducedMotion()) {
     flushSync(apply);
     return;
   }
-  if (!doc.startViewTransition) {
+  // Without snapshots: colours cross-fade in place. Used while a dialog is open, because
+  // WebKit snapshots glass (backdrop-filter) layers badly and the page flashes "glassy".
+  if (!doc.startViewTransition || opts.snapshot === false) {
     root.classList.add("theme-fade");
     flushSync(apply);
     window.setTimeout(() => root.classList.remove("theme-fade"), 600);
@@ -41,11 +43,20 @@ export function transitionTheme(apply: () => void, x?: number, y?: number) {
 }
 
 /** Switch language with a soft cross-fade (the layout may flip between LTR and RTL). */
-export function transitionLanguage(apply: () => void) {
+export function transitionLanguage(apply: () => void, opts: { snapshot?: boolean } = {}) {
   const doc = document as DocWithVT;
   const root = document.documentElement;
-  if (reducedMotion() || !doc.startViewTransition) {
+  if (reducedMotion()) {
     flushSync(apply);
+    return;
+  }
+  if (!doc.startViewTransition || opts.snapshot === false) {
+    // Fade the page (not dialogs) back in after the switch.
+    flushSync(apply);
+    root.classList.remove("lang-fade");
+    void root.offsetWidth;
+    root.classList.add("lang-fade");
+    window.setTimeout(() => root.classList.remove("lang-fade"), 500);
     return;
   }
   root.classList.add("vt-lang");
