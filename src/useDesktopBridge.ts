@@ -8,7 +8,7 @@ interface TrayInfo {
   playing: boolean;
   /** Pomodoro countdown, shown in the menu bar while it runs. */
   timer: string | null;
-  labels: { show: string; play: string; pause: string; next: string; prev: string; quit: string };
+  labels: { app: string; show: string; play: string; pause: string; next: string; prev: string; quit: string };
 }
 
 /**

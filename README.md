@@ -9,7 +9,7 @@ A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio 
 Download the latest version from **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)**:
 
 - **macOS** (Apple Silicon and Intel): `YoRHa.FM_x.y.z_universal.dmg`. Open it and drag YoRHa FM to Applications.
-- **Windows**: `YoRHa.FM_x.y.z_x64-setup.exe` (or the `.msi`).
+- **Windows**: `YoRHa.FM_x.y.z_x64-setup.exe`. It installs to `C:\YoRHa Software\YoRHa FM`; uninstalling (Settings → Apps) removes the app together with its settings and data.
 
 The app isn't code-signed yet, so the first launch needs one extra step:
 
@@ -75,7 +75,7 @@ npm run tauri build    # build an installer for the current OS
 
 ## Builds and releases
 
-GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and Windows `.msi` and `.exe` installers on every push to `main`; download them from the run's **Artifacts**.
+GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and a Windows `.exe` installer on every push to `main`; download them from the run's **Artifacts**.
 
 To publish a release, push a version tag (after bumping `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`):
 
@@ -143,7 +143,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 آخرین نسخه را از صفحه‌ی **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)** دانلود کنید:
 
 - **مک** (اپل سیلیکون و اینتل): فایل `.dmg` را باز کنید و YoRHa FM را به Applications بکشید.
-- **ویندوز**: فایل `-setup.exe` (یا `.msi`) را اجرا کنید.
+- **ویندوز**: فایل `-setup.exe` را اجرا کنید. برنامه در `C:\YoRHa Software\YoRHa FM` نصب می‌شود و با حذف آن، همه‌ی تنظیمات و داده‌هایش هم پاک می‌شوند.
 
 چون برنامه هنوز امضای دیجیتال ندارد، اولین اجرا یک قدم اضافه دارد:
 

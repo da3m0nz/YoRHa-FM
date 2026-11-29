@@ -374,7 +374,69 @@ const split: Motif = (r, ink, soft) => (
   </>
 );
 
+const castle: Motif = (r, ink, soft) => (
+  <>
+    <circle cx={70 + r() * 10} cy="24" r="8" fill={soft} />
+    <path
+      d="M14 100 V52 h6 v-5 h5 v5 h5 v-5 h5 v5 h6 V70 h18 V40 h6 v-6 h5 v6 h5 v-6 h5 v6 h6 V100Z"
+      fill={ink}
+      opacity="0.9"
+    />
+    <path d="M60 34 V18 l10 4 -10 4" fill="none" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M42 100 v-12 a6 6 0 0 1 12 0 v12Z" fill="var(--cover-bg)" />
+    {[[22, 62], [66, 52], [78, 52]].map(([x, y]) => (
+      <rect key={`${x}`} x={x} y={y} width="3" height="6" rx="1.5" fill="var(--cover-bg)" />
+    ))}
+  </>
+);
+const heraldry: Motif = (r, ink, soft) => {
+  const half = r() > 0.5;
+  return (
+    <>
+      <path d="M50 16 L78 26 V50 C78 70 64 82 50 88 C36 82 22 70 22 50 V26Z" fill="none" stroke={ink} strokeWidth="2.4" />
+      <path d={half ? "M50 16 L78 26 V50 C78 70 64 82 50 88Z" : "M22 50 H78 C78 70 64 82 50 88 C36 82 22 70 22 50Z"} fill={soft} />
+      <path d="M50 34 l4 9 h9 l-7 6 3 9 -9-6 -9 6 3-9 -7-6 h9z" fill={ink} />
+    </>
+  );
+};
+const lute: Motif = (r, ink, soft) => {
+  const tilt = -30 + r() * 12;
+  return (
+    <g transform={`rotate(${tilt} 50 55)`}>
+      <ellipse cx="50" cy="66" rx="20" ry="24" fill={ink} opacity="0.9" />
+      <circle cx="50" cy="62" r="6" fill="var(--cover-bg)" />
+      <rect x="47" y="10" width="6" height="34" rx="2" fill={ink} />
+      <path d="M45 10 h10 l-2 -6 h-6z" fill={ink} />
+      {[48, 50, 52].map((x) => (
+        <line key={x} x1={x} y1="10" x2={x} y2="84" stroke={soft} strokeWidth="0.5" />
+      ))}
+    </g>
+  );
+};
+const guitarHole: Motif = (r, ink, soft) => (
+  <>
+    <circle cx="50" cy="56" r="30" fill={ink} opacity="0.85" />
+    <circle cx="50" cy="56" r="17" fill="var(--cover-bg)" />
+    {[20, 23].map((rr) => (
+      <circle key={rr} cx="50" cy="56" r={rr} fill="none" stroke={soft} strokeWidth="1" />
+    ))}
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <line key={i} x1={41 + i * 3.6} y1="0" x2={41 + i * 3.6} y2="100" stroke={soft} strokeWidth={0.5 + (5 - i) * 0.12} opacity={0.6 + r() * 0.3} />
+    ))}
+  </>
+);
+const soundBars: Motif = (r, ink, soft) => (
+  <>
+    {Array.from({ length: 15 }, (_, i) => {
+      const h = 10 + Math.abs(Math.sin(i * 0.7 + r() * 2)) * 50;
+      return <rect key={i} x={8 + i * 5.8} y={56 - h / 2} width="3.2" height={h} rx="1.6" fill={i % 4 === 0 ? soft : ink} opacity={0.6 + (i % 3) * 0.15} />;
+    })}
+  </>
+);
+
 const MOTIFS: Record<Mood | "default", Motif[]> = {
+  medieval: [castle, heraldry, lute],
+  instrumental: [guitarHole, soundBars, pianoKeys],
   synthwave: [sunsetGrid, neonTriangles, palmSun],
   lofi: [moonNight, rainyWindow, cassette],
   jazz: [vinyl, pianoKeys, notesStaff],

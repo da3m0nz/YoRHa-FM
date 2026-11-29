@@ -75,6 +75,8 @@ const countryName = (s: RBStation) => (s.countrycode && regionNames?.of(s.countr
 /** Guess moods from the directory's free-form tags (used for the cover motif and search). */
 const TAG_MOODS: [RegExp, Mood][] = [
   [/jazz|swing|bossa|blues/, "jazz"],
+  [/medieval|renaissance|celtic|folk ?fantasy|tavern|bard/, "medieval"],
+  [/instrumental|acoustic guitar|soundtrack|post-?rock/, "instrumental"],
   [/classical|baroque|opera|symphon|piano/, "classical"],
   [/hip ?hop|rap|r&b|rnb|urban/, "hiphop"],
   [/lo-?fi|chillhop/, "lofi"],

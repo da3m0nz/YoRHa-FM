@@ -1,4 +1,4 @@
-export type Mood = "coding" | "focus" | "lofi" | "jazz" | "classical" | "hiphop" | "synthwave" | "ambient" | "noise" | "eclectic";
+export type Mood = "coding" | "focus" | "lofi" | "jazz" | "classical" | "instrumental" | "medieval" | "hiphop" | "synthwave" | "ambient" | "noise" | "eclectic";
 
 export type MetaSource =
   | { type: "azuracast"; url: string }
@@ -197,10 +197,16 @@ export const STATIONS: Station[] = [
   youtube("lofi-girl-ambient", "S_MOd40zlYU", "Dark Ambient Radio", "Lofi Girl · YouTube", "Music to escape/dream to", ["ambient", "focus"], "#3c4f7a", "DA"),
   youtube("coffee-shop", "blAFxjhg62k", "Coffee Shop Radio", "STEEZYASFUCK · YouTube", "Chill lo-fi & jazzy beats", ["lofi", "coding"], "#8a6a45", "CS"),
   youtube("jazz-piano", "Dx5qFachd3A", "Relaxing Jazz Piano", "Cafe Music BGM · YouTube", "Slow jazz piano, around the clock", ["jazz", "focus"], "#6f4a6b", "JP"),
+  youtube("tavern-music", "vK5VwVyxkbI", "Tavern Music", "Filip Lackovic · YouTube", "Instrumental medieval tavern music", ["medieval"], "#8a5a2b", "TM"),
+  youtube("medieval-fantasy", "0p6UidTS7Ao", "Medieval Fantasy Tavern", "Daydreaming of Persephone · YouTube", "Lute, fiddle and fireplace", ["medieval"], "#6d4a2a", "MF"),
+  youtube("celtic-woods", "zRit2u28bKU", "Celtic Woods", "The Celtic Folk Channel · YouTube", "Celtic harp & flute, no vocals", ["medieval", "instrumental"], "#3f6b45", "CW"),
+  youtube("acoustic-guitar", "0R7O0hwYBTc", "Relaxing Acoustic Guitar", "Calm Seasons Guitar · YouTube", "Slow, calm acoustic guitar", ["instrumental", "focus"], "#9a6b3c", "AG"),
+  youtube("ambient-rock", "uxKzgThH9Ms", "Ambient Guitar Rock", "Velvet Guitar Sky · YouTube", "Guitar-driven instrumental rock", ["instrumental"], "#4a4f8a", "GR"),
+  youtube("slow-blues", "HzQnvF6smik", "Instrumental Blues", "Chicago Blues Radio · YouTube", "Slow blues for focus & night work", ["instrumental", "jazz"], "#2f4f7a", "IB"),
   youtube("classical-piano", "y6TZHLAzg5o", "Classical Piano & Fireplace", "Odd Eagle · YouTube", "Mozart, Chopin, Beethoven, Bach", ["classical", "focus"], "#7a5a2e", "CP"),
 ];
 
-export const MOODS: Mood[] = ["coding", "focus", "lofi", "jazz", "classical", "hiphop", "synthwave", "ambient", "noise", "eclectic"];
+export const MOODS: Mood[] = ["coding", "focus", "lofi", "jazz", "classical", "instrumental", "medieval", "hiphop", "synthwave", "ambient", "noise", "eclectic"];
 
 const YT_PATTERNS = [
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,

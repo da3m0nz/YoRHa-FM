@@ -105,6 +105,9 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 
 #[derive(serde::Deserialize)]
 pub struct TrayLabels {
+    /// The app's name in the interface language (tray tooltip).
+    #[serde(default)]
+    app: String,
     show: String,
     play: String,
     pause: String,
@@ -132,7 +135,8 @@ pub fn update_tray<R: Runtime>(
     labels: TrayLabels,
 ) -> Result<(), String> {
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
-        let track = if text.is_empty() { "YoRHa FM".to_string() } else { truncate(&text, 120) };
+        let app_name = if labels.app.is_empty() { "YoRHa FM" } else { labels.app.as_str() };
+        let track = if text.is_empty() { app_name.to_string() } else { truncate(&text, 120) };
         let tooltip = match &timer {
             Some(t) => format!("⏱ {t} · {track}"),
             None => track,

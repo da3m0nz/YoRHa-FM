@@ -267,9 +267,12 @@ export const ListIcon = (p: P) => (
     <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
   </svg>
 );
-export const MoonIcon = (p: P) => (
+/** "Zzz": the sleep timer. */
+export const SleepIcon = (p: P) => (
   <svg {...base(p)}>
-    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+    <path d="M4 10h6.5L4 19h6.5" />
+    <path d="M13 5h4.5L13 11h4.5" />
+    <path d="M18 14h3l-3 4h3" strokeWidth="1.5" />
   </svg>
 );
 export const CopyIcon = (p: P) => (
@@ -295,5 +298,22 @@ export const YoutubeIcon = (p: P) => (
   <svg {...base(p)}>
     <rect x="3" y="5.5" width="18" height="13" rx="3.5" />
     <path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" />
+  </svg>
+);
+/** Castle tower (Medieval). */
+export const CastleIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 21V8h2.5v2H10V8h4v2h2.5V8H19v13z" />
+    <path d="M10 21v-4a2 2 0 0 1 4 0v4" />
+    <path d="M12 8V3l3 1.2L12 5.4" />
+  </svg>
+);
+/** Acoustic guitar (Instrumental). */
+export const GuitarIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M13.5 10.5 20 4" />
+    <path d="m18.5 2.5 3 3" />
+    <path d="M11.8 8.4c-1.5-.9-3.6-.6-4.9.7-1 1-1.3 2.2-1.1 3.3-1.4.2-2.6 1.6-2.3 3.6.3 2.1 2.4 4.2 4.5 4.5 2 .3 3.4-.9 3.6-2.3 1.1.2 2.3-.1 3.3-1.1 1.3-1.3 1.6-3.4.7-4.9" />
+    <circle cx="10" cy="14" r="1.6" />
   </svg>
 );

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Slider } from "@base-ui/react/slider";
 import { Ltr } from "./Ltr";
 import { useI18n } from "../i18n";
@@ -56,11 +57,37 @@ interface VolumeProps {
   onMute: () => void;
 }
 
+/** Scrolling over the volume control turns the volume up or down. */
+export function useWheelVolume(volume: number, muted: boolean, onVolume: (v: number) => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const state = useRef({ volume, muted, onVolume, acc: 0 });
+  state.current = { ...state.current, volume, muted, onVolume };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const st = state.current;
+      // Trackpads send many small deltas; step 5% per notch-sized amount.
+      st.acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? -e.deltaY : e.deltaX;
+      const steps = Math.trunc(st.acc / 40);
+      if (!steps) return;
+      st.acc -= steps * 40;
+      const base = st.muted ? 0 : st.volume;
+      st.onVolume(Math.min(1, Math.max(0, Math.round((base + steps * 0.05) * 100) / 100)));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+  return ref;
+}
+
 export function Volume({ volume, muted, onVolume, onMute }: VolumeProps) {
   const { t } = useI18n();
   const level = muted ? 0 : volume;
+  const wheelRef = useWheelVolume(volume, muted, onVolume);
   return (
-    <div className="flex items-center gap-1" dir="ltr">
+    <div ref={wheelRef} className="flex items-center gap-1" dir="ltr">
       <button className={iconButton} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={muted ? t("unmute") : t("mute")}>
         <VolumeIcon level={level} />
       </button>

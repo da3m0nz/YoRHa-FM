@@ -91,7 +91,14 @@ export function LanguageToggle({ lang, onChange }: { lang: Lang; onChange: (l: L
       }}
     >
       <LanguageIcon spin={spin} />
-      <span className="text-sm font-medium">{t("languageShort")}</span>
+      {/* Fixed line box: Latin "EN" and Persian "فا" sit on different baselines in their fonts. */}
+      <span
+        className="inline-flex h-[18px] items-center text-sm leading-none font-medium"
+        // "EN" in Inter (Vazirmatn's Latin letters sit high), "فا" in Vazirmatn.
+        style={{ fontFamily: lang === "fa" ? '"Inter Variable", sans-serif' : '"Vazirmatn Variable", sans-serif' }}
+      >
+        {t("languageShort")}
+      </span>
     </button>
   );
 }

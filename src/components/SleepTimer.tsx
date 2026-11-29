@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 import { fmtClock } from "../usePomodoro";
 import { cn } from "../cn";
 import { iconButton } from "./Controls";
-import { CheckIcon, MoonIcon } from "./Icons";
+import { CheckIcon, SleepIcon } from "./Icons";
 
 export const SLEEP_MINUTES = [15, 30, 45, 60, 90, 120];
 
@@ -26,7 +26,7 @@ export function SleepTimer({ left, onStart, onCancel }: Props) {
         aria-label={t("sleepTimer")}
         title={t("sleepTimer")}
       >
-        <MoonIcon width={17} height={17} />
+        <SleepIcon width={18} height={18} />
         {on && (
           <span className="text-sm tabular-nums" dir="ltr">
             {num(fmtClock(left))}

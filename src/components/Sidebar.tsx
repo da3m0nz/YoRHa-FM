@@ -2,10 +2,11 @@ import type { ReactNode } from "react";
 import { MOODS, type Mood } from "../stations";
 import { COUNTRY_LISTS, countryDisplayName } from "../radioBrowser";
 import { Flag } from "./Flag";
+import { AppName } from "./AppName";
 import { moodKey, useI18n, type TKey } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CodeIcon, GlobeIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CastleIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
 export type Filter = "all" | "radio" | "video" | "favorites" | Mood | `country:${string}`;
 
@@ -13,6 +14,8 @@ const MOOD_ICONS: Record<Mood, ReactNode> = {
   coding: <CodeIcon />,
   focus: <FocusIcon />,
   classical: <ViolinIcon />,
+  instrumental: <GuitarIcon />,
+  medieval: <CastleIcon />,
   hiphop: <HeadphonesIcon />,
   noise: <LeafIcon />,
   lofi: <CoffeeIcon />,
@@ -60,9 +63,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
     <aside className="glass m-2 me-0 flex w-60 shrink-0 flex-col rounded-2xl">
       <div className={cn("flex h-13 shrink-0 items-center px-5", isMac && "justify-end")} data-tauri-drag-region>
         {!isMac && (
-          <span className="font-display text-2xl font-medium" dir="ltr" data-tauri-drag-region>
-            YoRHa <span className="text-accent italic">FM</span>
-          </span>
+          <AppName className="text-2xl" />
         )}
       </div>
       <div className="px-3 pb-3">

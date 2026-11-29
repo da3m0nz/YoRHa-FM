@@ -215,3 +215,15 @@
 .lang-fade [data-app-layout] {
   animation: lang-fade-in 450ms ease-out;
 }
+
+/* First-run welcome: each step rises in softly. */
+@keyframes onboard-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

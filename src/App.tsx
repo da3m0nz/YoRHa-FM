@@ -31,6 +31,7 @@ import { useCountryStations } from "./useCountryStations";
 import { COUNTRY_LISTS, countryDisplayName } from "./radioBrowser";
 import { useDirectorySearch } from "./useDirectorySearch";
 import { CountriesDialog } from "./components/CountriesDialog";
+import { Onboarding } from "./components/Onboarding";
 import { cn } from "./cn";
 import { useMiniAutoHide } from "./useMiniAutoHide";
 import { transitionLanguage, transitionTheme } from "./transitions";
@@ -63,6 +64,8 @@ export default function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<Station | null>(null);
   const [countriesOpen, setCountriesOpen] = useState(false);
+  // First launch after install: welcome + initial setup.
+  const [onboarded, setOnboarded] = useLocalState("yorha.onboarded", false);
 
   // Stations hidden by the user (built-in or directory ones; custom ones are deleted instead).
   const [hiddenIds, setHiddenIds] = useLocalState<string[]>("yorha.hiddenStations", []);
@@ -271,6 +274,7 @@ export default function App() {
     playing: player.isActive,
     timer: timerText,
     labels: {
+      app: i18n.t("appName"),
       show: i18n.t("trayShow"),
       play: i18n.t("play"),
       pause: i18n.t("pause"),
@@ -400,6 +404,21 @@ export default function App() {
             selectStation(s);
           }}
         />
+        {!onboarded && !mini && (
+          <Onboarding
+            lang={lang}
+            onLang={(v) => transitionLanguage(() => setLang(v), { snapshot: false })}
+            theme={theme}
+            onTheme={(v) => transitionTheme(() => setTheme(v), undefined, undefined, { snapshot: false })}
+            quality={quality}
+            onQuality={setQuality}
+            discord={discordOn}
+            onDiscord={setDiscordOn}
+            miniAutoHide={miniAutoHide}
+            onMiniAutoHide={setMiniAutoHide}
+            onDone={() => setOnboarded(true)}
+          />
+        )}
         <CountriesDialog
           open={countriesOpen}
           onOpenChange={setCountriesOpen}

@@ -14,6 +14,7 @@ import { lastfmApi, type LastfmInfo } from "../useIntegrations";
 import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
+import { AppName } from "./AppName";
 import type { Quality } from "../quality";
 import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
 import { exportBackup, importBackup } from "../backup";
@@ -194,7 +195,7 @@ function DiscordStatus() {
   );
 }
 
-function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
   return (
     <ToggleGroup
       aria-label={label}
@@ -215,7 +216,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
   );
 }
 
-function StartupSettings() {
+export function StartupSettings() {
   const { t } = useI18n();
   const [login, setLogin] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -247,7 +248,7 @@ function StartupSettings() {
   );
 }
 
-function SwitchRow({ title, body, checked, onChange, disabled }: { title: string; body: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function SwitchRow({ title, body, checked, onChange, disabled }: { title: string; body: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <div className={`flex items-start justify-between gap-4 ${disabled ? "opacity-60" : ""}`}>
       <div className="flex flex-col gap-1">
@@ -519,7 +520,7 @@ export function SettingsDialog({
           <div className="flex items-end justify-between gap-4 border-t border-stone-900/10 pt-4 dark:border-white/10">
             <div className="flex min-w-0 flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">
               <span className="text-sm text-ink">
-                <span className="font-display text-base font-medium" dir="ltr">YoRHa <span className="text-accent italic">FM</span></span>
+                <AppName className="text-base" />
                 <span className="mx-2 opacity-40">·</span>
                 <span className="tabular-nums">{t("aboutVersion").replace("{v}", num(__APP_VERSION__))}</span>
               </span>

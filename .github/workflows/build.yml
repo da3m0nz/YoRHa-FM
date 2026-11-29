@@ -75,6 +75,5 @@ jobs:
           name: yorha-fm-${{ matrix.name }}
           path: |
             src-tauri/target/**/release/bundle/dmg/*.dmg
-            src-tauri/target/**/release/bundle/msi/*.msi
             src-tauri/target/**/release/bundle/nsis/*.exe
           if-no-files-found: warn
