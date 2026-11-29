@@ -267,13 +267,12 @@ export const ListIcon = (p: P) => (
     <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
   </svg>
 );
-/** Bed: the sleep timer. */
+/** Crescent moon with "z z" (like Apple's moon.zzz): the sleep timer. */
 export const SleepIcon = (p: P) => (
   <svg {...base(p)}>
-    <path d="M3 19V6" />
-    <path d="M3 15h18v4" />
-    <path d="M21 15v-2.5a3 3 0 0 0-3-3h-7v5.5" />
-    <circle cx="7" cy="11.5" r="2" />
+    <path d="M12.5 4.2A8 8 0 1 0 19.8 15a6.3 6.3 0 0 1-7.3-10.8z" />
+    <path d="M15.5 3h3.5l-3.5 4h3.5" strokeWidth="1.5" />
+    <path d="M19.5 9.5H22l-2.5 3H22" strokeWidth="1.4" />
   </svg>
 );
 /** Two scripts side by side: the language switch. */
