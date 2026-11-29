@@ -56,7 +56,7 @@
 
 :root[lang="fa"] {
   --sans: "Vazirmatn Variable", "Inter Variable", sans-serif;
-  --display: "Doran", "Estedad Variable", "Source Serif 4 Variable", serif;
+  --display: "Doran", "Source Serif 4 Variable", "Estedad Variable", serif;
 }
 
 @layer base {
