@@ -77,7 +77,9 @@ npm run tauri build    # build an installer for the current OS
 
 GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and a Windows `.exe` installer on every push to `main`; download them from the run's **Artifacts**.
 
-To publish a release, push a version tag (after bumping `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`):
+Versions follow [semantic versioning](https://semver.org): `1.0.1` for fixes, `1.1.0` for new features, `2.0.0` for big changes. Bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` for every release; installed apps only offer an update when the new number is higher.
+
+To publish a release, push a version tag:
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
