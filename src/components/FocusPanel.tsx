@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
 import { Slider } from "@base-ui/react/slider";
 import { Ltr } from "./Ltr";
@@ -86,14 +86,17 @@ function NumberSetting({ label, value, min, max, unit, onChange }: { label: stri
   );
 }
 
-/** Always the same width (icon + clock), so the panel anchored to it never moves. */
-export function FocusTrigger({ pomodoro }: { pomodoro: Pomodoro }) {
+/** Just the icon while idle; the countdown appears next to it while the timer runs. */
+export function FocusTrigger({ pomodoro, anchor }: { pomodoro: Pomodoro; anchor?: React.Ref<HTMLSpanElement> }) {
   const { t, num } = useI18n();
+  const running = pomodoro.started;
   return (
-    <span className={cn("flex w-[4.75rem] items-center justify-center gap-1.5 text-sm tabular-nums", !pomodoro.started && "opacity-70")} dir="ltr">
-      {pomodoro.started && pomodoro.phase !== "focus" ? <CoffeeIcon width={15} height={15} aria-hidden /> : <TimerIcon width={15} height={15} aria-hidden />}
+    <span className="flex items-center gap-1.5 text-sm tabular-nums" dir="ltr">
+      <span ref={anchor} className="inline-flex">
+        {running && pomodoro.phase !== "focus" ? <CoffeeIcon width={18} height={18} aria-hidden /> : <TimerIcon width={18} height={18} aria-hidden />}
+      </span>
       <span className="sr-only">{t(`phase_${pomodoro.phase}` as TKey)}</span>
-      {num(fmtClock(pomodoro.left))}
+      {running && num(fmtClock(pomodoro.left))}
     </span>
   );
 }
@@ -104,17 +107,19 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
 
   const sec = (k: TKey) => <h3 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t(k)}</h3>;
 
+  // The panel hangs from the icon, so it stays put when the countdown appears or goes.
+  const anchor = useRef<HTMLSpanElement>(null);
   return (
     <Popover.Root>
       <Popover.Trigger
-        className={cn(iconButton, "w-auto px-2", p.started && "text-stone-800 dark:text-stone-100")}
+        className={cn(iconButton, p.started && "w-auto px-2.5 text-stone-800 dark:text-stone-100")}
         aria-label={t("focusTimer")}
         title={t("focusTimer")}
       >
-        <FocusTrigger pomodoro={p} />
+        <FocusTrigger pomodoro={p} anchor={anchor} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner sideOffset={6} align="center" collisionPadding={12} className="z-40">
+        <Popover.Positioner sideOffset={14} align="center" collisionPadding={12} className="z-40" anchor={anchor}>
           <Popover.Popup className="glass-thin max-h-[calc(100dvh-5rem)] w-[22rem] origin-(--transform-origin) overflow-y-auto rounded-2xl p-5 text-ink outline-none transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             <Popover.Title className="font-display text-2xl font-medium">{t("focus")}</Popover.Title>
 

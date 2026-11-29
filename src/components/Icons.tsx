@@ -267,12 +267,24 @@ export const ListIcon = (p: P) => (
     <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
   </svg>
 );
-/** "Zzz": the sleep timer. */
+/** Bed: the sleep timer. */
 export const SleepIcon = (p: P) => (
   <svg {...base(p)}>
-    <path d="M4 10h6.5L4 19h6.5" />
-    <path d="M13 5h4.5L13 11h4.5" />
-    <path d="M18 14h3l-3 4h3" strokeWidth="1.5" />
+    <path d="M3 19V6" />
+    <path d="M3 15h18v4" />
+    <path d="M21 15v-2.5a3 3 0 0 0-3-3h-7v5.5" />
+    <circle cx="7" cy="11.5" r="2" />
+  </svg>
+);
+/** Two scripts side by side: the language switch. */
+export const LanguagesIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="m5 8 6 6" />
+    <path d="m4 14 6-6 2-3" />
+    <path d="M2 5h12" />
+    <path d="M7 2h1" />
+    <path d="m22 22-5-10-5 10" />
+    <path d="M14 18h6" />
   </svg>
 );
 export const CopyIcon = (p: P) => (

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
-import { cn } from "../cn";
 import { transitionLanguage, transitionTheme } from "../transitions";
 import { iconButton } from "./Controls";
+import { LanguagesIcon } from "./Icons";
 
 /** Sun ⇄ moon: the rays fold away while a second circle slides in to carve a crescent. */
 function SunMoon({ dark }: { dark: boolean }) {
@@ -56,48 +56,26 @@ export function ThemeToggle({ dark, onChange }: { dark: boolean; onChange: (dark
   );
 }
 
-function LanguageIcon({ spin }: { spin: number }) {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      className="transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
-      style={{ transform: `rotate(${spin * 360}deg)` }}
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
-    </svg>
-  );
-}
-
 export function LanguageToggle({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   const { t } = useI18n();
-  const [spin, setSpin] = useState(0);
+  const [flip, setFlip] = useState(0);
+  // Names the language you'd switch to, in that language.
+  const label = t("language");
   return (
     <button
-      className={cn(iconButton, "w-auto gap-1.5 px-2.5")}
-      aria-label={t("language")}
-      title={t("language")}
+      className={iconButton}
+      aria-label={label}
+      title={label}
       onClick={() => {
-        setSpin((s) => s + 1);
+        setFlip((f) => f + 1);
         transitionLanguage(() => onChange(lang === "en" ? "fa" : "en"));
       }}
     >
-      <LanguageIcon spin={spin} />
-      {/* Fixed line box: Latin "EN" and Persian "فا" sit on different baselines in their fonts. */}
       <span
-        className="inline-flex h-[18px] items-center text-sm leading-none font-medium"
-        // "EN" in Inter (Vazirmatn's Latin letters sit high), "فا" in Vazirmatn.
-        style={{ fontFamily: lang === "fa" ? '"Inter Variable", sans-serif' : '"Vazirmatn Variable", sans-serif' }}
+        className="inline-flex transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
+        style={{ transform: `rotateY(${flip * 180}deg)` }}
       >
-        {t("languageShort")}
+        <LanguagesIcon width={18} height={18} />
       </span>
     </button>
   );

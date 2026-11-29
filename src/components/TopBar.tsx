@@ -28,7 +28,7 @@ export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, setti
   };
   return (
     <header
-      className={cn("flex h-12 shrink-0 items-center justify-end gap-1 px-3", isMac && lang === "fa" && "pl-24")}
+      className={cn("flex h-12 shrink-0 items-center justify-end gap-1.5 px-3", isMac && lang === "fa" && "pl-24")}
       data-tauri-drag-region
     >
       {sleep}

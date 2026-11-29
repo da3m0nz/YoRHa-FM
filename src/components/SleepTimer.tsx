@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Menu } from "@base-ui/react/menu";
 import { useI18n } from "../i18n";
 import { fmtClock } from "../usePomodoro";
@@ -19,14 +20,18 @@ interface Props {
 export function SleepTimer({ left, onStart, onCancel }: Props) {
   const { t, num } = useI18n();
   const on = left !== null;
+  // The menu hangs from the icon, so it stays put when the countdown appears or goes.
+  const anchor = useRef<HTMLSpanElement>(null);
   return (
     <Menu.Root>
       <Menu.Trigger
-        className={cn(iconButton, on && "w-auto gap-1.5 px-2 text-stone-800 dark:text-stone-100")}
+        className={cn(iconButton, on && "w-auto gap-1.5 px-2.5 text-stone-800 dark:text-stone-100")}
         aria-label={t("sleepTimer")}
         title={t("sleepTimer")}
       >
-        <SleepIcon width={18} height={18} />
+        <span ref={anchor} className="inline-flex">
+          <SleepIcon width={18} height={18} />
+        </span>
         {on && (
           <span className="text-sm tabular-nums" dir="ltr">
             {num(fmtClock(left))}
@@ -34,7 +39,7 @@ export function SleepTimer({ left, onStart, onCancel }: Props) {
         )}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner className="z-50 outline-none" sideOffset={6} align="center">
+        <Menu.Positioner className="z-50 outline-none" sideOffset={14} align="center" anchor={anchor}>
           <Menu.Popup className="glass-thin min-w-48 origin-(--transform-origin) rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
             <div className="px-3 pt-1.5 pb-1 text-xs text-stone-500 dark:text-stone-400">{t("sleepTimerHint")}</div>
             {SLEEP_MINUTES.map((m) => (
