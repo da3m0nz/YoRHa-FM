@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Create a draft GitHub Release (tag v<version from tauri.conf.json>)"
+        description: "Create a GitHub Release (tag v<version from tauri.conf.json>)"
+        type: boolean
+        default: false
+      publish:
+        description: "Publish the release right away (otherwise it stays a draft)"
         type: boolean
         default: false
 
@@ -65,7 +69,7 @@ jobs:
           # GitHub Release; tauri-action creates the tag if it doesn't exist yet.
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (inputs.release && 'v__VERSION__' || '') }}
           releaseName: YoRHa FM ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v__VERSION__' }}
-          releaseDraft: true
+          releaseDraft: ${{ !(inputs.release && inputs.publish) }}
           releaseBody: |
             See the [README](https://github.com/da3m0nz/YoRHa-FM#install) for install notes.
             Already installed? YoRHa FM updates itself from Settings → Updates.
