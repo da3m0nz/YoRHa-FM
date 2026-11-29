@@ -76,3 +76,29 @@ export async function importBackup(): Promise<boolean> {
   restoreBackup(text);
   return true;
 }
+
+/**
+ * Back to a fresh install: every setting, list and cache is cleared (the
+ * welcome screen shows again), and the login item is removed.
+ */
+export async function resetAppData() {
+  if (isTauri) {
+    try {
+      const { disable } = await import("@tauri-apps/plugin-autostart");
+      await disable();
+    } catch {
+      /* not enabled */
+    }
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("set_start_minimized", { enabled: false });
+    } catch {
+      /* ignore */
+    }
+  }
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (k?.startsWith("yorha.")) localStorage.removeItem(k);
+  }
+  window.location.reload();
+}

@@ -28,7 +28,7 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
 import { useCountryStations } from "./useCountryStations";
-import { COUNTRY_LISTS, countryDisplayName } from "./radioBrowser";
+import { DEFAULT_COUNTRIES, countryLabel } from "./radioBrowser";
 import { useDirectorySearch } from "./useDirectorySearch";
 import { CountriesDialog } from "./components/CountriesDialog";
 import { Onboarding } from "./components/Onboarding";
@@ -64,6 +64,9 @@ export default function App() {
   const [addOpen, setAddOpen] = useState(false);
   const [removing, setRemoving] = useState<Station | null>(null);
   const [countriesOpen, setCountriesOpen] = useState(false);
+  // Countries pinned in the sidebar and on the Radio page, in the user's order.
+  const [pinnedCountries, setPinnedCountries] = useLocalState<string[]>("yorha.countries", DEFAULT_COUNTRIES);
+  const pinCountry = (code: string) => setPinnedCountries((list) => (list.includes(code) ? list : [...list, code]));
   // First launch after install: welcome + initial setup.
   const [onboarded, setOnboarded] = useLocalState("yorha.onboarded", false);
 
@@ -122,7 +125,8 @@ export default function App() {
   const player = usePlayer((ducked ? volume * 0.3 : volume) * sleep.fade, muted, quality);
   playerRef.current = player;
   stationRef.current = station;
-  const np = useNowPlaying(station);
+  // Paused: keep the last track on screen, but stop following the station.
+  const np = useNowPlaying(station, player.isActive || player.status === "loading" || player.status === "retrying");
   const track = np?.track ?? null;
   const art = useArtwork(track?.art);
   useSpotlight();
@@ -188,9 +192,7 @@ export default function App() {
           : filter === "video"
             ? i18n.t("videoOnly")
             : countryId
-              ? COUNTRY_LISTS.some((c) => c.id === countryId)
-                ? i18n.t(`country_${countryId}` as TKey)
-                : countryDisplayName(countryId, lang)
+              ? countryLabel(countryId, lang, i18n.t)
               : i18n.t(moodKey(filter as Mood));
 
   const selectStation = useCallback(
@@ -212,6 +214,12 @@ export default function App() {
     },
     [station, selectStation, allStations, visibleStations],
   );
+
+  // Leave the station: stop and go back to "Pick a station".
+  const closeStation = useCallback(() => {
+    player.stop();
+    setLastStationId(null);
+  }, [player]);
 
   const toggle = useCallback(() => {
     if (station) player.toggle(station);
@@ -385,6 +393,7 @@ export default function App() {
     onToggle: toggle,
     onPrev: () => step(-1),
     onNext: () => step(1),
+    onClose: closeStation,
   };
 
   return (
@@ -422,7 +431,10 @@ export default function App() {
         <CountriesDialog
           open={countriesOpen}
           onOpenChange={setCountriesOpen}
+          pinned={pinnedCountries}
+          onToggle={(code) => setPinnedCountries((list) => (list.includes(code) ? list.filter((c) => c !== code) : [...list, code]))}
           onPick={(code) => {
+            pinCountry(code);
             setFilter(`country:${code}`);
             setTab("stations");
           }}
@@ -438,7 +450,21 @@ export default function App() {
         >
           {mini ? (
             <div className="min-w-0 flex-1">
-              <MiniPlayer {...playerProps} liked={isLiked} onLike={toggleLike} onExpand={toggleMini} timer={timerText ?? undefined} opacity={miniAlpha} />
+              <MiniPlayer
+                {...playerProps}
+                liked={isLiked}
+                onLike={toggleLike}
+                onExpand={toggleMini}
+                timer={timerText ?? undefined}
+                opacity={miniAlpha}
+                volume={volume}
+                muted={muted}
+                onVolume={(v) => {
+                  setVolume(v);
+                  if (v > 0) setMuted(false);
+                }}
+                onMute={() => setMuted((m) => !m)}
+              />
             </div>
           ) : (
             <>
@@ -455,6 +481,8 @@ export default function App() {
                 }}
                 onAddStation={() => setAddOpen(true)}
                 onAllCountries={() => setCountriesOpen(true)}
+                countries={pinnedCountries}
+                onCountries={setPinnedCountries}
               />
               <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar
@@ -519,7 +547,7 @@ export default function App() {
                   liked={liked}
                   onSelect={selectStation}
                   onRemove={setRemoving}
-                  countries={filter === "radio" && !q ? COUNTRY_LISTS : undefined}
+                  countries={filter === "radio" && !q ? pinnedCountries : undefined}
                   onOpenCountry={(id) => {
                     setFilter(`country:${id}`);
                     setTab("stations");

@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
 import type { Station } from "../stations";
-import { timeAgo, useI18n, type TKey } from "../i18n";
+import { timeAgo, useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { Flag } from "./Flag";
+import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
 import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
@@ -36,7 +37,7 @@ interface Props {
   listNote?: string;
   onRetryList?: () => void;
   /** On the Radio page: shortcuts to the country lists. */
-  countries?: { id: string; code: string }[];
+  countries?: string[];
   /** Cards with artwork, or a compact text list. */
   view: StationView;
   onView: (v: StationView) => void;
@@ -328,16 +329,16 @@ export function Library(p: Props) {
                 <SectionTitle>{t("countries")}</SectionTitle>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
                   {p.countries.map((c) => (
-                    <li key={c.id}>
+                    <li key={c}>
                       <button
-                        onClick={() => p.onOpenCountry?.(c.id)}
+                        onClick={() => p.onOpenCountry?.(c)}
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          <Flag code={c.code} className="w-8 rounded-[4px]" />
+                          <Flag code={c} className="w-8 rounded-[4px]" />
                         </span>
                         <span className="flex min-w-0 flex-col">
-                          <span className="truncate text-sm font-semibold">{t(`country_${c.id}` as TKey)}</span>
+                          <span className="truncate text-sm font-semibold">{countryLabel(c, lang, t)}</span>
                           <span className="truncate text-xs text-stone-500 dark:text-stone-400">{t("countryCardBody")}</span>
                         </span>
                       </button>

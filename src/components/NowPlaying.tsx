@@ -8,7 +8,7 @@ import { Transport, Volume, iconButton } from "./Controls";
 import { MoreMenu } from "./MoreMenu";
 import { fmtTime, useProgress } from "../useProgress";
 import { ytEngine } from "../youtube";
-import { HeartIcon, RadioIcon } from "./Icons";
+import { CloseIcon, HeartIcon, RadioIcon } from "./Icons";
 
 interface Props {
   station: Station | null;
@@ -29,6 +29,8 @@ interface Props {
   onLike: () => void;
   onRetry: () => void;
   onStart: () => void;
+  /** Stop and deselect the station. */
+  onClose: () => void;
   /** Rendered between the volume control and the like / more buttons. */
   quick?: React.ReactNode;
 }
@@ -61,7 +63,15 @@ export function NowPlaying(p: Props) {
   const playing = p.status === "playing";
 
   return (
-    <section className="glass mx-4 rounded-3xl p-6">
+    <section className="glass relative mx-4 rounded-3xl p-6">
+      <button
+        className={cn(iconButton, "absolute end-3 top-3 size-8 text-stone-500 dark:text-stone-400")}
+        onClick={p.onClose}
+        aria-label={t("closeStation")}
+        title={t("closeStation")}
+      >
+        <CloseIcon width={15} height={15} />
+      </button>
       <div className="flex items-end gap-8">
         {p.showVideo ? (
           <div data-yt-slot className="aspect-video w-96 shrink-0 rounded-2xl bg-black shadow-2xl shadow-stone-900/25 max-[900px]:w-72 max-[720px]:w-56" />
@@ -119,7 +129,7 @@ export function NowPlaying(p: Props) {
             </p>
           )}
 
-          {progress && (
+          {progress && p.active && (
             <div className="flex max-w-md items-center gap-3 pt-3 text-xs text-stone-500 tabular-nums dark:text-stone-400" dir="ltr">
               <span>{num(fmtTime(progress.elapsed))}</span>
               <div className="h-1 flex-1 overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/15">

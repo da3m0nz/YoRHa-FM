@@ -172,6 +172,14 @@ export async function fetchCountries(): Promise<Country[]> {
   return list;
 }
 
+/** Default countries in the sidebar (the user can add, remove and reorder them). */
+export const DEFAULT_COUNTRIES = ["US", "IR"];
+
+/** "USA Radio" / "Persian Radio" for the curated lists, the country's name otherwise. */
+export function countryLabel(code: string, lang: string, t: (k: never) => string) {
+  return COUNTRY_LISTS.some((c) => c.id === code) ? (t as (k: string) => string)(`country_${code}`) : countryDisplayName(code, lang);
+}
+
 /** A country's name in the interface language. */
 export function countryDisplayName(code: string, lang: string) {
   try {

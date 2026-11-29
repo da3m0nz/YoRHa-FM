@@ -5,8 +5,8 @@ import { useI18n } from "../i18n";
 import { cn } from "../cn";
 import { useProgress } from "../useProgress";
 import { StationArt } from "./StationArt";
-import { Transport, iconButton } from "./Controls";
-import { ExpandIcon, HeartIcon, TimerIcon } from "./Icons";
+import { Transport, Volume, iconButton, useWheelVolume } from "./Controls";
+import { ExpandIcon, HeartIcon, TimerIcon, VolumeIcon } from "./Icons";
 
 interface Props {
   station: Station | null;
@@ -24,6 +24,25 @@ interface Props {
   onPrev: () => void;
   onNext: () => void;
   onExpand: () => void;
+  onClose?: () => void;
+  volume: number;
+  muted: boolean;
+  onVolume: (v: number) => void;
+  onMute: () => void;
+}
+
+/** Narrow mini player: just the speaker (click to mute, scroll to change the volume). */
+function VolumeButtonOnly({ volume, muted, onVolume, onMute }: { volume: number; muted: boolean; onVolume: (v: number) => void; onMute: () => void }) {
+  const { t } = useI18n();
+  const ref = useWheelVolume(volume, muted, onVolume);
+  const level = muted ? 0 : volume;
+  return (
+    <div ref={ref}>
+      <button className={cn(iconButton, "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={`${muted ? t("unmute") : t("mute")} · ${Math.round(level * 100)}%`}>
+        <VolumeIcon level={level} width={16} height={16} />
+      </button>
+    </div>
+  );
 }
 
 /**
@@ -38,7 +57,7 @@ export function MiniPlayer(p: Props) {
 
   return (
     <div
-      className="relative flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[var(--glass-border)] bg-paper transition-opacity duration-500 ease-out"
+      className="@container relative flex h-full w-full flex-col overflow-hidden rounded-[14px] border border-[var(--glass-border)] bg-paper transition-opacity duration-500 ease-out"
       style={{ opacity: p.opacity }}
       data-tauri-drag-region
     >
@@ -90,6 +109,13 @@ export function MiniPlayer(p: Props) {
             </button>
           )}
           <Transport compact status={p.status} active={p.active} onToggle={p.onToggle} onPrev={p.onPrev} onNext={p.onNext} />
+          {/* Volume: the slider shows when there's room; the button (mute, scroll to adjust) always. */}
+          <div className="ms-0.5 hidden @min-[600px]:block">
+            <Volume compact volume={p.volume} muted={p.muted} onVolume={p.onVolume} onMute={p.onMute} />
+          </div>
+          <div className="@min-[600px]:hidden">
+            <VolumeButtonOnly volume={p.volume} muted={p.muted} onVolume={p.onVolume} onMute={p.onMute} />
+          </div>
           <span className="mx-1 h-6 w-px bg-stone-900/10 dark:bg-white/15" aria-hidden />
           <button className={cn(iconButton, "size-8")} onClick={p.onExpand} aria-label={t("exitMini")} title={`${t("exitMini")} (Shift+M)`}>
             <ExpandIcon width={15} height={15} />
@@ -99,7 +125,7 @@ export function MiniPlayer(p: Props) {
 
       {/* Track progress along the bottom edge, when the station reports track length. */}
       <div className="relative h-[3px] shrink-0 bg-stone-900/10 dark:bg-white/10" aria-hidden>
-        {progress && <div className="h-full origin-left bg-accent rtl:origin-right" style={{ transform: `scaleX(${progress.pct / 100})` }} />}
+        {progress && p.active && <div className="h-full origin-left bg-accent rtl:origin-right" style={{ transform: `scaleX(${progress.pct / 100})` }} />}
       </div>
     </div>
   );

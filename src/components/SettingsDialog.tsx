@@ -1,3 +1,4 @@
+import { cn } from "../cn";
 import { useEffect, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Switch } from "@base-ui/react/switch";
@@ -17,7 +18,9 @@ import { GearIcon } from "./Icons";
 import { AppName } from "./AppName";
 import type { Quality } from "../quality";
 import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
-import { exportBackup, importBackup } from "../backup";
+import { exportBackup, importBackup, resetAppData } from "../backup";
+import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { dialogBackdrop as alertBackdrop } from "./AddStationDialog";
 
 interface Props {
   theme: ThemeSetting;
@@ -207,7 +210,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
         <Toggle
           key={v}
           value={v}
-          className="h-8 rounded-md px-3 text-sm text-stone-600 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent data-pressed:bg-white data-pressed:font-medium data-pressed:text-stone-900 data-pressed:shadow-sm dark:text-stone-300 dark:hover:text-white dark:data-pressed:bg-white/15 dark:data-pressed:text-white"
+          className="h-8 rounded-md px-3 text-sm whitespace-nowrap text-stone-600 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent data-pressed:bg-white data-pressed:font-medium data-pressed:text-stone-900 data-pressed:shadow-sm dark:text-stone-300 dark:hover:text-white dark:data-pressed:bg-white/15 dark:data-pressed:text-white"
         >
           {text}
         </Toggle>
@@ -343,6 +346,44 @@ function BackupSettings() {
         )}
       </div>
     </Section>
+  );
+}
+
+function ResetSettings() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Section
+      title={t("resetApp")}
+      body={t("resetAppBody")}
+      action={
+        <AlertDialog.Root>
+          <AlertDialog.Trigger className={buttonSecondary + " shrink-0 whitespace-nowrap text-red-600 dark:text-red-400"}>{t("resetAppButton")}</AlertDialog.Trigger>
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop className={cn(alertBackdrop, "z-[60]")} />
+            <AlertDialog.Popup className={cn(dialogPopup, "z-[61]")}>
+              <div className="flex flex-col gap-1">
+                <AlertDialog.Title className="font-display text-2xl font-medium">{t("resetAppConfirm")}</AlertDialog.Title>
+                <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">{t("resetAppConfirmBody")}</AlertDialog.Description>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <AlertDialog.Close className={buttonSecondary}>{t("cancel")}</AlertDialog.Close>
+                <button
+                  disabled={busy}
+                  className="h-9 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                  onClick={() => {
+                    setBusy(true);
+                    void resetAppData();
+                  }}
+                >
+                  {t("resetAppButton")}
+                </button>
+              </div>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      }
+    />
   );
 }
 
@@ -495,6 +536,7 @@ export function SettingsDialog({
           </Section>
           <BackupSettings />
           <UpdateSettings />
+          <ResetSettings />
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("shortcutsTitle")}</h2>
           <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
             {shortcuts.map(([label, keys]) => (

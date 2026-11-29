@@ -4,7 +4,12 @@ import type { Station } from "./stations";
 
 const POLL_MS = 15_000;
 
-export function useNowPlaying(station: Station | null) {
+/**
+ * Track info for a station. While `live` is false (paused) the last info stays
+ * on screen but nothing is polled, so tracks don't keep changing behind a
+ * stopped player.
+ */
+export function useNowPlaying(station: Station | null, live = true) {
   const [np, setNp] = useState<NowPlaying | null>(null);
   const reqId = useRef(0);
 
@@ -22,7 +27,10 @@ export function useNowPlaying(station: Station | null) {
   useEffect(() => {
     setNp(null);
     reqId.current++;
-    if (!station) return;
+  }, [station]);
+
+  useEffect(() => {
+    if (!station || !live) return;
     refresh();
     // A YouTube stream's title rarely changes; poll it far less often.
     const timer = window.setInterval(refresh, station.youtube ? POLL_MS * 20 : POLL_MS);
@@ -31,7 +39,7 @@ export function useNowPlaying(station: Station | null) {
       window.clearInterval(timer);
       window.removeEventListener("focus", refresh);
     };
-  }, [station, refresh]);
+  }, [station, live, refresh]);
 
   return np;
 }

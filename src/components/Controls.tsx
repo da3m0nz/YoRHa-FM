@@ -55,6 +55,8 @@ interface VolumeProps {
   muted: boolean;
   onVolume: (v: number) => void;
   onMute: () => void;
+  /** Smaller button and slider (mini player). */
+  compact?: boolean;
 }
 
 /** Scrolling over the volume control turns the volume up or down. */
@@ -82,18 +84,18 @@ export function useWheelVolume(volume: number, muted: boolean, onVolume: (v: num
   return ref;
 }
 
-export function Volume({ volume, muted, onVolume, onMute }: VolumeProps) {
+export function Volume({ volume, muted, onVolume, onMute, compact }: VolumeProps) {
   const { t } = useI18n();
   const level = muted ? 0 : volume;
   const wheelRef = useWheelVolume(volume, muted, onVolume);
   return (
-    <div ref={wheelRef} className="flex items-center gap-1" dir="ltr">
-      <button className={iconButton} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={muted ? t("unmute") : t("mute")}>
-        <VolumeIcon level={level} />
+    <div ref={wheelRef} className={cn("flex items-center", compact ? "gap-0.5" : "gap-1")} dir="ltr">
+      <button className={cn(iconButton, compact && "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={muted ? t("unmute") : t("mute")}>
+        <VolumeIcon level={level} width={compact ? 16 : 18} height={compact ? 16 : 18} />
       </button>
       <Ltr>
         <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
-          <Slider.Control className="flex w-28 touch-none items-center py-3 select-none">
+          <Slider.Control className={cn("flex touch-none items-center py-3 select-none", compact ? "w-16" : "w-28")}>
             <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
               <Slider.Indicator className="rounded-full bg-accent select-none" />
               <Slider.Thumb

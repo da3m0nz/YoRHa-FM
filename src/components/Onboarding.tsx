@@ -50,7 +50,7 @@ export function Onboarding(p: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="onboarding-title"
-        className="glass-thin relative flex max-h-full w-[34rem] max-w-full flex-col overflow-hidden rounded-3xl text-ink shadow-2xl"
+        className="glass-thin relative flex max-h-full w-[36rem] max-w-full flex-col overflow-hidden rounded-3xl text-ink shadow-2xl"
       >
         <div key={step} className="animate-[onboard-in_420ms_cubic-bezier(0.2,0.8,0.2,1)] overflow-y-auto px-10 pt-10 pb-6">
           {step === 0 ? (
@@ -76,11 +76,11 @@ export function Onboarding(p: Props) {
               </div>
               <section className="flex flex-col gap-3 rounded-xl bg-white/50 p-4 dark:bg-white/5">
                 <div className={row}>
-                  <span className="text-sm font-semibold">{t("languageLabel")}</span>
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap">{t("languageLabel")}</span>
                   <Segmented label={t("languageLabel")} value={p.lang} onChange={p.onLang} options={[["en", "English"], ["fa", "فارسی"]]} />
                 </div>
                 <div className={row}>
-                  <span className="text-sm font-semibold">{t("themeLabel")}</span>
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap">{t("themeLabel")}</span>
                   <Segmented
                     label={t("themeLabel")}
                     value={p.theme}
@@ -93,7 +93,7 @@ export function Onboarding(p: Props) {
                   />
                 </div>
                 <div className={row}>
-                  <span className="text-sm font-semibold">{t("quality")}</span>
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap">{t("quality")}</span>
                   <Segmented
                     label={t("quality")}
                     value={p.quality}

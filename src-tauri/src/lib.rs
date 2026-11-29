@@ -32,6 +32,9 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
     let hidden = startup::launched_at_login() && startup::start_minimized(app.handle());
     let builder = WebviewWindowBuilder::new(app, "main", main_window_url())
         .visible(!hidden)
+        // The app takes no file drops; without this, Windows swallows HTML drag and drop
+        // (used to reorder countries in the sidebar).
+        .disable_drag_drop_handler()
         .title("YoRHa FM")
         .inner_size(1120.0, 720.0)
         .min_inner_size(380.0, 110.0)
