@@ -21,7 +21,12 @@ export interface CardInput {
 }
 
 const W = 1080;
-const H = 1350;
+/** Track cards are 4:5. Lyrics cards grow with their text between 5:4 and 4:5 (the range social apps take as-is). */
+const TRACK_H = 1350;
+const LYRICS_MIN_H = 864;
+const LYRICS_MAX_H = 1350;
+const LYRICS_TOP = 96 + 132 + 90; // padding + cover + gap
+const LYRICS_BOTTOM = 96 + 120; // footer + padding
 const PAD = 96;
 const SANS = '"Inter Variable", "Vazirmatn Variable", sans-serif';
 const SERIF = '"Source Serif 4 Variable", "Doran", Georgia, serif';
@@ -129,8 +134,30 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = W;
+  let ctx = canvas.getContext("2d")!;
+
+  // Lyrics: pick the type size for the number of lines, then size the card to the text.
+  let lyric: { size: number; lines: string[] } | null = null;
+  let H = TRACK_H;
+  if (input.lines?.length) {
+    const chosen = input.lines.slice(0, 6);
+    const maxW = W - PAD * 2;
+    const START = [0, 80, 70, 62, 56, 50, 46];
+    const room = LYRICS_MAX_H - LYRICS_TOP - LYRICS_BOTTOM;
+    let size = START[chosen.length];
+    let wrapped: string[] = [];
+    for (; size >= 32; size -= 2) {
+      ctx.font = `600 ${size}px ${SANS}`;
+      wrapped = chosen.flatMap((l) => wrap(ctx, l, maxW));
+      if (wrapped.length * size * 1.3 <= room) break;
+    }
+    const block = wrapped.length * size * 1.3;
+    // Breathing room around the text grows a little with the card.
+    H = Math.round(Math.min(LYRICS_MAX_H, Math.max(LYRICS_MIN_H, LYRICS_TOP + block + LYRICS_BOTTOM + 80)));
+    lyric = { size, lines: wrapped };
+  }
   canvas.height = H;
-  const ctx = canvas.getContext("2d")!;
+  ctx = canvas.getContext("2d")!;
   const [h, s] = hsl(input.color);
   const sat = Math.max(30, Math.min(70, s));
 
@@ -163,24 +190,17 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
     setDir(ctx, input.artist);
     ctx.fillText(fitText(ctx, input.artist, (z) => `500 ${z}px ${SANS}`, 36, tw), tx, PAD + 108);
 
-    const top = PAD + cover + 90;
-    const bottom = H - PAD - 120;
-    const maxW = W - PAD * 2;
-    // Up to six lines; fewer lines get bigger type.
-    const chosen = input.lines.slice(0, 6);
-    const START = [0, 84, 74, 66, 58, 52, 46];
-    let size = START[chosen.length];
-    let wrapped: string[] = [];
-    for (; size >= 32; size -= 2) {
-      ctx.font = `600 ${size}px ${SANS}`;
-      wrapped = chosen.flatMap((l) => wrap(ctx, l, maxW));
-      if (wrapped.length * size * 1.3 <= bottom - top) break;
-    }
+    const top = LYRICS_TOP;
+    const bottom = H - LYRICS_BOTTOM;
+    const { size } = lyric!;
+    let wrapped = lyric!.lines;
     const lh = size * 1.3;
     const maxLines = Math.floor((bottom - top) / lh);
     if (wrapped.length > maxLines) wrapped = [...wrapped.slice(0, maxLines - 1), `${wrapped[maxLines - 1]}…`];
-    // Centre the lines in the space between the track and the footer (a touch above the middle).
-    let y = top + Math.max(0, ((bottom - top) - wrapped.length * lh) * 0.42) + size;
+    // Centre the lines between the track and the footer (a touch above the middle).
+    let y = top + Math.max(0, (bottom - top - wrapped.length * lh) * 0.42) + size;
+    // (Resizing the canvas reset its state: set the lyric font again.)
+    ctx.font = `600 ${size}px ${SANS}`;
     ctx.fillStyle = white(1);
     for (const l of wrapped) {
       setDir(ctx, l);
@@ -192,6 +212,7 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
     // Track card: big cover, then the track.
     const cover = 720;
     const cx = (W - cover) / 2;
+    // (H is TRACK_H here.)
     await drawCover(ctx, input, cx, 150, cover, 36);
     ctx.textAlign = "center";
     ctx.fillStyle = white(0.6);
