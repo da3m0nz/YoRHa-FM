@@ -1,5 +1,13 @@
 name: Build
 
+# YoRHa Software release layout (shared with RoozPod):
+#   YoRHa-FM-Windows-Setup.exe       installs to C:\YoRHa Software\YoRHa FM
+#   YoRHa-FM-macOS.pkg               installs to /Applications/YoRHa Software/YoRHa FM.app
+#   YoRHa-FM-Linux-amd64.deb         installs to /opt/yorha-software/yorha-fm
+#   YoRHa-FM-Linux-x86_64.AppImage   runs without installing
+#   SHA256SUMS.txt                   checksums of all of the above
+# plus the signed update packages and latest.json used by in-app updates.
+
 on:
   push:
     branches: [main]
@@ -20,21 +28,29 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  APP: YoRHa-FM
+
 jobs:
   build:
-    permissions:
-      contents: write
     strategy:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
-            name: macos-universal
-            args: --target universal-apple-darwin
-          - platform: windows-latest
-            name: windows-x64
-            args: ""
-    runs-on: ${{ matrix.platform }}
+          - os: macos
+            runner: macos-latest
+            args: --target universal-apple-darwin --bundles app
+          - os: windows
+            runner: windows-latest
+            args: --bundles nsis
+          - os: linux
+            # The oldest supported Ubuntu keeps the build working on older distributions.
+            runner: ubuntu-22.04
+            args: --bundles appimage
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
@@ -45,39 +61,136 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
 
+      - name: Linux build dependencies
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+
       - run: npm ci
 
       - name: Build app
-        uses: tauri-apps/tauri-action@v0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Optional: enables Last.fm scrobbling (Settings → Secrets and variables → Actions).
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           # Signs in-app updates (see README → Releases). Without it the build
           # still works, but produces no update packages.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
-        with:
-          args: ${{ matrix.args }} ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--config src-tauri/tauri.updater.conf.json' || '' }}
-          # Tagged pushes (v1.0.0, …) or a manual run with "release" create a draft
-          # GitHub Release; tauri-action creates the tag if it doesn't exist yet.
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || (inputs.release && 'v__VERSION__' || '') }}
-          releaseName: YoRHa FM ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v__VERSION__' }}
-          releaseDraft: ${{ !(inputs.release && inputs.publish) }}
-          releaseBody: |
-            See the [README](https://github.com/da3m0nz/YoRHa-FM#install) for install notes.
-            Already installed? YoRHa FM updates itself from Settings → Updates.
+          UPDATER: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && matrix.os != 'linux' && '--config src-tauri/tauri.updater.conf.json' || '' }}
+        run: npm run tauri build -- ${{ matrix.args }} $UPDATER
+
+      - name: Package
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p dist
+          case "${{ matrix.os }}" in
+            macos)
+              bundle=src-tauri/target/universal-apple-darwin/release/bundle/macos
+              scripts/macos-pkg.sh "$bundle/YoRHa FM.app" "$version" src-tauri/macos/installer-background.png "dist/$APP-macOS.pkg"
+              if [ -f "$bundle/YoRHa FM.app.tar.gz.sig" ]; then
+                cp "$bundle/YoRHa FM.app.tar.gz" "dist/$APP-macOS-update.app.tar.gz"
+                cp "$bundle/YoRHa FM.app.tar.gz.sig" "dist/$APP-macOS-update.app.tar.gz.sig"
+              fi ;;
+            windows)
+              setup=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe)
+              cp "$setup" "dist/$APP-Windows-Setup.exe"
+              [ -f "$setup.sig" ] && cp "$setup.sig" "dist/$APP-Windows-Setup.exe.sig" || true ;;
+            linux)
+              cp src-tauri/target/release/bundle/appimage/*.AppImage "dist/$APP-Linux-x86_64.AppImage"
+              scripts/linux-deb.sh "$version" "dist/$APP-Linux-amd64.deb" ;;
+          esac
+          ls -la dist
+
+      - name: Install and uninstall (macOS)
+        if: matrix.os == 'macos'
+        run: |
+          sudo installer -pkg "dist/$APP-macOS.pkg" -target /
+          test -d "/Applications/YoRHa Software/YoRHa FM.app/Contents/MacOS"
+          codesign --verify --deep "/Applications/YoRHa Software/YoRHa FM.app"
+          sudo rm -rf "/Applications/YoRHa Software/YoRHa FM.app"
+
+      - name: Install and uninstall (Windows)
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          Start-Process "dist/$env:APP-Windows-Setup.exe" -ArgumentList '/S' -Wait
+          $dir = "$env:SystemDrive\YoRHa Software\YoRHa FM"
+          $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          if (-not $exe) { throw "The installer did not install the app in $dir" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\YoRHa Software\YoRHa FM.lnk")) { throw "No Start menu shortcut in the YoRHa Software folder" }
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YoRHa FM'
+          if ($entry.Publisher -ne "YoRHa Software") { throw "Unexpected publisher: $($entry.Publisher)" }
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 3
+          if (Test-Path $exe.FullName) { throw "The uninstaller left $($exe.Name) behind" }
+
+      - name: Install and uninstall (Linux)
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get install -y -qq "./dist/$APP-Linux-amd64.deb"
+          test -x /opt/yorha-software/yorha-fm/yorha-fm
+          test -f /usr/share/applications/yorha-fm.desktop
+          sudo apt-get remove -y -qq yorha-fm
+          test ! -e /opt/yorha-software
 
       - uses: actions/upload-artifact@v4
         with:
-          name: yorha-fm-${{ matrix.name }}
-          path: |
-            src-tauri/target/**/release/bundle/dmg/*.dmg
-            src-tauri/target/**/release/bundle/nsis/*.exe
-          if-no-files-found: warn
+          name: yorha-fm-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums and update manifest
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          tag="v$version"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          cd dist
+          sha256sum "$APP"-* | grep -v '\.sig$' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          # In-app updates for Windows and macOS (Linux users get a link to this page).
+          if [ -f "$APP-Windows-Setup.exe.sig" ] && [ -f "$APP-macOS-update.app.tar.gz.sig" ]; then
+            base="https://github.com/${{ github.repository }}/releases/download/$tag"
+            win=$(cat "$APP-Windows-Setup.exe.sig")
+            mac=$(cat "$APP-macOS-update.app.tar.gz.sig")
+            jq -n --arg v "$version" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              --arg win "$win" --arg winurl "$base/$APP-Windows-Setup.exe" \
+              --arg mac "$mac" --arg macurl "$base/$APP-macOS-update.app.tar.gz" \
+              --arg notes "See the README for install notes. Already installed? YoRHa FM updates itself from Settings → Updates." \
+              '{version:$v, notes:$notes, pub_date:$date, platforms:{
+                 "windows-x86_64":{signature:$win,url:$winurl}, "windows-x86_64-nsis":{signature:$win,url:$winurl},
+                 "darwin-aarch64":{signature:$mac,url:$macurl}, "darwin-aarch64-app":{signature:$mac,url:$macurl},
+                 "darwin-x86_64":{signature:$mac,url:$macurl}, "darwin-x86_64-app":{signature:$mac,url:$macurl}}}' > latest.json
+            rm ./*.sig
+          fi
+          ls -la
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s/TAG/$TAG/g" .github/RELEASE_TEMPLATE.md > notes.md
+          draft=--draft
+          if [ "${{ inputs.publish }}" = "true" ]; then draft=; fi
+          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "YoRHa FM ${TAG#v}" --notes-file notes.md $draft

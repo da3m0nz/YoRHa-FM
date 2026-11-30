@@ -20,8 +20,8 @@
     "active": true,
     "targets": [
       "app",
-      "dmg",
-      "nsis"
+      "nsis",
+      "appimage"
     ],
     "category": "Music",
     "copyright": "© 2026 YoRHa Software. All rights reserved.",
@@ -43,7 +43,16 @@
           "English"
         ],
         "displayLanguageSelector": false,
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "headerImage": "windows/installer-header.bmp",
+        "sidebarImage": "windows/installer-sidebar.bmp",
+        "startMenuFolder": "YoRHa Software"
+      }
+    },
+    "homepage": "https://github.com/da3m0nz/YoRHa-FM",
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true
       }
     }
   },
