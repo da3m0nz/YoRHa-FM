@@ -55,11 +55,12 @@ fn place<R: Runtime>(app: &AppHandle<R>, win: &tauri::WebviewWindow<R>) {
 pub fn show_toast<R: Runtime>(app: AppHandle<R>, payload: serde_json::Value) {
     let Some(win) = app.get_webview_window(LABEL) else { return };
     place(&app, &win);
-    let _ = win.emit_to(LABEL, "toast-show", payload);
+    let _ = win.emit_to(LABEL, "toast-show", payload.clone());
     let _ = win.show();
+    let show_ms = payload.get("duration").and_then(|d| d.as_u64()).unwrap_or(SHOW_MS).clamp(2000, 20000);
     let gen = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     tauri::async_runtime::spawn(async move {
-        tokio::time::sleep(Duration::from_millis(SHOW_MS)).await;
+        tokio::time::sleep(Duration::from_millis(show_ms)).await;
         if GENERATION.load(Ordering::SeqCst) != gen {
             return;
         }

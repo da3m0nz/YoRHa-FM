@@ -18,6 +18,7 @@ import { GearIcon } from "./Icons";
 import { AppName } from "./AppName";
 import { ShortcutSettings } from "./ShortcutSettings";
 import type { ShortcutMap } from "../shortcuts";
+import type { ReminderSetting } from "../useReminders";
 import type { Quality } from "../quality";
 import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
 import { exportBackup, importBackup, resetAppData } from "../backup";
@@ -51,6 +52,16 @@ interface Props {
   onOpenChange: (v: boolean) => void;
   shortcuts: ShortcutMap;
   onShortcuts: (m: Partial<ShortcutMap>) => void;
+  userName: string;
+  onUserName: (v: string) => void;
+  greeting: boolean;
+  onGreeting: (v: boolean) => void;
+  walk: ReminderSetting;
+  onWalk: (v: ReminderSetting) => void;
+  water: ReminderSetting;
+  onWater: (v: ReminderSetting) => void;
+  remindOnlyPlaying: boolean;
+  onRemindOnlyPlaying: (v: boolean) => void;
 }
 
 const switchRoot =
@@ -399,6 +410,33 @@ function ResetSettings() {
   );
 }
 
+const REMINDER_MINUTES = [20, 30, 45, 50, 60, 90, 120];
+
+function ReminderRow({ title, body, value, onChange }: { title: string; body: string; value: ReminderSetting; onChange: (v: ReminderSetting) => void }) {
+  const { t, num } = useI18n();
+  return (
+    <div className="flex flex-col gap-2">
+      <SwitchRow title={title} body={body} checked={value.on} onChange={(on) => onChange({ ...value, on })} disabled={!isTauri} />
+      {value.on && (
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-stone-600 dark:text-stone-400">{t("every")}</span>
+          <select
+            value={value.every}
+            onChange={(e) => onChange({ ...value, every: Number(e.target.value) })}
+            className="h-8 rounded-lg bg-white/70 px-2 text-sm outline-none focus:outline-2 focus:outline-accent dark:bg-white/10"
+          >
+            {REMINDER_MINUTES.map((m) => (
+              <option key={m} value={m}>
+                {num(m)} {t("minutesShort")}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** 20–100% in steps of 10 (mini player, track popup). */
 function OpacityRow({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const { t, num, lang } = useI18n();
@@ -454,6 +492,16 @@ export function SettingsDialog({
   onOpenChange,
   shortcuts: shortcutMap,
   onShortcuts,
+  userName,
+  onUserName,
+  greeting,
+  onGreeting,
+  walk,
+  onWalk,
+  water,
+  onWater,
+  remindOnlyPlaying,
+  onRemindOnlyPlaying,
 }: Props) {
   const { t, num } = useI18n();
   return (
@@ -465,7 +513,21 @@ export function SettingsDialog({
         <Dialog.Backdrop className={dialogBackdrop} />
         <Dialog.Popup className={dialogPopup + " max-h-[calc(100dvh-3rem)] w-[30rem] overflow-y-auto"}>
           <Dialog.Title className="font-display text-2xl font-medium">{t("settings")}</Dialog.Title>
-          <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appearance")}</h2>
+          <h2 className="text-xs font-semibold text-stone-500 dark:text-stone-400">{t("profile")}</h2>
+          <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-sm font-semibold">{t("yourName")}</span>
+              <input
+                value={userName}
+                onChange={(e) => onUserName(e.target.value.slice(0, 40))}
+                placeholder={t("namePlaceholder")}
+                dir="auto"
+                className="h-9 w-48 rounded-lg bg-white/70 px-3 text-sm shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
+              />
+            </div>
+            <SwitchRow title={t("showGreeting")} body={t("showGreetingBody")} checked={greeting} onChange={onGreeting} disabled={!userName.trim()} />
+          </section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appearance")}</h2>
           <section className="flex flex-col gap-3 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-semibold">{t("themeLabel")}</span>
@@ -525,6 +587,12 @@ export function SettingsDialog({
           <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <SwitchRow title={t("toastSwitch")} body={isTauri ? t("toastBody") : t("desktopOnly")} checked={toast} onChange={onToast} disabled={!isTauri} />
             {toast && <OpacityRow value={toastOpacity} onChange={onToastOpacity} />}
+          </section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("wellbeing")}</h2>
+          <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+            <ReminderRow title={t("walkReminder")} body={isTauri ? t("walkReminderBody") : t("desktopOnly")} value={walk} onChange={onWalk} />
+            <ReminderRow title={t("waterReminder")} body={isTauri ? t("waterReminderBody") : t("desktopOnly")} value={water} onChange={onWater} />
+            <SwitchRow title={t("onlyWhilePlaying")} body={t("onlyWhilePlayingBody")} checked={remindOnlyPlaying} onChange={onRemindOnlyPlaying} disabled={!walk.on && !water.on} />
           </section>
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("startup")}</h2>
           <StartupSettings />

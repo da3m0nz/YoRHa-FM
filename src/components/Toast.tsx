@@ -14,7 +14,24 @@ export interface ToastPayload {
   /** 20–100 */
   opacity: number;
   rtl: boolean;
+  /** Track (default) or a wellbeing reminder. */
+  kind?: "track" | "walk" | "water";
+  /** Milliseconds on screen. */
+  duration?: number;
 }
+
+const WalkGlyph = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <circle cx="13" cy="4" r="1.8" />
+    <path d="m9 21 2.5-6 2.5 2v4M7 12.5l2.5-4.5 4 1.5 2 3.5 2.5 1M11.5 15l1-6" />
+  </svg>
+);
+const WaterGlyph = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
+    <path d="M9 14.5a3 3 0 0 0 3 3" />
+  </svg>
+);
 
 /**
  * The track popup (its own small window in the screen corner). Minimal on
@@ -33,7 +50,11 @@ export function Toast() {
     if (!isTauri && demo !== null) {
       const dark = demo === "dark";
       document.documentElement.classList.toggle("dark", dark);
-      setData({ title: "Midnight City", artist: "M83", station: "Code Radio", color: "#3f74c9", glyph: "</>", dark, opacity: 100, rtl: false });
+      setData(
+        new URLSearchParams(window.location.search).has("walk")
+          ? { kind: "walk", title: "Time to Move", artist: "You've been sitting a while, Milad. Take a quick walk.", station: "", color: "", glyph: "", dark, opacity: 100, rtl: false }
+          : { title: "Midnight City", artist: "M83", station: "Code Radio", color: "#3f74c9", glyph: "</>", dark, opacity: 100, rtl: false },
+      );
       setShown(true);
       return;
     }
@@ -63,7 +84,11 @@ export function Toast() {
       )}
       style={{ opacity: shown ? data.opacity / 100 : 0 }}
     >
-      {data.art ? (
+      {data.kind === "walk" || data.kind === "water" ? (
+        <span className="flex size-[58px] shrink-0 items-center justify-center rounded-xl bg-[#c4623f]/15 text-[#c4623f] dark:bg-[#e0896a]/20 dark:text-[#e0896a]">
+          {data.kind === "walk" ? <WalkGlyph /> : <WaterGlyph />}
+        </span>
+      ) : data.art ? (
         <img src={data.art} alt="" className="size-[58px] shrink-0 rounded-xl object-cover shadow-sm" />
       ) : (
         <span className="flex size-[58px] shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white shadow-sm" style={{ background: data.color }}>
@@ -74,12 +99,14 @@ export function Toast() {
         <span className="truncate text-[15px] leading-tight font-semibold" dir="auto">
           {data.title}
         </span>
-        <span className="truncate text-sm text-stone-600 dark:text-stone-300" dir="auto">
+        <span className={cn("text-sm text-stone-600 dark:text-stone-300", data.kind && data.kind !== "track" ? "line-clamp-2 leading-snug" : "truncate")} dir="auto">
           {data.artist}
         </span>
-        <span className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400" dir="auto">
-          {data.station}
-        </span>
+        {data.station && (
+          <span className="mt-0.5 truncate text-xs text-stone-500 dark:text-stone-400" dir="auto">
+            {data.station}
+          </span>
+        )}
       </span>
     </button>
   );

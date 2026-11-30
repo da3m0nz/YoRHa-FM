@@ -160,17 +160,18 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
     const top = PAD + cover + 90;
     const bottom = H - PAD - 120;
     const maxW = W - PAD * 2;
-    let size = 76;
+    let size = 58;
     let wrapped: string[] = [];
-    for (; size >= 40; size -= 4) {
-      ctx.font = `700 ${size}px ${SANS}`;
+    for (; size >= 34; size -= 4) {
+      ctx.font = `600 ${size}px ${SANS}`;
       wrapped = input.lines.flatMap((l) => wrap(ctx, l, maxW));
-      if (wrapped.length * size * 1.22 <= bottom - top) break;
+      if (wrapped.length * size * 1.3 <= bottom - top) break;
     }
-    const lh = size * 1.22;
+    const lh = size * 1.3;
     const maxLines = Math.floor((bottom - top) / lh);
     if (wrapped.length > maxLines) wrapped = [...wrapped.slice(0, maxLines - 1), `${wrapped[maxLines - 1]}…`];
-    let y = top + size;
+    // Centre the lines in the space between the track and the footer (a touch above the middle).
+    let y = top + Math.max(0, ((bottom - top) - wrapped.length * lh) * 0.42) + size;
     ctx.fillStyle = white(1);
     for (const l of wrapped) {
       setDir(ctx, l);

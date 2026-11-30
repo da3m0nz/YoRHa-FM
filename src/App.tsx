@@ -38,6 +38,8 @@ import { transitionLanguage, transitionTheme } from "./transitions";
 import { useSpotlight } from "./useSpotlight";
 import { useSleepTimer } from "./useSleepTimer";
 import { useSystemMedia } from "./useSystemMedia";
+import { useReminders, type ReminderSetting } from "./useReminders";
+import { greeting as makeGreeting, reminderText, shareFooter, shareLabel } from "./messages";
 import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { SHORTCUTS, comboFromEvent, defaultShortcuts, normalize, type ShortcutAction, type ShortcutMap } from "./shortcuts";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
@@ -83,6 +85,20 @@ export default function App() {
   const pinCountry = (code: string) => setPinnedCountries((list) => (list.includes(code) ? list : [...list, code]));
   // First launch after install: welcome + initial setup.
   const [onboarded, setOnboarded] = useLocalState("yorha.onboarded", false);
+  // Personal touches: your name in greetings, stats and share cards.
+  const [userName, setUserName] = useLocalState("yorha.userName", "");
+  const name = userName.trim();
+  const [greetingOn, setGreetingOn] = useLocalState("yorha.greeting", true);
+  // One greeting per launch (and a new one every hour), not one per render.
+  const [greetSeed, setGreetSeed] = useState(Math.random);
+  useEffect(() => {
+    const id = window.setInterval(() => setGreetSeed(Math.random()), 3_600_000);
+    return () => window.clearInterval(id);
+  }, []);
+  // Wellbeing reminders.
+  const [walkReminder, setWalkReminder] = useLocalState<ReminderSetting>("yorha.walkReminder", { on: true, every: 50 });
+  const [waterReminder, setWaterReminder] = useLocalState<ReminderSetting>("yorha.waterReminder", { on: true, every: 60 });
+  const [remindOnlyPlaying, setRemindOnlyPlaying] = useLocalState("yorha.remindOnlyPlaying", true);
 
   // Stations hidden by the user (built-in or directory ones; custom ones are deleted instead).
   const [hiddenIds, setHiddenIds] = useLocalState<string[]>("yorha.hiddenStations", []);
@@ -386,6 +402,26 @@ export default function App() {
   const langRef = useRef(lang);
   langRef.current = lang;
 
+  useReminders(walkReminder, waterReminder, !remindOnlyPlaying || player.status === "playing", (kind) => {
+    if (!isTauri) return;
+    import("@tauri-apps/api/core").then(({ invoke }) =>
+      invoke("show_toast", {
+        payload: {
+          kind,
+          title: i18n.t(kind === "walk" ? "walkTitle" : "waterTitle"),
+          artist: reminderText(kind, lang, name),
+          station: "",
+          color: "#c4623f",
+          glyph: "",
+          dark,
+          opacity: toastOpacity,
+          rtl: lang === "fa",
+          duration: 9000,
+        },
+      }).catch(() => {}),
+    );
+  });
+
   // OS media controls (media keys, Now Playing widget, Windows media flyout).
   useSystemMedia(station, track, player.isActive, (a) => {
     if (a === "next" || a === "prev") step(a === "next" ? 1 : -1);
@@ -411,8 +447,8 @@ export default function App() {
       color: art?.color && isColorful(art.color) ? art.color : hexToRgb(station.color),
       glyph: station.glyph,
       lines,
-      label: i18n.t("cardListening"),
-      footer: i18n.t("cardFooter"),
+      label: name ? shareLabel(lang, name) : i18n.t("cardListening"),
+      footer: name ? shareFooter(lang, name) : i18n.t("cardFooter"),
     });
   };
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -560,6 +596,8 @@ export default function App() {
             onDiscord={setDiscordOn}
             miniAutoHide={miniAutoHide}
             onMiniAutoHide={setMiniAutoHide}
+            name={userName}
+            onName={setUserName}
             onDone={() => setOnboarded(true)}
           />
         )}
@@ -623,6 +661,7 @@ export default function App() {
               />
               <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar
+                  greeting={greetingOn && name ? makeGreeting(lang, name, greetSeed) : ""}
                   lang={lang}
                   onLang={setLang}
                   dark={dark}
@@ -647,7 +686,10 @@ export default function App() {
                       discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} lastfmLove={lastfmLoveOn} onLastfmLove={setLastfmLoveOn}
                       toast={toastOn} onToast={setToastOn} toastOpacity={toastOpacity} onToastOpacity={setToastOpacity}
                       open={settingsOpen} onOpenChange={setSettingsOpen}
-                      shortcuts={shortcuts} onShortcuts={setShortcuts} />}
+                      shortcuts={shortcuts} onShortcuts={setShortcuts}
+                      userName={userName} onUserName={setUserName} greeting={greetingOn} onGreeting={setGreetingOn}
+                      walk={walkReminder} onWalk={setWalkReminder} water={waterReminder} onWater={setWaterReminder}
+                      remindOnlyPlaying={remindOnlyPlaying} onRemindOnlyPlaying={setRemindOnlyPlaying} />}
                 />
                 <NowPlaying
                   {...playerProps}
@@ -707,7 +749,7 @@ export default function App() {
                   directory={directorySearch}
                   onAllCountries={() => setCountriesOpen(true)}
                   lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} onShare={openShare} />}
-                  stats={<StatsPanel stats={stats} />}
+                  stats={<StatsPanel stats={stats} name={name} />}
                   onUnlike={(t) => {
                     lastfmLove(t, false);
                     setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)));

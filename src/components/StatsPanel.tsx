@@ -1,6 +1,8 @@
 import { useI18n } from "../i18n";
 import { lastDays, streaks, topOf, type Stats } from "../useListeningStats";
 import type { TKey } from "../i18n";
+import { useState } from "react";
+import { statsLine } from "../messages";
 
 /** "3h 20m" / «۳ ساعت ۲۰ دقیقه». */
 export function useDuration() {
@@ -159,8 +161,10 @@ function Rhythm({ stats }: { stats: Stats }) {
 }
 
 /** Listening time: this week (vs. last), twelve weeks of activity, and what you play most. */
-export function StatsPanel({ stats }: { stats: Stats }) {
-  const { t, num } = useI18n();
+export function StatsPanel({ stats, name }: { stats: Stats; name: string }) {
+  const { t, num, lang } = useI18n();
+  // A personal line, picked once per visit to the tab.
+  const [seed] = useState(Math.random);
   const fmt = useDuration();
   const two = lastDays(stats, 14);
   const week = two.slice(7);
@@ -176,6 +180,7 @@ export function StatsPanel({ stats }: { stats: Stats }) {
     <div className="flex flex-col gap-7 pb-2">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="flex flex-col">
+          {name && <span className="pb-1 font-display text-lg text-stone-700 dark:text-stone-200">{statsLine(lang, name, change, streaks(stats).current, seed)}</span>}
           <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsThisWeek")}</span>
           <span className="font-display text-5xl leading-tight font-medium whitespace-nowrap tabular-nums rtl:text-4xl">{fmt(weekTotal)}</span>
           {change !== null && (

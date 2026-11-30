@@ -20,6 +20,8 @@ interface Props {
   onDiscord: (v: boolean) => void;
   miniAutoHide: boolean;
   onMiniAutoHide: (v: boolean) => void;
+  name: string;
+  onName: (v: string) => void;
   onDone: () => void;
 }
 
@@ -41,7 +43,7 @@ function Feature({ icon, title, body }: { icon: ReactNode; title: string; body: 
  */
 export function Onboarding(p: Props) {
   const { t } = useI18n();
-  const [step, setStep] = useState<0 | 1>(0);
+  const [step, setStep] = useState<0 | 1 | 2>(0);
   const row = "flex items-center justify-between gap-4";
 
   return (
@@ -65,6 +67,22 @@ export function Onboarding(p: Props) {
                 <Feature icon={<FocusIcon width={22} height={22} />} title={t("feat2Title")} body={t("feat2Body")} />
                 <Feature icon={<MiniIcon width={22} height={22} />} title={t("feat3Title")} body={t("feat3Body")} />
               </ul>
+            </div>
+          ) : step === 1 ? (
+            <div className="flex flex-col items-center gap-3 py-8 text-center">
+              <h1 id="onboarding-title" className="font-display text-3xl font-medium text-balance">
+                {t("nameTitle")}
+              </h1>
+              <p className="max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("nameBody")}</p>
+              <input
+                autoFocus
+                value={p.name}
+                onChange={(e) => p.onName(e.target.value.slice(0, 40))}
+                onKeyDown={(e) => e.key === "Enter" && setStep(2)}
+                placeholder={t("namePlaceholder")}
+                dir="auto"
+                className="mt-4 h-12 w-72 max-w-full rounded-xl bg-white/70 px-4 text-center text-lg shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
+              />
             </div>
           ) : (
             <div className="flex flex-col gap-4">
@@ -117,7 +135,7 @@ export function Onboarding(p: Props) {
 
         <footer className="flex items-center justify-between gap-3 border-t border-stone-900/10 px-10 py-5 dark:border-white/10">
           <div className="flex items-center gap-1.5" aria-hidden>
-            {[0, 1].map((i) => (
+            {[0, 1, 2].map((i) => (
               <span key={i} className={cn("h-1.5 rounded-full transition-all duration-300", i === step ? "w-5 bg-accent" : "w-1.5 bg-stone-900/20 dark:bg-white/25")} />
             ))}
           </div>
@@ -128,9 +146,18 @@ export function Onboarding(p: Props) {
                 {t("continue")}
               </button>
             </div>
-          ) : (
+          ) : step === 1 ? (
             <div className="flex items-center gap-2">
               <button className={buttonSecondary} onClick={() => setStep(0)}>
+                {t("back")}
+              </button>
+              <button className={buttonPrimary + " min-w-28"} onClick={() => setStep(2)}>
+                {p.name.trim() ? t("continue") : t("skip")}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button className={buttonSecondary} onClick={() => setStep(1)}>
                 {t("back")}
               </button>
               <button className={buttonPrimary + " min-w-28"} onClick={p.onDone} autoFocus>

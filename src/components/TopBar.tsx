@@ -15,12 +15,14 @@ interface Props {
   focus?: ReactNode;
   sleep?: ReactNode;
   settings?: ReactNode;
+  /** A short personal hello, shown at the start of the bar. */
+  greeting?: string;
 }
 
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, settings }: Props) {
+export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, settings, greeting }: Props) {
   const { t } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
@@ -31,6 +33,16 @@ export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, setti
       className={cn("flex h-12 shrink-0 items-center justify-end gap-1.5 px-3", isMac && lang === "fa" && "pl-24")}
       data-tauri-drag-region
     >
+      {greeting && (
+        <span
+          key={greeting}
+          className="me-auto ms-1 animate-[onboard-in_600ms_ease-out] truncate font-display text-[15px] text-stone-600 dark:text-stone-300"
+          dir="auto"
+          data-tauri-drag-region
+        >
+          {greeting}
+        </span>
+      )}
       {sleep}
       {focus}
       <ThemeToggle dark={dark} onChange={onDark} />
