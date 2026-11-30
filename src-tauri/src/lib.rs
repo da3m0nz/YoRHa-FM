@@ -5,6 +5,7 @@ mod lastfm;
 mod media;
 mod shortcuts;
 mod startup;
+mod toast;
 mod tray;
 mod window_chrome;
 
@@ -24,6 +25,18 @@ fn main_window_url() -> WebviewUrl {
     #[cfg(not(debug_assertions))]
     {
         WebviewUrl::External(format!("http://localhost:{LOCALHOST_PORT}").parse().expect("valid url"))
+    }
+}
+
+/// URL of one of the app's pages (`?toast` and so on), from the same origin as the main window.
+pub(crate) fn page_url(query: &str) -> WebviewUrl {
+    #[cfg(debug_assertions)]
+    {
+        WebviewUrl::App(format!("index.html?{query}").into())
+    }
+    #[cfg(not(debug_assertions))]
+    {
+        WebviewUrl::External(format!("http://localhost:{LOCALHOST_PORT}/?{query}").parse().expect("valid url"))
     }
 }
 
@@ -89,17 +102,21 @@ pub fn run() {
             lastfm::lastfm_logout,
             lastfm::lastfm_now_playing,
             lastfm::lastfm_scrobble,
+            lastfm::lastfm_love,
             window_chrome::set_window_buttons_hidden,
             media::media_update,
             startup::get_start_minimized,
             startup::set_start_minimized,
             files::write_text_file,
             files::read_text_file,
+            toast::show_toast,
+            toast::toast_clicked,
+            shortcuts::show_main_window,
         ])
         .setup(|app| {
             create_main_window(app)?;
+            toast::create(app)?;
             tray::create(app.handle())?;
-            shortcuts::register(app.handle());
             media::register(app.handle());
             app.manage(discord::start());
             app.manage(lastfm::load(app.handle()));

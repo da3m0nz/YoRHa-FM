@@ -12,12 +12,16 @@ const COMMANDS: &[&str] = &[
     "lastfm_logout",
     "lastfm_now_playing",
     "lastfm_scrobble",
+    "lastfm_love",
     "set_window_buttons_hidden",
     "media_update",
     "get_start_minimized",
     "set_start_minimized",
     "write_text_file",
     "read_text_file",
+    "show_toast",
+    "toast_clicked",
+    "show_main_window",
 ];
 
 fn main() {

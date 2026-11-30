@@ -3,7 +3,8 @@
   "identifier": "default",
   "description": "Permissions for the main YoRHa FM window (also served from localhost in release builds)",
   "windows": [
-    "main"
+    "main",
+    "toast"
   ],
   "permissions": [
     "core:default",
@@ -49,12 +50,19 @@
     "allow-lastfm-logout",
     "allow-lastfm-now-playing",
     "allow-lastfm-scrobble",
+    "allow-lastfm-love",
     "allow-set-window-buttons-hidden",
     "allow-media-update",
     "allow-get-start-minimized",
     "allow-set-start-minimized",
     "allow-write-text-file",
     "allow-read-text-file",
+    "allow-show-toast",
+    "allow-toast-clicked",
+    "allow-show-main-window",
+    "global-shortcut:allow-register",
+    "global-shortcut:allow-unregister",
+    "global-shortcut:allow-unregister-all",
     "core:event:default",
     "autostart:default",
     "updater:default",

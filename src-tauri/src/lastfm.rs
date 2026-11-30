@@ -185,6 +185,17 @@ pub async fn lastfm_scrobble(state: State<'_, LastfmState>, track: TrackInfo, ti
     call("track.scrobble", p, true).await.map(|_| ())
 }
 
+/// Love (or un-love) a track on the user's Last.fm profile.
+#[tauri::command]
+pub async fn lastfm_love(state: State<'_, LastfmState>, artist: String, track: String, love: bool) -> Result<(), String> {
+    let sk = session_key(&state)?;
+    let mut p = BTreeMap::new();
+    p.insert("artist", artist);
+    p.insert("track", track);
+    p.insert("sk", sk);
+    call(if love { "track.love" } else { "track.unlove" }, p, true).await.map(|_| ())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

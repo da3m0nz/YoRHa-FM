@@ -10,12 +10,14 @@ import { Toggle } from "@base-ui/react/toggle";
 import type { ThemeSetting } from "../useTheme";
 import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
-import { isMac, isTauri, openExternal } from "../platform";
+import { isTauri, openExternal } from "../platform";
 import { lastfmApi, type LastfmInfo } from "../useIntegrations";
 import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
 import { AppName } from "./AppName";
+import { ShortcutSettings } from "./ShortcutSettings";
+import type { ShortcutMap } from "../shortcuts";
 import type { Quality } from "../quality";
 import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
 import { exportBackup, importBackup, resetAppData } from "../backup";
@@ -39,6 +41,16 @@ interface Props {
   onDiscord: (v: boolean) => void;
   lastfm: boolean;
   onLastfm: (v: boolean) => void;
+  lastfmLove: boolean;
+  onLastfmLove: (v: boolean) => void;
+  toast: boolean;
+  onToast: (v: boolean) => void;
+  toastOpacity: number;
+  onToastOpacity: (v: number) => void;
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  shortcuts: ShortcutMap;
+  onShortcuts: (m: Partial<ShortcutMap>) => void;
 }
 
 const switchRoot =
@@ -387,6 +399,34 @@ function ResetSettings() {
   );
 }
 
+/** 20–100% in steps of 10 (mini player, track popup). */
+function OpacityRow({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const { t, num, lang } = useI18n();
+  const pct = (v: number) => `${num(v)}${lang === "fa" ? "٪" : "%"}`;
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-sm font-semibold">{t("miniOpacity")}</span>
+      <div className="flex items-center gap-3">
+        <Ltr>
+          <Slider.Root value={value} onValueChange={(v) => onChange(v as number)} min={MINI_OPACITY_MIN} max={100} step={10} className="w-44" dir="ltr">
+            <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
+              <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+                <Slider.Indicator className="rounded-full bg-accent select-none" />
+                <Slider.Thumb
+                  aria-label={t("miniOpacity")}
+                  getAriaValueText={(_f, v) => pct(v)}
+                  className="size-4 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                />
+              </Slider.Track>
+            </Slider.Control>
+          </Slider.Root>
+        </Ltr>
+        <span className="w-10 text-end text-sm tabular-nums">{pct(value)}</span>
+      </div>
+    </div>
+  );
+}
+
 export function SettingsDialog({
   theme,
   onTheme,
@@ -404,24 +444,20 @@ export function SettingsDialog({
   onDiscord,
   lastfm,
   onLastfm,
+  lastfmLove,
+  onLastfmLove,
+  toast,
+  onToast,
+  toastOpacity,
+  onToastOpacity,
+  open,
+  onOpenChange,
+  shortcuts: shortcutMap,
+  onShortcuts,
 }: Props) {
-  const { t, num, lang: uiLang } = useI18n();
-  const mod = isMac ? "⌘⌥" : "Ctrl+Alt+";
-  const shortcuts: [string, string][] = [
-    [t("shortcutToggle"), `${mod}P`],
-    [t("shortcutNext"), `${mod}→`],
-    [t("shortcutPrev"), `${mod}←`],
-    [t("shortcutShow"), `${mod}Y`],
-  ];
-  const appShortcuts: [string, string][] = [
-    [t("scPlayPause"), "Space"],
-    [t("scStation"), "← →"],
-    [t("scVolume"), "↑ ↓"],
-    [t("scMute"), "M"],
-    [t("scMini"), "Shift+M"],
-  ];
+  const { t, num } = useI18n();
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger className={iconButton} aria-label={t("settings")} title={t("settings")}>
         <GearIcon />
       </Dialog.Trigger>
@@ -483,26 +519,12 @@ export function SettingsDialog({
                 <Switch.Thumb className={switchThumb} />
               </Switch.Root>
             </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-semibold">{t("miniOpacity")}</span>
-              <div className="flex items-center gap-3">
-                <Ltr>
-                  <Slider.Root value={miniOpacity} onValueChange={(v) => onMiniOpacity(v as number)} min={MINI_OPACITY_MIN} max={100} step={10} className="w-44" dir="ltr">
-                    <Slider.Control className="flex w-full touch-none items-center py-2.5 select-none">
-                      <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
-                        <Slider.Indicator className="rounded-full bg-accent select-none" />
-                        <Slider.Thumb
-                          aria-label={t("miniOpacity")}
-                          getAriaValueText={(v) => `${num(v)}${uiLang === "fa" ? "٪" : "%"}`}
-                          className="size-4 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-                        />
-                      </Slider.Track>
-                    </Slider.Control>
-                  </Slider.Root>
-                </Ltr>
-                <span className="w-10 text-end text-sm tabular-nums">{num(miniOpacity)}{uiLang === "fa" ? "٪" : "%"}</span>
-              </div>
-            </div>
+            <OpacityRow value={miniOpacity} onChange={onMiniOpacity} />
+          </section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("toastTitle")}</h2>
+          <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+            <SwitchRow title={t("toastSwitch")} body={isTauri ? t("toastBody") : t("desktopOnly")} checked={toast} onChange={onToast} disabled={!isTauri} />
+            {toast && <OpacityRow value={toastOpacity} onChange={onToastOpacity} />}
           </section>
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("startup")}</h2>
           <StartupSettings />
@@ -533,32 +555,12 @@ export function SettingsDialog({
           </Section>
           <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />
+            {isTauri && lastfm && <SwitchRow title={t("lastfmLove")} body={t("lastfmLoveBody")} checked={lastfmLove} onChange={onLastfmLove} />}
           </Section>
           <BackupSettings />
           <UpdateSettings />
           <ResetSettings />
-          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("shortcutsTitle")}</h2>
-          <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
-            {shortcuts.map(([label, keys]) => (
-              <li key={label} className="flex items-center justify-between py-1.5 text-sm">
-                {label}
-                <kbd className="rounded-md bg-stone-900/5 px-2 py-0.5 font-sans text-xs tabular-nums dark:bg-white/10" dir="ltr">
-                  {keys}
-                </kbd>
-              </li>
-            ))}
-          </ul>
-          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("appShortcutsTitle")}</h2>
-          <ul className="flex flex-col rounded-xl bg-white/50 px-4 py-2 dark:bg-white/5">
-            {appShortcuts.map(([label, keys]) => (
-              <li key={label} className="flex items-center justify-between py-1.5 text-sm">
-                {label}
-                <kbd className="rounded-md bg-stone-900/5 px-2 py-0.5 font-sans text-xs tabular-nums dark:bg-white/10" dir="ltr">
-                  {keys}
-                </kbd>
-              </li>
-            ))}
-          </ul>
+          <ShortcutSettings map={shortcutMap} onChange={onShortcuts} />
           <div className="flex items-end justify-between gap-4 border-t border-stone-900/10 pt-4 dark:border-white/10">
             <div className="flex min-w-0 flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">
               <span className="text-sm text-ink">

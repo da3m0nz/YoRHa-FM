@@ -11,7 +11,7 @@ import { CastleIcon, CloseIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, Hea
 
 export type Filter = "all" | "radio" | "video" | "favorites" | Mood | `country:${string}`;
 
-const MOOD_ICONS: Record<Mood, ReactNode> = {
+export const MOOD_ICONS: Record<Mood, ReactNode> = {
   coding: <CodeIcon />,
   focus: <FocusIcon />,
   classical: <ViolinIcon />,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
 import type { Station } from "../stations";
@@ -15,7 +15,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toggle } from "@base-ui/react/toggle";
 
 export type LikedTrack = Track & { station: string; likedAt: number };
-export type LibraryTab = "stations" | "history" | "liked";
+export type LibraryTab = "stations" | "history" | "liked" | "lyrics" | "stats";
 export type StationView = "grid" | "list";
 
 interface Props {
@@ -48,6 +48,10 @@ interface Props {
   directory?: { status: "idle" | "loading" | "error" | "ready"; stations: Station[] };
   /** Opens the list of every country. */
   onAllCountries?: () => void;
+  /** Lyrics tab content. */
+  lyrics: ReactNode;
+  /** Stats tab content. */
+  stats: ReactNode;
 }
 
 const tabClass =
@@ -265,6 +269,12 @@ export function Library(p: Props) {
           {t("liked")}
           {p.liked.length > 0 && <span className="text-xs text-stone-500 tabular-nums">{num(p.liked.length)}</span>}
         </Tabs.Tab>
+        <Tabs.Tab value="lyrics" className={tabClass}>
+          {t("lyricsTab")}
+        </Tabs.Tab>
+        <Tabs.Tab value="stats" className={tabClass}>
+          {t("statsTab")}
+        </Tabs.Tab>
         {p.tab === "stations" && (
           <ToggleGroup
             aria-label={t("viewMode")}
@@ -479,6 +489,13 @@ export function Library(p: Props) {
             ))}
           </ul>
         )}
+      </Tabs.Panel>
+      <Tabs.Panel value="lyrics" className="min-h-0 flex-1 overflow-y-auto px-5 py-2 outline-none">
+        {p.lyrics}
+      </Tabs.Panel>
+
+      <Tabs.Panel value="stats" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
+        {p.stats}
       </Tabs.Panel>
     </Tabs.Root>
   );

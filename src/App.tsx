@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { STATIONS, type Mood, type Station } from "./stations";
+import { MOODS, STATIONS, type Mood, type Station } from "./stations";
 import { DICTS, I18nContext, localizeDigits, moodKey, type Lang, type TKey } from "./i18n";
 import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
@@ -23,12 +23,12 @@ import { FocusPanel } from "./components/FocusPanel";
 import { usePomodoro, fmtClock, type Phase } from "./usePomodoro";
 import { ambientEngine, AMBIENT_IDS, type AmbientId } from "./ambient";
 import { MINI_OPACITY_MIN, notify } from "./platform";
-import { useIntegrations } from "./useIntegrations";
+import { lastfmApi, useIntegrations } from "./useIntegrations";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { QuickStrip } from "./components/QuickStrip";
 import { useTheme } from "./useTheme";
 import { useCountryStations } from "./useCountryStations";
-import { DEFAULT_COUNTRIES, countryLabel } from "./radioBrowser";
+import { DEFAULT_COUNTRIES, countryDisplayName, countryLabel } from "./radioBrowser";
 import { useDirectorySearch } from "./useDirectorySearch";
 import { CountriesDialog } from "./components/CountriesDialog";
 import { Onboarding } from "./components/Onboarding";
@@ -38,6 +38,18 @@ import { transitionLanguage, transitionTheme } from "./transitions";
 import { useSpotlight } from "./useSpotlight";
 import { useSleepTimer } from "./useSleepTimer";
 import { useSystemMedia } from "./useSystemMedia";
+import { useGlobalShortcuts } from "./useGlobalShortcuts";
+import { SHORTCUTS, comboFromEvent, defaultShortcuts, normalize, type ShortcutAction, type ShortcutMap } from "./shortcuts";
+import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
+import { formatCombo } from "./shortcuts";
+import { MOOD_ICONS } from "./components/Sidebar";
+import { Flag } from "./components/Flag";
+import { CloseIcon, GearIcon, GlobeIcon, LanguagesIcon, MiniIcon, NextIcon, PlayIcon, PlusIcon, PrevIcon, SleepIcon, SunIcon } from "./components/Icons";
+import { useListeningStats } from "./useListeningStats";
+import { StatsPanel } from "./components/StatsPanel";
+import { useLyrics } from "./useLyrics";
+import { LyricsPanel } from "./components/LyricsPanel";
+import { useProgress } from "./useProgress";
 import { checkForUpdate } from "./updater";
 import { isTauri } from "./platform";
 import { SleepTimer } from "./components/SleepTimer";
@@ -129,6 +141,11 @@ export default function App() {
   const np = useNowPlaying(station, player.isActive || player.status === "loading" || player.status === "retrying");
   const track = np?.track ?? null;
   const art = useArtwork(track?.art);
+  // Listening time (only while something actually plays).
+  const { stats } = useListeningStats(player.status === "playing", station?.name ?? null, track?.artist || null);
+  // Lyrics: fetched only while the Lyrics tab is open.
+  const lyrics = useLyrics(track, np?.duration, tab === "lyrics");
+  const progress = useProgress(np);
   useSpotlight();
 
   const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k], num: (v: string | number) => localizeDigits(v, lang) }), [lang]);
@@ -227,8 +244,13 @@ export default function App() {
   }, [player, station, selectStation]);
 
   const isLiked = !!track && liked.some((l) => trackKey(l) === trackKey(track));
+  // Liking a track also loves it on Last.fm (when connected and enabled).
+  const lastfmLove = (t: { artist: string; title: string }, love: boolean) => {
+    if (isTauri && lastfmOn && lastfmLoveOn && t.artist && t.title) lastfmApi.love(t.artist, t.title, love).catch(() => {});
+  };
   const toggleLike = () => {
     if (!track || !station) return;
+    lastfmLove(track, !isLiked);
     setLiked((prev) =>
       prev.some((l) => trackKey(l) === trackKey(track))
         ? prev.filter((l) => trackKey(l) !== trackKey(track))
@@ -268,6 +290,37 @@ export default function App() {
   // Discord status and Last.fm scrobbling.
   const [discordOn, setDiscordOn] = useLocalState("yorha.discord", true);
   const [lastfmOn, setLastfmOn] = useLocalState("yorha.lastfm", true);
+  const [lastfmLoveOn, setLastfmLoveOn] = useLocalState("yorha.lastfmLove", true);
+  const [toastOn, setToastOn] = useLocalState("yorha.toast", true);
+  const [storedToastOpacity, setToastOpacity] = useLocalState("yorha.toastOpacity", 100);
+  const toastOpacity = Math.min(100, Math.max(MINI_OPACITY_MIN, storedToastOpacity));
+
+  // Track popup: a new track while YoRHa FM isn't in front.
+  const toastKey = station && track?.title && player.isActive ? `${station.id}::${trackKey(track)}` : null;
+  const lastToast = useRef<string | null>(null);
+  useEffect(() => {
+    if (!toastKey || toastKey === lastToast.current) return;
+    const first = lastToast.current === null || !lastToast.current.startsWith(`${station!.id}::`);
+    lastToast.current = toastKey;
+    // Not for the first track after picking a station (you just chose it), nor when the window is in front.
+    if (first || !isTauri || !toastOn || document.hasFocus()) return;
+    import("@tauri-apps/api/core").then(({ invoke }) =>
+      invoke("show_toast", {
+        payload: {
+          title: track!.title,
+          artist: track!.artist,
+          station: station!.name,
+          art: art?.src ?? track!.art,
+          color: station!.color,
+          glyph: station!.glyph,
+          dark,
+          opacity: toastOpacity,
+          rtl: lang === "fa",
+        },
+      }).catch(() => {}),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toastKey]);
   const [miniAutoHide, setMiniAutoHide] = useLocalState("yorha.miniAutoHide", true);
   const [storedMiniOpacity, setMiniOpacity] = useLocalState("yorha.miniOpacity", 100);
   // Older settings may hold values below the minimum; never go fainter than it.
@@ -340,48 +393,112 @@ export default function App() {
     } else player.stop();
   });
 
-  // Keyboard shortcuts.
-  const keyState = useRef({ toggle, step, toggleMini, setVolume, setMuted });
-  keyState.current = { toggle, step, toggleMini, setVolume, setMuted };
+  // Keyboard shortcuts (editable in Settings).
+  const [storedShortcuts, setShortcuts] = useLocalState<Partial<ShortcutMap>>("yorha.shortcuts", {});
+  const shortcuts = useMemo(() => ({ ...defaultShortcuts(), ...storedShortcuts }) as ShortcutMap, [storedShortcuts]);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const toggleFavorite = (id: string) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+  const runAction = (a: ShortcutAction) => {
+    switch (a) {
+      case "playPause":
+      case "gToggle":
+        return toggle();
+      case "next":
+      case "gNext":
+        return step(1);
+      case "prev":
+      case "gPrev":
+        return step(-1);
+      case "gShow":
+        return isTauri && import("@tauri-apps/api/core").then(({ invoke }) => invoke("show_main_window"));
+      case "volUp":
+        setMuted(false);
+        return setVolume((v) => Math.min(1, Math.round((v + 0.05) * 100) / 100));
+      case "volDown":
+        return setVolume((v) => Math.max(0, Math.round((v - 0.05) * 100) / 100));
+      case "mute":
+        return setMuted((m) => !m);
+      case "like":
+        return toggleLike();
+      case "favorite":
+        return station && toggleFavorite(station.id);
+      case "mini":
+        return toggleMini();
+      case "palette":
+        return setPaletteOpen((o) => !o);
+    }
+  };
+  const actionRef = useRef(runAction);
+  actionRef.current = runAction;
+  useGlobalShortcuts(shortcuts, (a) => actionRef.current(a));
+
+  const shortcutsRef = useRef(shortcuts);
+  shortcutsRef.current = shortcuts;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el?.closest("input, textarea, [contenteditable], [role=slider], [role=tab], [role=menu]")) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = keyState.current;
-      const rtl = document.documentElement.dir === "rtl";
-      switch (e.key) {
-        case " ":
-          if (el?.tagName === "BUTTON") return;
-          e.preventDefault();
-          k.toggle();
-          break;
-        case "ArrowRight":
-          k.step(rtl ? -1 : 1);
-          break;
-        case "ArrowLeft":
-          k.step(rtl ? 1 : -1);
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          k.setMuted(false);
-          k.setVolume((v) => Math.min(1, Math.round((v + 0.05) * 100) / 100));
-          break;
-        case "ArrowDown":
-          e.preventDefault();
-          k.setVolume((v) => Math.max(0, Math.round((v - 0.05) * 100) / 100));
-          break;
-        case "m":
-          k.setMuted((m) => !m);
-          break;
-        case "M":
-          k.toggleMini();
-          break;
-      }
+      const typing = !!el?.closest("input, textarea, [contenteditable], [data-recording]");
+      let combo = comboFromEvent(e);
+      if (!combo) return;
+      // In the Persian (right-to-left) layout the arrow keys follow the screen: → is "previous".
+      if (document.documentElement.dir === "rtl") combo = combo.replace(/ArrowLeft$|ArrowRight$/, (k) => (k === "ArrowLeft" ? "ArrowRight" : "ArrowLeft"));
+      const norm = normalize(combo);
+      const hit = SHORTCUTS.find((sc) => sc.scope === "app" && shortcutsRef.current[sc.id] && normalize(shortcutsRef.current[sc.id]) === norm);
+      if (!hit) return;
+      // Plain keys stay with text fields, sliders, tabs and menus; shortcuts with ⌘/Ctrl work everywhere.
+      const plain = !combo.includes("CommandOrControl") && !combo.includes("Control");
+      if (plain && (typing || el?.closest("[role=slider], [role=tab], [role=menu], [role=listbox], [role=dialog]"))) return;
+      if (hit.id === "playPause" && el?.tagName === "BUTTON" && plain) return;
+      e.preventDefault();
+      actionRef.current(hit.id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // ⌘K: everything you can play or do, in one list.
+  const paletteItems: PaletteItem[] = useMemo(() => {
+    const t = i18n.t;
+    const sc = (a: ShortcutAction) => (shortcuts[a] ? formatCombo(shortcuts[a]) : undefined);
+    const go = (f: Filter) => {
+      setFilter(f);
+      setTab("stations");
+    };
+    const actions: PaletteItem[] = [
+      { id: "a-play", group: "action", label: player.isActive ? t("pause") : t("play"), hint: sc("playPause"), icon: <PlayIcon width={15} height={15} />, run: toggle },
+      { id: "a-next", group: "action", label: t("nextStation"), hint: sc("next"), icon: <NextIcon width={15} height={15} />, run: () => step(1) },
+      { id: "a-prev", group: "action", label: t("prevStation"), hint: sc("prev"), icon: <PrevIcon width={15} height={15} />, run: () => step(-1) },
+      { id: "a-mini", group: "action", label: t("miniPlayer"), hint: sc("mini"), icon: <MiniIcon width={16} height={16} />, run: toggleMini },
+      { id: "a-sleep", group: "action", label: t("actionSleep"), icon: <SleepIcon width={16} height={16} />, run: () => sleep.start(30) },
+      { id: "a-theme", group: "action", label: t("actionTheme"), icon: <SunIcon width={16} height={16} />, run: () => transitionTheme(() => setTheme(dark ? "light" : "dark")) },
+      { id: "a-lang", group: "action", label: t("actionLanguage"), keywords: "language زبان english فارسی", icon: <LanguagesIcon width={16} height={16} />, run: () => transitionLanguage(() => setLang(lang === "en" ? "fa" : "en")) },
+      { id: "a-add", group: "action", label: t("addStation"), icon: <PlusIcon width={16} height={16} />, run: () => setAddOpen(true) },
+      { id: "a-countries", group: "action", label: t("allCountries"), icon: <GlobeIcon width={16} height={16} />, run: () => setCountriesOpen(true) },
+      { id: "a-settings", group: "action", label: t("actionSettings"), icon: <GearIcon width={16} height={16} />, run: () => setSettingsOpen(true) },
+      ...(station ? [{ id: "a-close", group: "action", label: t("closeStation"), icon: <CloseIcon width={14} height={14} />, run: closeStation }] : []),
+    ];
+    const moods: PaletteItem[] = MOODS.map((m) => ({ id: `m-${m}`, group: "mood", label: t(moodKey(m)), keywords: m, icon: MOOD_ICONS[m], run: () => go(m) }));
+    const countries: PaletteItem[] = pinnedCountries.map((c) => ({
+      id: `c-${c}`,
+      group: "country",
+      label: countryLabel(c, lang, t),
+      keywords: `${c} ${countryDisplayName(c, "en")}`,
+      icon: <Flag code={c} className="w-[19px]" />,
+      run: () => go(`country:${c}`),
+    }));
+    const stations: PaletteItem[] = allStations.map((st) => ({
+      id: `s-${st.id}`,
+      group: "station",
+      label: st.name,
+      hint: st.network,
+      keywords: `${st.tagline} ${st.moods.join(" ")}`,
+      station: st,
+      run: () => selectStation(st),
+    }));
+    return [...stations, ...actions, ...moods, ...countries];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i18n, shortcuts, player.isActive, station, allStations, pinnedCountries, dark, lang]);
 
   const playerProps = {
     station,
@@ -428,6 +545,7 @@ export default function App() {
             onDone={() => setOnboarded(true)}
           />
         )}
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
         <CountriesDialog
           open={countriesOpen}
           onOpenChange={setCountriesOpen}
@@ -507,7 +625,10 @@ export default function App() {
                       onQuality={setQuality}
                       hiddenCount={hiddenIds.length}
                       onRestoreHidden={() => setHiddenIds([])}
-                      discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} />}
+                      discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} lastfmLove={lastfmLoveOn} onLastfmLove={setLastfmLoveOn}
+                      toast={toastOn} onToast={setToastOn} toastOpacity={toastOpacity} onToastOpacity={setToastOpacity}
+                      open={settingsOpen} onOpenChange={setSettingsOpen}
+                      shortcuts={shortcuts} onShortcuts={setShortcuts} />}
                 />
                 <NowPlaying
                   {...playerProps}
@@ -565,7 +686,12 @@ export default function App() {
                   onClearHistory={() => setSeen([])}
                   directory={directorySearch}
                   onAllCountries={() => setCountriesOpen(true)}
-                  onUnlike={(t) => setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)))}
+                  lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} />}
+                  stats={<StatsPanel stats={stats} />}
+                  onUnlike={(t) => {
+                    lastfmLove(t, false);
+                    setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)));
+                  }}
                 />
               </main>
             </>

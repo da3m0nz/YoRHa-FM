@@ -111,6 +111,7 @@ export interface LastfmInfo {
 }
 
 export const lastfmApi = {
+  love: (artist: string, track: string, love: boolean) => invoke<void>("lastfm_love", { artist, track, love }),
   info: () => invoke<LastfmInfo>("lastfm_info"),
   beginAuth: () => invoke<string>("lastfm_begin_auth"),
   completeAuth: () => invoke<string>("lastfm_complete_auth"),
