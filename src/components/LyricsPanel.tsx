@@ -61,7 +61,15 @@ export function LyricsPanel({ status, lyrics, elapsed, onShare }: Props) {
 
   const note = (text: string) => <p className="px-2 py-12 text-center text-sm text-stone-500 dark:text-stone-400">{text}</p>;
   if (status === "idle") return note(t("lyricsNoTrack"));
-  if (status === "loading") return note(t("lyricsLoading"));
+  if (status === "loading")
+    return (
+      // Skeleton in the shape of lyric lines (motion-safe pulse).
+      <div className="flex max-w-2xl flex-col gap-4 px-1 py-6 motion-safe:animate-pulse" role="status" aria-label={t("lyricsLoading")}>
+        {[78, 64, 86, 52, 70, 60, 82, 48].map((w, i) => (
+          <span key={i} className="h-5 rounded-md bg-stone-900/8 dark:bg-white/10" style={{ width: `${w}%` }} />
+        ))}
+      </div>
+    );
   if (!lyrics || status === "error") return note(t("lyricsNone"));
   if (lyrics.instrumental) return note(t("lyricsInstrumental"));
 

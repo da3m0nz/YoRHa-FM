@@ -10,8 +10,10 @@ import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
+import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { buttonDanger, buttonPrimary, buttonSecondary, buttonTinted, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { Toggle } from "@base-ui/react/toggle";
 
 export type LikedTrack = Track & { station: string; likedAt: number };
@@ -57,8 +59,16 @@ interface Props {
 const tabClass =
   "flex h-8 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-stone-600 outline-none select-none hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-accent data-active:text-stone-900 dark:text-stone-400 dark:hover:text-white dark:data-active:text-white";
 
-function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="px-2 py-12 text-center text-sm text-stone-500 dark:text-stone-400">{children}</p>;
+/** An empty list: an icon, what goes here, and one way forward. */
+function Empty({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+      <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-stone-900/5 text-stone-500 dark:bg-white/10 dark:text-stone-400">{icon}</span>
+      <p className="text-[15px] font-semibold text-balance">{title}</p>
+      <p className="max-w-xs text-sm text-pretty text-stone-500 dark:text-stone-400">{body}</p>
+      {action && <div className="mt-3">{action}</div>}
+    </div>
+  );
 }
 
 const trackAction =
@@ -93,7 +103,7 @@ function TrackActions({ track }: { track: Track }) {
 function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?: React.ReactNode }) {
   return (
     <li className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150 hover:bg-white/50 dark:hover:bg-white/5">
-      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-900/5 shadow-sm text-stone-400 dark:bg-white/10">
+      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-900/5 text-stone-500 shadow-sm dark:bg-white/10 dark:text-stone-400">
         {track.art ? <img src={track.art} alt="" className="size-full object-cover" referrerPolicy="no-referrer" /> : "♪"}
       </div>
       <button
@@ -161,7 +171,7 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
                 if (e.currentTarget.naturalWidth <= 120) e.currentTarget.style.visibility = "hidden";
               }}
             />
-            <span className="absolute start-2 bottom-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+            <span className="absolute start-2 bottom-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">
               <span className="size-1.5 rounded-full bg-white" aria-hidden />
               {t("live")}
             </span>
@@ -326,12 +336,12 @@ export function Library(p: Props) {
         ) : p.listStatus === "error" ? (
           <div className="flex flex-col items-center gap-3 py-12 text-center">
             <p className="text-sm text-stone-600 dark:text-stone-400">{t("couldNotLoad")}</p>
-            <button onClick={p.onRetryList} className="h-9 rounded-full bg-accent px-5 text-sm font-semibold text-white">
+            <button onClick={p.onRetryList} className={buttonPrimary}>
               {t("retry")}
             </button>
           </div>
         ) : p.stations.length === 0 && (!p.directory || p.directory.status === "idle" || (p.directory.status !== "loading" && p.directory.stations.length === 0)) ? (
-          <Empty>{t("noResults")}</Empty>
+          <Empty icon={<SearchIcon width={22} height={22} />} title={t("noResults")} body={t("noResultsBody")} />
         ) : (
           <div className="flex flex-col gap-6">
             {p.countries && p.countries.length > 0 && (
@@ -444,7 +454,16 @@ export function Library(p: Props) {
           </>
         )}
         {p.history.length === 0 ? (
-          <Empty>{t("nothingYet")}</Empty>
+          <Empty
+            icon={<ListIcon width={22} height={22} />}
+            title={t("nothingYet")}
+            body={t("historyEmptyBody")}
+            action={
+              <button className={buttonTinted} onClick={() => p.onTab("stations")}>
+                {t("browseStations")}
+              </button>
+            }
+          />
         ) : (
           <>
             <ul>
@@ -457,9 +476,26 @@ export function Library(p: Props) {
               ))}
             </ul>
             <div className="flex justify-center py-3">
-              <button onClick={p.onClearHistory} className="text-xs text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">
-                {t("clearHistory")}
-              </button>
+              <AlertDialog.Root>
+                <AlertDialog.Trigger className="text-xs text-stone-500 underline-offset-2 hover:text-stone-900 hover:underline dark:text-stone-400 dark:hover:text-white">
+                  {t("clearHistory")}
+                </AlertDialog.Trigger>
+                <AlertDialog.Portal>
+                  <AlertDialog.Backdrop className={dialogBackdrop} />
+                  <AlertDialog.Popup className={dialogPopup}>
+                    <div className="flex flex-col gap-1.5">
+                      <AlertDialog.Title className="font-display text-2xl font-medium text-balance">{t("clearHistoryConfirm")}</AlertDialog.Title>
+                      <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">{t("clearHistoryBody")}</AlertDialog.Description>
+                    </div>
+                    <div className="flex justify-end gap-2 pt-2">
+                      <AlertDialog.Close className={buttonSecondary}>{t("cancel")}</AlertDialog.Close>
+                      <AlertDialog.Close className={buttonDanger} onClick={p.onClearHistory}>
+                        {t("clearHistoryAction")}
+                      </AlertDialog.Close>
+                    </div>
+                  </AlertDialog.Popup>
+                </AlertDialog.Portal>
+              </AlertDialog.Root>
             </div>
           </>
         )}
@@ -467,7 +503,16 @@ export function Library(p: Props) {
 
       <Tabs.Panel value="liked" className="min-h-0 flex-1 overflow-y-auto px-5 py-2 outline-none">
         {p.liked.length === 0 ? (
-          <Empty>{t("noLiked")}</Empty>
+          <Empty
+            icon={<HeartIcon width={22} height={22} />}
+            title={t("likedEmptyTitle")}
+            body={t("noLiked")}
+            action={
+              <button className={buttonTinted} onClick={() => p.onTab("stations")}>
+                {t("browseStations")}
+              </button>
+            }
+          />
         ) : (
           <ul>
             {p.liked.map((tr) => (

@@ -55,16 +55,21 @@ export function CountriesDialog({ open, onOpenChange, onPick, pinned, onToggle }
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("searchCountries")}
               spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-stone-500"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400"
             />
           </label>
           <div className="-mx-2 min-h-0 flex-1 overflow-y-auto">
             {error ? (
               <p className="px-2 py-8 text-center text-sm text-stone-500 dark:text-stone-400">{t("couldNotLoad")}</p>
             ) : !list ? (
-              <p className="px-2 py-8 text-center text-sm text-stone-500 dark:text-stone-400" role="status">
-                {t("loadingStations")}
-              </p>
+              <ul className="flex flex-col gap-1 px-2 py-1 motion-safe:animate-pulse" role="status" aria-label={t("loadingStations")}>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <li key={i} className="flex h-10 items-center gap-3">
+                    <span className="h-4 w-6 rounded-sm bg-stone-900/8 dark:bg-white/10" />
+                    <span className="h-3.5 rounded-md bg-stone-900/8 dark:bg-white/10" style={{ width: `${40 + ((i * 23) % 35)}%` }} />
+                  </li>
+                ))}
+              </ul>
             ) : (
               <ul className="flex flex-col">
                 {rows.map((c) => {

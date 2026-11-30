@@ -47,7 +47,7 @@ export function Onboarding(p: Props) {
   const row = "flex items-center justify-between gap-4";
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-stone-900/20 p-6 backdrop-blur-md dark:bg-black/40" data-tauri-drag-region>
+    <div className="fixed inset-0 z-70 flex items-center justify-center bg-stone-900/20 p-6 backdrop-blur-md dark:bg-black/40" data-tauri-drag-region>
       <div
         role="dialog"
         aria-modal="true"
@@ -81,13 +81,13 @@ export function Onboarding(p: Props) {
                 onKeyDown={(e) => e.key === "Enter" && setStep(2)}
                 placeholder={t("namePlaceholder")}
                 dir="auto"
-                className="mt-4 h-12 w-72 max-w-full rounded-xl bg-white/70 px-4 text-center text-lg shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
+                className="mt-4 h-12 w-72 max-w-full rounded-xl bg-white/70 px-4 text-center text-lg shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
               />
             </div>
           ) : (
             <div className="flex flex-col gap-4">
               <div className="text-center">
-                <h1 id="onboarding-title" className="font-display text-3xl font-medium">
+                <h1 id="onboarding-title" className="font-display text-3xl font-medium text-balance">
                   {t("setupTitle")}
                 </h1>
                 <p className="mx-auto mt-2 max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("setupBody")}</p>
@@ -136,7 +136,7 @@ export function Onboarding(p: Props) {
         <footer className="flex items-center justify-between gap-3 border-t border-stone-900/10 px-10 py-5 dark:border-white/10">
           <div className="flex items-center gap-1.5" aria-hidden>
             {[0, 1, 2].map((i) => (
-              <span key={i} className={cn("h-1.5 rounded-full transition-all duration-300", i === step ? "w-5 bg-accent" : "w-1.5 bg-stone-900/20 dark:bg-white/25")} />
+              <span key={i} className={cn("size-1.5 rounded-full transition-[background-color,scale] duration-200 ease-out", i === step ? "scale-150 bg-accent" : "bg-stone-900/20 dark:bg-white/25")} />
             ))}
           </div>
           {step === 0 ? (

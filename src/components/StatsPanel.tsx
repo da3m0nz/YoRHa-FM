@@ -33,7 +33,7 @@ function TopList({ title, rows, fmt }: { title: string; rows: [string, number][]
       <ol>
         {rows.map(([name, sec], i) => (
           <li key={name} className="flex items-center gap-3 border-b border-stone-900/[0.06] py-2.5 text-sm last:border-0 dark:border-white/[0.06]">
-            <span className={i === 0 ? "w-4 font-display text-base text-accent tabular-nums" : "w-4 font-display text-base text-stone-400 tabular-nums"}>{num(i + 1)}</span>
+            <span className={i === 0 ? "w-4 font-display text-base text-accent tabular-nums" : "w-4 font-display text-base text-stone-500 tabular-nums dark:text-stone-400"}>{num(i + 1)}</span>
             <span className="min-w-0 flex-1 truncate" dir="auto">
               {name}
             </span>

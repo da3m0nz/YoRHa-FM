@@ -12,7 +12,7 @@ import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
 import { isTauri, openExternal } from "../platform";
 import { lastfmApi, type LastfmInfo } from "../useIntegrations";
-import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
+import { buttonDanger, buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
 import { AppName } from "./AppName";
@@ -383,8 +383,8 @@ function ResetSettings() {
         <AlertDialog.Root>
           <AlertDialog.Trigger className={buttonSecondary + " shrink-0 whitespace-nowrap text-red-600 dark:text-red-400"}>{t("resetAppButton")}</AlertDialog.Trigger>
           <AlertDialog.Portal>
-            <AlertDialog.Backdrop className={cn(alertBackdrop, "z-[60]")} />
-            <AlertDialog.Popup className={cn(dialogPopup, "z-[61]")}>
+            <AlertDialog.Backdrop className={cn(alertBackdrop, "z-60")} />
+            <AlertDialog.Popup className={cn(dialogPopup, "z-61")}>
               <div className="flex flex-col gap-1">
                 <AlertDialog.Title className="font-display text-2xl font-medium">{t("resetAppConfirm")}</AlertDialog.Title>
                 <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">{t("resetAppConfirmBody")}</AlertDialog.Description>
@@ -393,7 +393,7 @@ function ResetSettings() {
                 <AlertDialog.Close className={buttonSecondary}>{t("cancel")}</AlertDialog.Close>
                 <button
                   disabled={busy}
-                  className="h-9 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+                  className={buttonDanger}
                   onClick={() => {
                     setBusy(true);
                     void resetAppData();
@@ -522,7 +522,7 @@ export function SettingsDialog({
                 onChange={(e) => onUserName(e.target.value.slice(0, 40))}
                 placeholder={t("namePlaceholder")}
                 dir="auto"
-                className="h-9 w-48 rounded-lg bg-white/70 px-3 text-sm shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
+                className="h-9 w-48 rounded-lg bg-white/70 px-3 text-sm shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10"
               />
             </div>
             <SwitchRow title={t("showGreeting")} body={t("showGreetingBody")} checked={greeting} onChange={onGreeting} disabled={!userName.trim()} />
