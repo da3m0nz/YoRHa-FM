@@ -6,15 +6,16 @@ A radio for coding and vibe coding: hand-picked internet radio and live YouTube 
 - Run: `npm install`, then `npm run tauri dev`. Check types with `npx tsc --noEmit`; check Rust with `cargo check` in `src-tauri`.
 - Interface text lives in `src/i18n.ts`, in English and Persian; add every new string in both.
 - Installers:
-  - Windows: Tauri's NSIS template in `src-tauri/windows/installer.nsi`, with each change from the upstream template marked `YoRHa FM:`. Keep it in step with the Tauri CLI version in `package.json`.
+  - Windows: Tauri's NSIS template in `src-tauri/windows/installer.nsi` (installMode `perMachine`: `C:\Program Files\YoRHa Software\YoRHa FM`, asks for administrator rights), with each change from the upstream template marked `YoRHa FM:`. It removes a per-user copy from 1.3.0 and earlier. Keep it in step with the Tauri CLI version in `package.json`.
   - macOS: `scripts/macos-pkg.sh` (shared with every YoRHa Software app).
   - Linux: `scripts/linux-deb.sh` (`.deb`) and Tauri's AppImage.
   - Installer artwork: `src-tauri/windows/installer-*.bmp` and `src-tauri/macos/installer-background*.png`, from the brand kit.
 - CI: `.github/workflows/build.yml` builds, installs and uninstalls on every pull request and on `main`.
 - Release:
   1. Bump `version` in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `yorha-fm` entry in `src-tauri/Cargo.lock`.
-  2. Write the notes in `docs/RELEASE.md` and merge.
+  2. Write the notes in a new file, `docs/releases/vX.Y.Z.md` (start with `## YoRHa FM X.Y.Z`), and merge. `scripts/release_notes.sh` puts them in the shared template; to fix a published version's notes, edit its file and `.github/workflows/release-notes.yml` updates the release page.
   3. Publish from Actions → Build → Run workflow with **release** and **publish** ticked, or push a `vX.Y.Z` tag (which makes a draft).
+- `scripts/rtl.py` is the brand kit's right-to-left tool; CI checks `README.md` and `docs/releases/` with it.
 - In-app updates: the release job writes `latest.json` from the signed update packages (`TAURI_SIGNING_PRIVATE_KEY` secret). Windows and macOS update themselves; Linux shows a link to the release. Never change the updater public key in `tauri.conf.json`.
 
 ## YoRHa Software rules (shared by every YoRHa Software project)
@@ -39,15 +40,19 @@ Keep this order and these blocks (they come from `brand-kit/readme_parts.py`, so
 
 ### Installers and releases
 - Every installer puts the app in a **YoRHa Software** folder:
-  - Windows: `C:\YoRHa Software\<App>`, per user (no administrator rights), Start menu folder **YoRHa Software**.
+  - Windows: `C:\Program Files\YoRHa Software\<App>`, for all users, Start menu folder **YoRHa Software** (all users). The installer asks for administrator rights (UAC) before it copies anything, and starts the app afterwards as the signed-in user, not as administrator.
   - macOS: `/Applications/YoRHa Software/<App>.app`, built as a `.pkg` with `macos-pkg.sh` (shared, keep it identical in every project).
   - Linux: `/opt/yorha-software/<app>`, with a link in `/usr/bin`.
 - Installers are in **English**, short and plain: Welcome → Folder → Install → Finish. Publisher is always **YoRHa Software**. Use the installer artwork from the brand kit. Don't add extra pages, options or bundled software.
 - Release file names don't change, because download links and in-app updates depend on them: `<App>-Windows-Setup.exe`, `<App>-macOS.pkg`, `<App>-Linux-amd64.deb`, `<App>-Linux-x86_64.AppImage`. Every release also has `SHA256SUMS.txt`.
 - The apps are **not code-signed with paid certificates** (the project is free). macOS apps are signed ad hoc (free) so they run on Apple Silicon. Never add a step that needs a paid certificate, and keep the README's Installation notice in line with what the installers really do.
-- If an app's install location ever changes, migrate existing installs (move the files and keep "open at login" working), as the current installers do.
-- Release notes: write this version's changes in `docs/RELEASE.md`. CI adds them to the shared template in `.github/RELEASE_TEMPLATE.md` (download table and installation notice).
+- If an app's install location ever changes, migrate existing installs (remove the old copy, keep settings, shortcuts and "open at login" working), as the current installers do for the old per-user installs. CI installs the previous release first and checks the move.
+- Release notes: every version has its own file, `docs/releases/<tag>.md` (for example `docs/releases/v1.4.6.md`). Never reuse or overwrite another version's notes. The release workflow puts them inside the shared template (`.github/RELEASE_TEMPLATE.md`: download table and installation notice), and the **Release notes** workflow updates a published release whenever its file changes.
 - Versions follow semantic versioning: `x.y.Z` fixes, `x.Y.0` features, `X.0.0` big changes.
+
+### Persian text on GitHub
+- GitHub sets each paragraph's direction from its first letter, so a Persian line that starts with a Latin word, a number or Markdown markup shows left to right. Every Persian line in Markdown (README, release notes, any `.md`) starts with a RIGHT-TO-LEFT MARK (U+200F), after the Markdown markers (`## `, `- `, `> `, table cells). Persian sections also sit inside `<div dir="rtl">`.
+- Don't type the mark by hand: run `rtl.py` (in `brand-kit/`, and copied into each project) on the files you changed. CI runs `rtl.py --check` and fails if a Persian line is missing it.
 
 ### Working on the code
 - Every change goes through a pull request. Merge only when CI is green: CI builds every installer and installs and uninstalls it on clean machines.
