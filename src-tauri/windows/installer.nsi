@@ -1,10 +1,13 @@
-; YoRHa FM installer: Tauri's NSIS template (tauri-bundler 2.10.6) with three changes,
-; each marked "YoRHa FM:" below.
-;   1. Default install folder: <system drive>\YoRHa Software\YoRHa FM
+; YoRHa FM installer: Tauri's NSIS template (tauri-bundler 2.10.6) with these changes,
+; each marked "YoRHa FM:" below. Installs for all users (installMode perMachine), so
+; Windows asks for administrator rights before anything is copied.
+;   1. Default install folder: C:\Program Files\YoRHa Software\YoRHa FM
 ;   2. Uninstalling always removes settings and app data (no checkbox), except during updates
 ;   3. The empty "YoRHa Software" folder is removed with the app
 ;   4. The Start menu shortcut always goes in the "YoRHa Software" folder (no folder page),
 ;      and a shortcut left at the top of the Start menu by 1.2.x and earlier is moved there
+;   5. A per-user copy installed by 1.3.0 and earlier (<system drive>\YoRHa Software\YoRHa FM)
+;      is removed, keeping its settings, and its shortcuts are recreated for the new copy
 ; Keep in step with the Tauri CLI version in package.json when upgrading it.
 
 Unicode true
@@ -85,6 +88,8 @@ Var UpdateMode
 Var NoShortcutMode
 Var WixMode
 Var OldMainBinaryName
+Var MigratedFrom ; YoRHa FM: change 5
+Var MigratedDesktop
 
 Name "${PRODUCTNAME}"
 BrandingText "${COPYRIGHT}"
@@ -504,9 +509,12 @@ Function .onInit
   !insertmacro SetContext
 
   ${If} $INSTDIR == "${PLACEHOLDER_INSTALL_DIR}"
-    ; YoRHa FM: install to <system drive>\YoRHa Software\YoRHa FM (C:\YoRHa Software\YoRHa FM)
-    StrCpy $0 $WINDIR 3
-    StrCpy $INSTDIR "$0YoRHa Software\${PRODUCTNAME}"
+    ; YoRHa FM: install to C:\Program Files\YoRHa Software\YoRHa FM
+    ${If} ${RunningX64}
+      StrCpy $INSTDIR "$PROGRAMFILES64\YoRHa Software\${PRODUCTNAME}"
+    ${Else}
+      StrCpy $INSTDIR "$PROGRAMFILES\YoRHa Software\${PRODUCTNAME}"
+    ${EndIf}
 
     Call RestorePreviousInstallLocation
   ${EndIf}
@@ -642,6 +650,9 @@ Section WebView2
 SectionEnd
 
 Section Install
+  ; YoRHa FM: remove a per-user copy from 1.3.0 and earlier first (change 5)
+  Call MigrateUserInstall
+
   SetOutPath $INSTDIR
 
   !ifmacrodef NSIS_HOOK_PREINSTALL
@@ -728,6 +739,18 @@ Section Install
   !insertmacro MUI_STARTMENU_WRITE_BEGIN Application
     Call CreateOrUpdateStartMenuShortcut
   !insertmacro MUI_STARTMENU_WRITE_END
+
+  ; YoRHa FM: shortcuts for a copy moved from a per-user install (change 5); an update
+  ; doesn't create shortcuts by itself
+  ${If} $MigratedFrom != ""
+    CreateDirectory "$SMPROGRAMS\YoRHa Software"
+    CreateShortcut "$SMPROGRAMS\YoRHa Software\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\YoRHa Software\${PRODUCTNAME}.lnk"
+    ${If} $MigratedDesktop = 1
+      CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+      !insertmacro SetLnkAppUserModelId "$DESKTOP\${PRODUCTNAME}.lnk"
+    ${EndIf}
+  ${EndIf}
 
   ; Create desktop shortcut for silent and passive installers
   ; because finish page will be skipped
@@ -901,6 +924,46 @@ Section Uninstall
     SetAutoClose true
   ${EndIf}
 SectionEnd
+
+; YoRHa FM: 1.3.0 and earlier installed per user, in <system drive>\YoRHa Software\YoRHa FM.
+; Run that copy's uninstaller in update mode (which keeps settings and app data), then
+; remove what it leaves: its registry keys and the current user's shortcuts.
+Function MigrateUserInstall
+  StrCpy $MigratedFrom ""
+  StrCpy $MigratedDesktop 0
+  ReadRegStr $R1 HKCU "${UNINSTKEY}" "InstallLocation"
+  ${If} $R1 == ""
+    Return
+  ${EndIf}
+  ; The location is stored in quotes
+  StrCpy $R2 $R1 1
+  ${If} $R2 == '"'
+    StrCpy $R1 $R1 "" 1
+    StrCpy $R1 $R1 -1
+  ${EndIf}
+  ${If} $R1 == $INSTDIR
+    Return
+  ${EndIf}
+  StrCpy $MigratedFrom $R1
+  ${If} ${FileExists} "$R1\uninstall.exe"
+    ExecWait '"$R1\uninstall.exe" /S /UPDATE _?=$R1'
+    Delete "$R1\uninstall.exe"
+  ${EndIf}
+  RMDir "$R1"
+  RMDir "$R1\.."
+  DeleteRegKey HKCU "${UNINSTKEY}"
+  DeleteRegKey HKCU "${MANUPRODUCTKEY}"
+  DeleteRegKey /ifempty HKCU "${MANUKEY}"
+  SetShellVarContext current
+  ${If} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+    StrCpy $MigratedDesktop 1
+    Delete "$DESKTOP\${PRODUCTNAME}.lnk"
+  ${EndIf}
+  Delete "$SMPROGRAMS\YoRHa Software\${PRODUCTNAME}.lnk"
+  RMDir "$SMPROGRAMS\YoRHa Software"
+  Delete "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+  SetShellVarContext all
+FunctionEnd
 
 Function RestorePreviousInstallLocation
   ReadRegStr $4 SHCTX "${MANUPRODUCTKEY}" ""

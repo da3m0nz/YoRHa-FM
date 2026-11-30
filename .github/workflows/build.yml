@@ -1,7 +1,7 @@
 name: Build
 
 # YoRHa Software release layout (shared with RoozPod):
-#   YoRHa-FM-Windows-Setup.exe       installs to C:\YoRHa Software\YoRHa FM
+#   YoRHa-FM-Windows-Setup.exe       installs to C:\Program Files\YoRHa Software\YoRHa FM (asks for administrator rights)
 #   YoRHa-FM-macOS.pkg               installs to /Applications/YoRHa Software/YoRHa FM.app
 #   YoRHa-FM-Linux-amd64.deb         installs to /opt/yorha-software/yorha-fm
 #   YoRHa-FM-Linux-x86_64.AppImage   runs without installing
@@ -73,6 +73,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
 
+      - name: Persian text reads right to left on GitHub
+        if: matrix.os == 'linux'
+        run: python3 scripts/rtl.py --check README.md docs/releases/*.md
+
       - run: npm ci
 
       - name: Build app
@@ -116,20 +120,29 @@ jobs:
           codesign --verify --deep "/Applications/YoRHa Software/YoRHa FM.app"
           sudo rm -rf "/Applications/YoRHa Software/YoRHa FM.app"
 
-      - name: Install and uninstall (Windows)
+      - name: Install over the previous per-user version, and uninstall (Windows)
         if: matrix.os == 'windows'
         shell: pwsh
         run: |
+          # The last per-user release (1.3.0) must be moved to Program Files, keeping its settings.
+          Invoke-WebRequest https://github.com/da3m0nz/YoRHa-FM/releases/download/v1.3.0/YoRHa-FM-Windows-Setup.exe -OutFile old-setup.exe
+          Start-Process old-setup.exe -ArgumentList '/S' -Wait
+          $old = "$env:SystemDrive\YoRHa Software\YoRHa FM"
+          if (-not (Get-ChildItem $old -Filter *.exe -ErrorAction SilentlyContinue)) { throw "The previous version did not install" }
           Start-Process "release-files/$env:APP-Windows-Setup.exe" -ArgumentList '/S' -Wait
-          $dir = "$env:SystemDrive\YoRHa Software\YoRHa FM"
+          $dir = "$env:ProgramFiles\YoRHa Software\YoRHa FM"
           $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
           if (-not $exe) { throw "The installer did not install the app in $dir" }
-          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\YoRHa Software\YoRHa FM.lnk")) { throw "No Start menu shortcut in the YoRHa Software folder" }
-          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YoRHa FM'
+          if (Test-Path "$env:SystemDrive\YoRHa Software") { throw "The previous per-user copy was left behind" }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YoRHa FM') { throw "The previous per-user Apps entry was left behind" }
+          if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\YoRHa Software\YoRHa FM.lnk")) { throw "No Start menu shortcut in the YoRHa Software folder" }
+          if (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\YoRHa Software\YoRHa FM.lnk") { throw "The per-user Start menu shortcut was left behind" }
+          $entry = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YoRHa FM'
           if ($entry.Publisher -ne "YoRHa Software") { throw "Unexpected publisher: $($entry.Publisher)" }
           Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
           Start-Sleep 3
           if (Test-Path $exe.FullName) { throw "The uninstaller left $($exe.Name) behind" }
+          if (Test-Path "$env:ProgramFiles\YoRHa Software") { throw "The uninstaller left the empty YoRHa Software folder behind" }
 
       - name: Install and uninstall (Linux)
         if: matrix.os == 'linux'
@@ -164,6 +177,7 @@ jobs:
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
           tag="v$version"
+          [ -f "docs/releases/$tag.md" ] || { echo "::error::Write the notes for $tag in docs/releases/$tag.md"; exit 1; }
           echo "TAG=$tag" >> "$GITHUB_ENV"
           cd release-files
           sha256sum "$APP"-* | grep -v '\.sig$' > SHA256SUMS.txt
@@ -189,8 +203,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Shared YoRHa Software release notes, with this version's changes from docs/RELEASE.md.
-          sed "s/TAG/$TAG/g" .github/RELEASE_TEMPLATE.md | awk -v f=docs/RELEASE.md '/<!-- Edit before publishing. -->/{while((getline l<f)>0)print l;next}1' > notes.md
+          scripts/release_notes.sh "$TAG" > notes.md
           draft=--draft
           if [ "${{ inputs.publish }}" = "true" ]; then draft=; fi
           gh release create "$TAG" release-files/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
