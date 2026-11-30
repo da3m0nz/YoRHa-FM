@@ -121,6 +121,7 @@ pub fn run() {
             media::register(app.handle());
             app.manage(discord::start());
             app.manage(lastfm::load(app.handle()));
+            startup::refresh_login_item(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {

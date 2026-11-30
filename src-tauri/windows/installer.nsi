@@ -3,6 +3,8 @@
 ;   1. Default install folder: <system drive>\YoRHa Software\YoRHa FM
 ;   2. Uninstalling always removes settings and app data (no checkbox), except during updates
 ;   3. The empty "YoRHa Software" folder is removed with the app
+;   4. The Start menu shortcut always goes in the "YoRHa Software" folder (no folder page),
+;      and a shortcut left at the top of the Start menu by 1.2.x and earlier is moved there
 ; Keep in step with the Tauri CLI version in package.json when upgrading it.
 
 Unicode true
@@ -424,7 +426,8 @@ FunctionEnd
 ; 6. Start menu shortcut page
 Var AppStartMenuFolder
 !if "${STARTMENUFOLDER}" != ""
-  !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
+  ; YoRHa FM: every YoRHa Software app uses the same Start menu folder, so don't ask
+  !define MUI_PAGE_CUSTOMFUNCTION_PRE Skip
   !define MUI_STARTMENUPAGE_DEFAULTFOLDER "${STARTMENUFOLDER}"
 !else
   !define MUI_PAGE_CUSTOMFUNCTION_PRE Skip
@@ -917,6 +920,19 @@ Function un.SkipIfPassive
 FunctionEnd
 
 Function CreateOrUpdateStartMenuShortcut
+  !if "${STARTMENUFOLDER}" != ""
+    ; YoRHa FM: move a shortcut from the top of the Start menu (1.2.x and earlier) into the folder
+    !insertmacro IsShortcutTarget "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    Pop $0
+    ${If} $0 = 1
+      Delete "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+      CreateDirectory "$SMPROGRAMS\$AppStartMenuFolder"
+      CreateShortcut "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+      !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\$AppStartMenuFolder\${PRODUCTNAME}.lnk"
+      Return
+    ${EndIf}
+  !endif
+
   ; We used to use product name as MAINBINARYNAME
   ; migrate old shortcuts to target the new MAINBINARYNAME
   StrCpy $R0 0

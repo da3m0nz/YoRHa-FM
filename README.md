@@ -1,22 +1,65 @@
-# YoRHa FM
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/brand/banner-dark.svg">
+    <img src=".github/brand/banner-light.svg" alt="YoRHa FM: A radio for coding and vibe coding" width="100%">
+  </picture>
+</p>
 
-A radio for coding and vibe coding. YoRHa FM streams hand-picked internet radio and live YouTube music, shows what's playing, and stays out of your way in the menu bar. It runs on macOS and Windows, in English and Persian.
+<p align="center">
+  <a href="https://github.com/da3m0nz/YoRHa-FM/releases/latest"><img src=".github/brand/badge-download.svg" alt="Download the latest release" height="24"></a>
+  <img src=".github/brand/badge-platforms.svg" alt="Platforms" height="24">
+  <a href="https://github.com/da3m0nz"><img src=".github/brand/badge-yorha.svg" alt="Made by YoRHa Software" height="24"></a>
+</p>
 
-![YoRHa FM](docs/screenshot-en.png)
+<p align="center">
+  <a href="#download"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="#features"><b>Features</b></a> &nbsp;·&nbsp;
+  <a href="#build-from-source"><b>Build from source</b></a> &nbsp;·&nbsp;
+  <a href="#contributors"><b>Contributors</b></a> &nbsp;·&nbsp;
+  <a href="#فارسی"><b>فارسی</b></a>
+</p>
 
-## Install
+YoRHa FM is a radio for coding and vibe coding. It streams hand-picked internet radio and live YouTube music, shows what's playing, and stays out of your way in the menu bar. It runs on Windows, macOS and Linux, in English and Persian.
 
-Download the latest version from **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)**:
+<p align="center"><img src="docs/screenshot-en.png" alt="YoRHa FM" width="900"></p>
 
-- **macOS** (Apple Silicon and Intel): `YoRHa.FM_x.y.z_universal.dmg`. Open it and drag YoRHa FM to Applications.
-- **Windows**: `YoRHa.FM_x.y.z_x64-setup.exe`. It installs to `C:\YoRHa Software\YoRHa FM`; uninstalling (Settings → Apps) removes the app together with its settings and data.
+## Download
 
-The app isn't code-signed yet, so the first launch needs one extra step:
+| Platform | File | Installs to |
+|---|---|---|
+| Windows 10 and 11 (64-bit) | [`YoRHa-FM-Windows-Setup.exe`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Windows-Setup.exe) | `C:\YoRHa Software\YoRHa FM` |
+| macOS (Apple Silicon and Intel) | [`YoRHa-FM-macOS.pkg`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-macOS.pkg) | `/Applications/YoRHa Software/YoRHa FM.app` |
+| Ubuntu, Debian and derivatives (64-bit) | [`YoRHa-FM-Linux-amd64.deb`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-amd64.deb) | `/opt/yorha-software/yorha-fm` |
+| Any Linux (64-bit) | [`YoRHa-FM-Linux-x86_64.AppImage`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-x86_64.AppImage) | Runs without installing |
 
-- **macOS**: right-click YoRHa FM in Applications, choose **Open**, then **Open** again. If macOS says the app "is damaged", run `xattr -cr "/Applications/YoRHa FM.app"` in Terminal once.
-- **Windows**: in the SmartScreen dialog, click **More info**, then **Run anyway**.
+No administrator rights are needed on Windows. Uninstalling (Settings → Apps) removes the app together with its settings and data. After the first install, YoRHa FM updates itself on Windows and macOS (Settings → Updates); on Linux it tells you when a new version is out.
 
-After that, YoRHa FM keeps itself up to date (Settings → Updates).
+All versions are on the [Releases](https://github.com/da3m0nz/YoRHa-FM/releases) page, each with a `SHA256SUMS.txt` file.
+
+## Installation notice
+
+YoRHa Software apps are free, and their source code is public. We don't buy code-signing certificates, so your operating system shows a warning the first time you run an installer. This is expected: every release is built by GitHub Actions straight from this repository.
+
+### Windows
+1. Run `YoRHa-FM-Windows-Setup.exe`.
+2. If **"Windows protected your PC"** appears, click **More info**.
+3. Click **Run anyway**.
+
+### macOS
+1. Open `YoRHa-FM-macOS.pkg`.
+2. If macOS says the installer **"cannot be opened"**, click **Done**.
+3. Open **System Settings → Privacy & Security**.
+4. Scroll down and click **Open Anyway** next to the installer's name.
+5. Confirm with your password and continue the installation.
+
+### Linux
+No warning is shown. Install the `.deb` with `sudo apt install ./YoRHa-FM-Linux-amd64.deb`, or make the AppImage executable and run it:
+`chmod +x YoRHa-FM-Linux-x86_64.AppImage`
+
+### Verify your download (optional)
+Each release includes a `SHA256SUMS.txt` file. Compare it with:
+- **Windows (PowerShell):** `Get-FileHash .\YoRHa-FM-Windows-Setup.exe`
+- **macOS / Linux:** `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`
 
 ## Features
 
@@ -44,7 +87,7 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 - **Track popup** in the screen corner when the track changes while YoRHa FM is in the background.
 
 **Around your desktop**
-- **Menu bar (macOS) / system tray (Windows)** with playback controls and the current track. Closing the window keeps the music playing.
+- **Menu bar (macOS) / system tray (Windows, Linux)** with playback controls and the current track. Closing the window keeps the music playing.
 - **Media keys and Now Playing**: keyboard and headphone play/pause/next/previous, the macOS Control Center widget and the Windows media flyout.
 - **Mini player** (`Shift+M`): a compact, always-on-top strip that can fade out when you're not using it, with adjustable opacity.
 - **Open at login**, optionally straight to the menu bar / tray.
@@ -70,7 +113,7 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 
 ![Mini player](docs/screenshot-mini.png)
 
-## Development
+## Build from source
 
 Requirements: [Node.js 22+](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
@@ -84,22 +127,28 @@ npm run tauri build    # build an installer for the current OS
 
 ## Builds and releases
 
-GitHub Actions builds a universal macOS `.dmg` (Apple Silicon and Intel) and a Windows `.exe` installer on every push to `main`; download them from the run's **Artifacts**.
+On every push to `main`, GitHub Actions builds all installers, installs and uninstalls each one on a clean Windows, macOS and Linux machine, and keeps the files as the run's **Artifacts**. The installers share one layout with every YoRHa Software app:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Installer | NSIS (`src-tauri/windows/installer.nsi`) | Installer package (`scripts/macos-pkg.sh`) | `.deb` (`scripts/linux-deb.sh`) and AppImage |
+| Location | `C:\YoRHa Software\YoRHa FM` | `/Applications/YoRHa Software/` | `/opt/yorha-software/yorha-fm` |
+| Menu | Start → YoRHa Software | Launchpad | Applications → Audio |
 
 Versions follow [semantic versioning](https://semver.org): `1.0.1` for fixes, `1.1.0` for new features, `2.0.0` for big changes. Bump `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` for every release; installed apps only offer an update when the new number is higher.
 
 To publish a release, push a version tag:
 
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.3.0 && git push origin v1.3.0
 # or: Actions → Build → Run workflow → tick "release"
 ```
 
-CI builds both platforms and creates a **draft** GitHub Release with the installers. Review the notes and publish it.
+CI builds every platform and creates a **draft** GitHub Release with the installers, `SHA256SUMS.txt` and the update manifest. Review the notes and publish it.
 
 ### In-app updates
 
-Updates are signed so the app only installs builds you made. Add the updater's private key as a repository secret named `TAURI_SIGNING_PRIVATE_KEY` (GitHub → Settings → Secrets and variables → Actions); its public key is in `src-tauri/tauri.conf.json`. With the secret set, each release also gets the update packages and a `latest.json`, and installed apps update themselves from Settings → Updates. Without it, builds still work and the app only tells people that a new version is available, linking to the Releases page.
+Updates are signed so the app only installs builds you made. Add the updater's private key as a repository secret named `TAURI_SIGNING_PRIVATE_KEY` (GitHub → Settings → Secrets and variables → Actions); its public key is in `src-tauri/tauri.conf.json`. With the secret set, each release also gets the update packages and a `latest.json`, and installed apps on Windows and macOS update themselves from Settings → Updates. Without it, builds still work and the app only tells people that a new version is available, linking to the Releases page.
 
 Keep the private key safe: if it's lost, already-installed copies can't update automatically to builds signed with a new key.
 
@@ -137,6 +186,27 @@ src-tauri/           Tauri 2 (Rust) shell
   src/startup.rs     open at login / start minimized
 ```
 
+## Contributors
+
+<table>
+  <tr>
+    <td align="center" width="140">
+      <a href="https://github.com/da3m0nz"><img src="https://github.com/da3m0nz.png?size=160" width="72" alt=""><br><b>Da3m0nZ</b></a><br>
+      <sub>Design · Product</sub>
+    </td>
+    <td align="center" width="140">
+      <a href="https://github.com/claude"><img src="https://github.com/claude.png?size=160" width="72" alt=""><br><b>Claude</b></a><br>
+      <sub>Engineering</sub>
+    </td>
+  </tr>
+</table>
+
+Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+
+## License
+
+© 2026 YoRHa Software. All rights reserved. The source code is public so you can read it, build it and suggest changes.
+
 ## Credits and notice
 
 All streams belong to their stations and are played from their public stream URLs. Please support them: [freeCodeCamp](https://www.freecodecamp.org/donate), [SomaFM](https://somafm.com/support/), [Nightride FM](https://nightride.fm), [Plaza](https://plaza.one), [Radio Paradise](https://radioparadise.com).
@@ -147,30 +217,39 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ## فارسی
 
-**YoRHa FM** یک رادیو برای وقت کدنویسی است: ایستگاه‌های رادیویی و پخش زنده‌ی یوتیوب را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و در منوبار کنار شما می‌ماند. نسخه‌ی مک و ویندوز دارد و رابط کاملاً فارسی است.
+<div dir="rtl">
 
-### نصب
+**YoRHa FM** رادیویی برای وقت کدنویسی است: ایستگاه‌های رادیویی و پخش زندهٔ یوتیوب را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و در منوبار کنار شما می‌ماند. نسخهٔ ویندوز، مک و لینوکس دارد و رابطش کاملاً فارسی است.
 
-آخرین نسخه را از صفحه‌ی **[Releases](https://github.com/da3m0nz/YoRHa-FM/releases/latest)** دانلود کنید:
+### دریافت
 
-- **مک** (اپل سیلیکون و اینتل): فایل `.dmg` را باز کنید و YoRHa FM را به Applications بکشید.
-- **ویندوز**: فایل `-setup.exe` را اجرا کنید. برنامه در `C:\YoRHa Software\YoRHa FM` نصب می‌شود و با حذف آن، همه‌ی تنظیمات و داده‌هایش هم پاک می‌شوند.
+| سیستم | فایل | محل نصب |
+|---|---|---|
+| ویندوز ۱۰ و ۱۱ | [YoRHa-FM-Windows-Setup.exe](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Windows-Setup.exe) | `C:\YoRHa Software\YoRHa FM` |
+| مک (اپل سیلیکون و اینتل) | [YoRHa-FM-macOS.pkg](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-macOS.pkg) | `/Applications/YoRHa Software` |
+| اوبونتو و دبیان | [YoRHa-FM-Linux-amd64.deb](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-amd64.deb) | `/opt/yorha-software/yorha-fm` |
+| هر لینوکسی | [YoRHa-FM-Linux-x86_64.AppImage](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-x86_64.AppImage) | بدون نصب اجرا می‌شود |
 
-چون برنامه هنوز امضای دیجیتال ندارد، اولین اجرا یک قدم اضافه دارد:
+همهٔ برنامه‌های YoRHa Software در پوشهٔ **YoRHa Software** نصب می‌شوند. نصب در ویندوز به دسترسی مدیر نیاز ندارد و با حذف برنامه، تنظیمات و داده‌هایش هم پاک می‌شوند. برنامه در ویندوز و مک خودش به‌روز می‌شود (تنظیمات ← به‌روزرسانی).
 
-- **مک**: روی YoRHa FM در Applications راست‌کلیک کنید، **Open** و دوباره **Open** را بزنید. اگر پیام «damaged» دیدید، یک بار در Terminal بزنید: `xattr -cr "/Applications/YoRHa FM.app"`
-- **ویندوز**: در پنجره‌ی SmartScreen روی **More info** و بعد **Run anyway** بزنید.
+### نکتهٔ نصب
 
-بعد از آن برنامه خودش به‌روز می‌شود (تنظیمات ← به‌روزرسانی).
+برنامه‌های YoRHa Software رایگان‌اند و کدشان عمومی است. ما گواهی پولی امضای دیجیتال نمی‌خریم؛ برای همین بار اولی که فایل نصب را اجرا می‌کنید، سیستم‌عامل هشدار می‌دهد. این طبیعی است: همهٔ نسخه‌ها را GitHub Actions مستقیماً از همین مخزن می‌سازد.
+
+- **ویندوز:** اگر پیام «Windows protected your PC» آمد، روی **More info** و بعد **Run anyway** بزنید.
+- **مک:** اگر پیام داد که فایل نصب «cannot be opened»، روی **Done** بزنید. به **System Settings ← Privacy & Security** بروید، پایین صفحه کنار نام فایل روی **Open Anyway** بزنید و با رمز عبور تأیید کنید.
+- **لینوکس:** هشداری نمی‌بینید.
+
+برای اطمینان از سالم بودن فایل، آن را با `SHA256SUMS.txt` همان نسخه مقایسه کنید.
 
 ### امکانات
 
-- ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زنده‌ی یوتیوب
-- رادیو آمریکا و رادیو فارسی، **همه‌ی کشورها** و جستجو در ده‌ها هزار ایستگاه دنیا
-- انتخاب کیفیت پخش، وصل شدن دوباره‌ی خودکار و تایمر خواب
-- تاریخچه‌ی آهنگ‌ها با باز کردن در Spotify / YouTube Music و کپی نام
+- ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زندهٔ یوتیوب
+- رادیو آمریکا و رادیو فارسی، **همهٔ کشورها** و جست‌وجو در ده‌ها هزار ایستگاه دنیا
+- انتخاب کیفیت پخش، وصل شدن دوبارهٔ خودکار و تایمر خواب
+- تاریخچهٔ آهنگ‌ها با باز کردن در Spotify / YouTube Music و کپی نام
 - کلیدهای مدیا، Now Playing مک و منوی مدیای ویندوز
-- پخش‌کننده‌ی کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)
+- پخش‌کنندهٔ کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)
 - تایمر تمرکز (پومودورو) و صداهای محیطی
 - وضعیت دیسکورد و اسکراب Last.fm
 - تم روشن و تیره، فارسی و انگلیسی، پشتیبان‌گیری و به‌روزرسانی خودکار
@@ -178,8 +257,22 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 ### میانبرها
 
 - **سراسری (حتی وقتی برنامه پشت پنجره‌های دیگر است):** `⌘⌥P` یا `Ctrl+Alt+P` پخش/مکث · `⌘⌥→` / `⌘⌥←` ایستگاه بعدی/قبلی · `⌘⌥Y` نمایش پنجره
-- **داخل برنامه:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` پخش‌کننده‌ی کوچک
+- **داخل برنامه:** `Space` پخش یا مکث · `←/→` ایستگاه قبلی یا بعدی · `↑/↓` صدا · `M` بی‌صدا · `Shift+M` پخش‌کنندهٔ کوچک
 
-### توسعه
+### ساخت از سورس
 
-`npm install` و بعد `npm run tauri dev`
+`npm install` و بعد `npm run tauri dev`. جزئیات در بخش [Build from source](#build-from-source).
+
+</div>
+
+---
+
+<p align="center">
+  <a href="https://github.com/da3m0nz">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/brand/logo-paper.svg">
+      <img src=".github/brand/logo-ink.svg" alt="YoRHa Software" height="40">
+    </picture>
+  </a>
+</p>
+<p align="center"><sub>Designed by <a href="https://github.com/da3m0nz">Da3m0nZ</a> · Built with <a href="https://github.com/claude">Claude</a> · © 2026 YoRHa Software</sub></p>

@@ -17,6 +17,16 @@ pub fn start_minimized(app: &AppHandle) -> bool {
     file(app).is_some_and(|f| f.exists())
 }
 
+/// Points "Open at login" at this copy of the app, in case it moved (for example into
+/// the "YoRHa Software" folder, where the installers put it).
+pub fn refresh_login_item(app: &AppHandle) {
+    use tauri_plugin_autostart::ManagerExt;
+    let login = app.autolaunch();
+    if login.is_enabled().unwrap_or(false) {
+        let _ = login.enable();
+    }
+}
+
 /// Launched by the login item (rather than by the user)?
 pub fn launched_at_login() -> bool {
     std::env::args().any(|a| a == AUTOSTART_ARG)
