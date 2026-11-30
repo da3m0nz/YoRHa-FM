@@ -34,12 +34,21 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 - **Liked tracks**, kept in their own list.
 - **Generated cover art** for every station without artwork, with several designs per mood so neighbouring stations never look alike; each list can be shown as cards or as a compact text list.
 
+**Yours, personally**
+- **Quick search** (`⌘K` / `Ctrl+K`): find and play any station, mood or country, or run an action.
+- **Lyrics** for the playing track (from [LRCLIB](https://lrclib.net)), following the music when the station reports its position. Select lines to copy them or share them.
+- **Share cards**: a picture of the track, or of a few lyric lines, in the track's colours, ready to post.
+- **Stats**: listening time this week, a 12-week activity grid, streaks, time of day, and your top stations and artists. Kept on your computer.
+- **Your name** in greetings that change through the day, in your stats and on share cards.
+- **Wellbeing reminders** to stand up and drink water, in a small popup.
+- **Track popup** in the screen corner when the track changes while YoRHa FM is in the background.
+
 **Around your desktop**
 - **Menu bar (macOS) / system tray (Windows)** with playback controls and the current track. Closing the window keeps the music playing.
 - **Media keys and Now Playing**: keyboard and headphone play/pause/next/previous, the macOS Control Center widget and the Windows media flyout.
 - **Mini player** (`Shift+M`): a compact, always-on-top strip that can fade out when you're not using it, with adjustable opacity.
 - **Open at login**, optionally straight to the menu bar / tray.
-- **Global shortcuts** that work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
+- **Shortcuts you can change** in Settings, each with a description. **Global shortcuts** work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
 - **In-app shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
 
 **Focus**
@@ -48,7 +57,7 @@ After that, YoRHa FM keeps itself up to date (Settings → Updates).
 
 **Connected**
 - **Discord status** shows what you're listening to.
-- **Last.fm scrobbling** for radio tracks.
+- **Last.fm scrobbling** for radio tracks; liked tracks are loved on Last.fm too.
 
 **Yours**
 - **Light, dark or system theme**, and **English or Persian** with a full right-to-left layout and Persian digits.
