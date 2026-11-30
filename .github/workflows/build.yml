@@ -89,29 +89,29 @@ jobs:
       - name: Package
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          mkdir -p dist
+          mkdir -p release-files
           case "${{ matrix.os }}" in
             macos)
               bundle=src-tauri/target/universal-apple-darwin/release/bundle/macos
-              scripts/macos-pkg.sh "$bundle/YoRHa FM.app" "$version" src-tauri/macos/installer-background.png "dist/$APP-macOS.pkg"
+              scripts/macos-pkg.sh "$bundle/YoRHa FM.app" "$version" src-tauri/macos/installer-background.png "release-files/$APP-macOS.pkg"
               if [ -f "$bundle/YoRHa FM.app.tar.gz.sig" ]; then
-                cp "$bundle/YoRHa FM.app.tar.gz" "dist/$APP-macOS-update.app.tar.gz"
-                cp "$bundle/YoRHa FM.app.tar.gz.sig" "dist/$APP-macOS-update.app.tar.gz.sig"
+                cp "$bundle/YoRHa FM.app.tar.gz" "release-files/$APP-macOS-update.app.tar.gz"
+                cp "$bundle/YoRHa FM.app.tar.gz.sig" "release-files/$APP-macOS-update.app.tar.gz.sig"
               fi ;;
             windows)
               setup=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe)
-              cp "$setup" "dist/$APP-Windows-Setup.exe"
-              [ -f "$setup.sig" ] && cp "$setup.sig" "dist/$APP-Windows-Setup.exe.sig" || true ;;
+              cp "$setup" "release-files/$APP-Windows-Setup.exe"
+              [ -f "$setup.sig" ] && cp "$setup.sig" "release-files/$APP-Windows-Setup.exe.sig" || true ;;
             linux)
-              cp src-tauri/target/release/bundle/appimage/*.AppImage "dist/$APP-Linux-x86_64.AppImage"
-              scripts/linux-deb.sh "$version" "dist/$APP-Linux-amd64.deb" ;;
+              cp src-tauri/target/release/bundle/appimage/*.AppImage "release-files/$APP-Linux-x86_64.AppImage"
+              scripts/linux-deb.sh "$version" "release-files/$APP-Linux-amd64.deb" ;;
           esac
-          ls -la dist
+          ls -la release-files
 
       - name: Install and uninstall (macOS)
         if: matrix.os == 'macos'
         run: |
-          sudo installer -pkg "dist/$APP-macOS.pkg" -target /
+          sudo installer -pkg "release-files/$APP-macOS.pkg" -target /
           test -d "/Applications/YoRHa Software/YoRHa FM.app/Contents/MacOS"
           codesign --verify --deep "/Applications/YoRHa Software/YoRHa FM.app"
           sudo rm -rf "/Applications/YoRHa Software/YoRHa FM.app"
@@ -120,7 +120,7 @@ jobs:
         if: matrix.os == 'windows'
         shell: pwsh
         run: |
-          Start-Process "dist/$env:APP-Windows-Setup.exe" -ArgumentList '/S' -Wait
+          Start-Process "release-files/$env:APP-Windows-Setup.exe" -ArgumentList '/S' -Wait
           $dir = "$env:SystemDrive\YoRHa Software\YoRHa FM"
           $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
           if (-not $exe) { throw "The installer did not install the app in $dir" }
@@ -134,7 +134,7 @@ jobs:
       - name: Install and uninstall (Linux)
         if: matrix.os == 'linux'
         run: |
-          sudo apt-get install -y -qq "./dist/$APP-Linux-amd64.deb"
+          sudo apt-get install -y -qq "./release-files/$APP-Linux-amd64.deb"
           test -x /opt/yorha-software/yorha-fm/yorha-fm
           test -f /usr/share/applications/yorha-fm.desktop
           sudo apt-get remove -y -qq yorha-fm
@@ -143,7 +143,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: yorha-fm-${{ matrix.os }}
-          path: dist/*
+          path: release-files/*
           if-no-files-found: error
 
   release:
@@ -157,7 +157,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          path: dist
+          path: release-files
           merge-multiple: true
 
       - name: Checksums and update manifest
@@ -165,7 +165,7 @@ jobs:
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
           tag="v$version"
           echo "TAG=$tag" >> "$GITHUB_ENV"
-          cd dist
+          cd release-files
           sha256sum "$APP"-* | grep -v '\.sig$' > SHA256SUMS.txt
           cat SHA256SUMS.txt
           # In-app updates for Windows and macOS (Linux users get a link to this page).
@@ -192,5 +192,5 @@ jobs:
           sed "s/TAG/$TAG/g" .github/RELEASE_TEMPLATE.md > notes.md
           draft=--draft
           if [ "${{ inputs.publish }}" = "true" ]; then draft=; fi
-          gh release create "$TAG" dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+          gh release create "$TAG" release-files/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "YoRHa FM ${TAG#v}" --notes-file notes.md $draft
