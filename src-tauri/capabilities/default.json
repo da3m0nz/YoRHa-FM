@@ -57,6 +57,7 @@
     "allow-set-start-minimized",
     "allow-write-text-file",
     "allow-read-text-file",
+    "allow-write-binary-file",
     "allow-show-toast",
     "allow-toast-clicked",
     "allow-show-main-window",

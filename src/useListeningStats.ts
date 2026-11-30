@@ -9,6 +9,8 @@ export interface DayStats {
   s: Record<string, number>;
   /** Seconds per artist. */
   a: Record<string, number>;
+  /** Seconds by part of day: night (0–6), morning (6–12), afternoon (12–18), evening (18–24). */
+  p?: [number, number, number, number];
 }
 export type Stats = Record<string, DayStats>;
 
@@ -32,8 +34,12 @@ export function useListeningStats(playing: boolean, station: string | null, arti
       const { station: st, artist: ar } = now.current;
       const key = dayKey();
       setStats((prev) => {
-        const day: DayStats = prev[key] ? { t: prev[key].t, s: { ...prev[key].s }, a: { ...prev[key].a } } : { t: 0, s: {}, a: {} };
+        const old = prev[key];
+        const day: DayStats = old
+          ? { t: old.t, s: { ...old.s }, a: { ...old.a }, p: [...(old.p ?? [0, 0, 0, 0])] as DayStats["p"] }
+          : { t: 0, s: {}, a: {}, p: [0, 0, 0, 0] };
         day.t += TICK_S;
+        day.p![Math.floor(new Date().getHours() / 6)] += TICK_S;
         if (st) day.s[st] = (day.s[st] ?? 0) + TICK_S;
         if (ar) day.a[ar] = (day.a[ar] ?? 0) + TICK_S;
         const next: Stats = { ...prev, [key]: day };
@@ -65,4 +71,22 @@ export function topOf(days: DayStats[], field: "s" | "a", n = 5) {
   const sum = new Map<string, number>();
   for (const d of days) for (const [k, v] of Object.entries(d[field])) sum.set(k, (sum.get(k) ?? 0) + v);
   return [...sum].sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+
+/** Days in a row with some listening, ending today (or yesterday), and the longest run. */
+export function streaks(stats: Stats) {
+  const has = (n: number) => (stats[dayKey(new Date(Date.now() - n * 86400000))]?.t ?? 0) > 0;
+  let current = 0;
+  for (let n = has(0) ? 0 : 1; has(n); n++) current++;
+  const keys = Object.keys(stats).filter((k) => stats[k].t > 0).sort();
+  let longest = 0;
+  let run = 0;
+  let prev: number | null = null;
+  for (const k of keys) {
+    const d = new Date(`${k}T12:00:00`).getTime();
+    run = prev !== null && Math.round((d - prev) / 86400000) === 1 ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prev = d;
+  }
+  return { current, longest };
 }

@@ -109,6 +109,7 @@ pub fn run() {
             startup::set_start_minimized,
             files::write_text_file,
             files::read_text_file,
+            files::write_binary_file,
             toast::show_toast,
             toast::toast_clicked,
             shortcuts::show_main_window,

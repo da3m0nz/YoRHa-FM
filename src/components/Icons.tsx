@@ -334,3 +334,9 @@ export const SunIcon = (p: P) => (
     <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
   </svg>
 );
+export const ShareIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5" />
+    <path d="M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" />
+  </svg>
+);

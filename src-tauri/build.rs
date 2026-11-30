@@ -19,6 +19,7 @@ const COMMANDS: &[&str] = &[
     "set_start_minimized",
     "write_text_file",
     "read_text_file",
+    "write_binary_file",
     "show_toast",
     "toast_clicked",
     "show_main_window",

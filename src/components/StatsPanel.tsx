@@ -1,5 +1,6 @@
 import { useI18n } from "../i18n";
-import { lastDays, topOf, type Stats } from "../useListeningStats";
+import { lastDays, streaks, topOf, type Stats } from "../useListeningStats";
+import type { TKey } from "../i18n";
 
 /** "3h 20m" / «۳ ساعت ۲۰ دقیقه». */
 export function useDuration() {
@@ -84,6 +85,79 @@ function ActivityGrid({ stats, fmt }: { stats: Stats; fmt: (s: number) => string
   );
 }
 
+const PART_SHADES = ["bg-accent/35", "bg-accent/60", "bg-accent/80", "bg-accent"];
+
+/** Streak, when in the day you listen, and your busiest weekday. */
+function Rhythm({ stats }: { stats: Stats }) {
+  const { t, num, lang } = useI18n();
+  const fmt = useDuration();
+  const { current, longest } = streaks(stats);
+  const days = Object.values(stats);
+  const parts = [0, 1, 2, 3].map((i) => days.reduce((a, d) => a + (d.p?.[i] ?? 0), 0));
+  const partsTotal = parts.reduce((a, b) => a + b, 0);
+  const top = partsTotal ? parts.indexOf(Math.max(...parts)) : -1;
+  // Average listening per weekday (0 = Monday).
+  const byDay = Array.from({ length: 7 }, () => ({ sum: 0, n: 0 }));
+  for (const [k, d] of Object.entries(stats)) {
+    const wd = (new Date(`${k}T12:00:00`).getDay() + 6) % 7;
+    byDay[wd].sum += d.t;
+    byDay[wd].n += 1;
+  }
+  const avg = byDay.map((d) => (d.n ? d.sum / d.n : 0));
+  const busiest = avg.indexOf(Math.max(...avg));
+  const weekday = new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-US", { weekday: "long" }).format(new Date(2024, 0, 1 + busiest));
+  const pct = (v: number) => `${num(Math.round((v / partsTotal) * 100))}${lang === "fa" ? "٪" : "%"}`;
+
+  return (
+    <div className="flex min-w-[15rem] flex-1 flex-col gap-5">
+      <div className="flex gap-8">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsStreak")}</span>
+          <span className="font-display text-3xl font-medium tabular-nums">
+            {num(current)} <span className="font-sans text-sm text-stone-500 dark:text-stone-400">{t("statsDays")}</span>
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsLongest")}</span>
+          <span className="font-display text-3xl font-medium tabular-nums">
+            {num(longest)} <span className="font-sans text-sm text-stone-500 dark:text-stone-400">{t("statsDays")}</span>
+          </span>
+        </div>
+      </div>
+
+      {partsTotal > 0 && (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsTimeOfDay")}</span>
+            <span className="text-xs text-stone-600 dark:text-stone-300">{t("statsMostlyAt").replace("{p}", t(`part${top}` as TKey).toLowerCase())}</span>
+          </div>
+          <div className="flex h-2.5 overflow-hidden rounded-full bg-stone-900/[0.06] dark:bg-white/[0.07]">
+            {parts.map((v, i) => (v ? <div key={i} className={PART_SHADES[i]} style={{ width: `${(v / partsTotal) * 100}%` }} title={`${t(`part${i}` as TKey)} · ${fmt(v)}`} /> : null))}
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {parts.map((v, i) => (
+              <div key={i} className="flex flex-col">
+                <span className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+                  <span className={`size-2 rounded-full ${PART_SHADES[i]}`} />
+                  {t(`part${i}` as TKey)}
+                </span>
+                <span className="ps-3.5 text-sm tabular-nums">{pct(v)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-0.5">
+        <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsBusiestDay")}</span>
+        <span className="text-base font-medium">
+          {weekday} <span className="text-sm font-normal text-stone-500 dark:text-stone-400">· {fmt(avg[busiest])}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** Listening time: this week (vs. last), twelve weeks of activity, and what you play most. */
 export function StatsPanel({ stats }: { stats: Stats }) {
   const { t, num } = useI18n();
@@ -120,7 +194,10 @@ export function StatsPanel({ stats }: { stats: Stats }) {
         </div>
       </div>
 
-      <ActivityGrid stats={stats} fmt={fmt} />
+      <div className="flex flex-wrap items-start gap-x-12 gap-y-6">
+        <ActivityGrid stats={stats} fmt={fmt} />
+        <Rhythm stats={stats} />
+      </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-10 gap-y-6">
         <TopList title={t("statsTopStations")} rows={topOf(week.map((d) => d.day), "s")} fmt={fmt} />

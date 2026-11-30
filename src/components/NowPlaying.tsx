@@ -31,6 +31,7 @@ interface Props {
   onStart: () => void;
   /** Stop and deselect the station. */
   onClose: () => void;
+  onShare: () => void;
   /** Rendered between the volume control and the like / more buttons. */
   quick?: React.ReactNode;
 }
@@ -164,7 +165,7 @@ export function NowPlaying(p: Props) {
               <HeartIcon filled={p.liked} />
             </button>
           )}
-          <MoreMenu station={s} track={track} />
+          <MoreMenu station={s} track={track} onShare={p.onShare} />
         </div>
         </div>
       </div>

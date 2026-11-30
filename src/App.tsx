@@ -41,6 +41,8 @@ import { useSystemMedia } from "./useSystemMedia";
 import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { SHORTCUTS, comboFromEvent, defaultShortcuts, normalize, type ShortcutAction, type ShortcutMap } from "./shortcuts";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
+import { ShareDialog } from "./components/ShareDialog";
+import type { CardInput } from "./shareCard";
 import { formatCombo } from "./shortcuts";
 import { MOOD_ICONS } from "./components/Sidebar";
 import { Flag } from "./components/Flag";
@@ -397,6 +399,22 @@ export default function App() {
   const [storedShortcuts, setShortcuts] = useLocalState<Partial<ShortcutMap>>("yorha.shortcuts", {});
   const shortcuts = useMemo(() => ({ ...defaultShortcuts(), ...storedShortcuts }) as ShortcutMap, [storedShortcuts]);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // Share card for the current track, or for some of its lyrics.
+  const [shareInput, setShareInput] = useState<CardInput | null>(null);
+  const openShare = (lines: string[] = []) => {
+    if (!station) return;
+    setShareInput({
+      title: track?.title || station.name,
+      artist: track?.artist || station.network,
+      station: station.name,
+      cover: art?.src,
+      color: art?.color && isColorful(art.color) ? art.color : hexToRgb(station.color),
+      glyph: station.glyph,
+      lines,
+      label: i18n.t("cardListening"),
+      footer: i18n.t("cardFooter"),
+    });
+  };
   const [settingsOpen, setSettingsOpen] = useState(false);
   const toggleFavorite = (id: string) => setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
   const runAction = (a: ShortcutAction) => {
@@ -545,6 +563,7 @@ export default function App() {
             onDone={() => setOnboarded(true)}
           />
         )}
+        <ShareDialog input={shareInput} onClose={() => setShareInput(null)} />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
         <CountriesDialog
           open={countriesOpen}
@@ -642,6 +661,7 @@ export default function App() {
                   onMute={() => setMuted((m) => !m)}
                   onLike={toggleLike}
                   onRetry={() => station && player.play(station)}
+                  onShare={() => openShare()}
                   quick={
                     <QuickStrip
                       favorites={favoriteStations}
@@ -686,7 +706,7 @@ export default function App() {
                   onClearHistory={() => setSeen([])}
                   directory={directorySearch}
                   onAllCountries={() => setCountriesOpen(true)}
-                  lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} />}
+                  lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} onShare={openShare} />}
                   stats={<StatsPanel stats={stats} />}
                   onUnlike={(t) => {
                     lastfmLove(t, false);

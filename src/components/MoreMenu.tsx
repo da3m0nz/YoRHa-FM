@@ -4,7 +4,7 @@ import type { Station } from "../stations";
 import { useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { iconButton } from "./Controls";
-import { ExternalIcon, MoreIcon } from "./Icons";
+import { ExternalIcon, MoreIcon, ShareIcon } from "./Icons";
 
 export const searchLinks = (track: Track) => {
   const q = encodeURIComponent([track.artist, track.title].filter(Boolean).join(" "));
@@ -18,7 +18,7 @@ export const searchLinks = (track: Track) => {
 const itemClass =
   "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
 
-export function MoreMenu({ station, track }: { station: Station; track: Track | null }) {
+export function MoreMenu({ station, track, onShare }: { station: Station; track: Track | null; onShare: () => void }) {
   const { t } = useI18n();
   return (
     <Menu.Root>
@@ -42,6 +42,10 @@ export function MoreMenu({ station, track }: { station: Station; track: Track | 
                 <Menu.Separator className="mx-2 my-1 h-px bg-stone-200 dark:bg-stone-700" />
               </>
             )}
+            <Menu.Item className={itemClass} onClick={onShare}>
+              {t("shareTrack")}
+              <ShareIcon width={13} height={13} className="opacity-60" />
+            </Menu.Item>
             <Menu.Item className={itemClass} onClick={() => openExternal(station.homepage)}>
               {t("visitStation")}
               <ExternalIcon width={13} height={13} className="opacity-60" />
