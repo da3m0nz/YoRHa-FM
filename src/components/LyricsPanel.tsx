@@ -31,14 +31,15 @@ export function LyricsPanel({ status, lyrics, elapsed }: Props) {
   if (lyrics.instrumental) return note(t("lyricsInstrumental"));
 
   return (
-    <div ref={box} className="flex flex-col items-center gap-1 py-6 text-center" dir="auto">
+    // Always left-aligned (also in the Persian interface); each line keeps its own text direction.
+    <div ref={box} className="flex flex-col items-start gap-1 py-6 text-left" dir="ltr">
       {follow
         ? lines!.map((l, i) => (
             <p
               key={i}
               data-line={i}
               className={cn(
-                "max-w-xl font-display text-xl leading-snug transition-[color,opacity,transform] duration-300",
+                "max-w-2xl origin-left text-left font-display text-xl leading-snug [unicode-bidi:plaintext] transition-[color,opacity,transform] duration-300",
                 i === current ? "scale-[1.03] text-ink" : "text-stone-500/70 dark:text-stone-400/60",
                 !l.text && "h-4",
               )}
@@ -47,7 +48,7 @@ export function LyricsPanel({ status, lyrics, elapsed }: Props) {
             </p>
           ))
         : (lyrics.plain ?? lines?.map((l) => l.text).join("\n") ?? "").split("\n").map((line, i) => (
-            <p key={i} className={cn("max-w-xl font-display text-lg leading-relaxed", !line && "h-4")}>
+            <p key={i} className={cn("max-w-2xl text-left font-display text-lg leading-relaxed [unicode-bidi:plaintext]", !line && "h-4")}>
               {line}
             </p>
           ))}
