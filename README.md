@@ -38,7 +38,7 @@ All versions are on the [Releases](https://github.com/da3m0nz/YoRHa-FM/releases)
 
 ## Installation notice
 
-YoRHa Software apps are free, and their source code is public. We don't buy code-signing certificates, so your operating system shows a warning the first time you run an installer. This is expected: every release is built by GitHub Actions straight from this repository.
+YoRHa Software apps are free and open source. We don't buy code-signing certificates, so your operating system shows a warning the first time you run an installer. This is expected: every release is built by GitHub Actions straight from this repository.
 
 ### Windows
 1. Run `YoRHa-FM-Windows-Setup.exe`.
@@ -144,7 +144,7 @@ git tag v1.3.0 && git push origin v1.3.0
 # or: Actions → Build → Run workflow → tick "release"
 ```
 
-CI builds every platform and creates a **draft** GitHub Release with the installers, `SHA256SUMS.txt` and the update manifest. Review the notes and publish it.
+CI builds every platform and creates a **draft** GitHub Release with the installers, `SHA256SUMS.txt`, the update manifest and the notes from `docs/RELEASE.md`. Review it and publish it.
 
 ### In-app updates
 
@@ -205,7 +205,9 @@ Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](.github/
 
 ## License
 
-© 2026 YoRHa Software. All rights reserved. The source code is public so you can read it, build it and suggest changes.
+© 2026 YoRHa Software. YoRHa FM's code is released under the [GNU General Public License, version 3](LICENSE) or (at your option) any later version.
+
+The Doran display font (`public/fonts`, from [Fontiran](https://fontiran.com)) is a commercial font included with the publisher's permission and isn't covered by the GPL; using it in other projects needs a license from Fontiran. Sounds and flags keep their own licenses: see [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) and [`src/assets/flags/CREDITS.md`](src/assets/flags/CREDITS.md).
 
 ## Credits and notice
 
@@ -234,7 +236,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ### نکتهٔ نصب
 
-برنامه‌های YoRHa Software رایگان‌اند و کدشان عمومی است. ما گواهی پولی امضای دیجیتال نمی‌خریم؛ برای همین بار اولی که فایل نصب را اجرا می‌کنید، سیستم‌عامل هشدار می‌دهد. این طبیعی است: همهٔ نسخه‌ها را GitHub Actions مستقیماً از همین مخزن می‌سازد.
+برنامه‌های YoRHa Software رایگان و متن‌باز هستند. ما گواهی پولی امضای دیجیتال نمی‌خریم؛ برای همین بار اولی که فایل نصب را اجرا می‌کنید، سیستم‌عامل هشدار می‌دهد. این طبیعی است: همهٔ نسخه‌ها را GitHub Actions مستقیماً از همین مخزن می‌سازد.
 
 - **ویندوز:** اگر پیام «Windows protected your PC» آمد، روی **More info** و بعد **Run anyway** بزنید.
 - **مک:** اگر پیام داد که فایل نصب «cannot be opened»، روی **Done** بزنید. به **System Settings ← Privacy & Security** بروید، پایین صفحه کنار نام فایل روی **Open Anyway** بزنید و با رمز عبور تأیید کنید.

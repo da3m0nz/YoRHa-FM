@@ -189,7 +189,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sed "s/TAG/$TAG/g" .github/RELEASE_TEMPLATE.md > notes.md
+          # Shared YoRHa Software release notes, with this version's changes from docs/RELEASE.md.
+          sed "s/TAG/$TAG/g" .github/RELEASE_TEMPLATE.md | awk -v f=docs/RELEASE.md '/<!-- Edit before publishing. -->/{while((getline l<f)>0)print l;next}1' > notes.md
           draft=--draft
           if [ "${{ inputs.publish }}" = "true" ]; then draft=; fi
           gh release create "$TAG" release-files/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
