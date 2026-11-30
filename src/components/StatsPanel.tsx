@@ -180,7 +180,7 @@ export function StatsPanel({ stats, name }: { stats: Stats; name: string }) {
     <div className="flex flex-col gap-7 pb-2">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="flex flex-col">
-          {name && <span className="pb-1 font-display text-lg text-stone-700 dark:text-stone-200">{statsLine(lang, name, change, streaks(stats).current, seed)}</span>}
+          {name && <span className="pb-1 font-sans text-base font-medium text-stone-700 dark:text-stone-200">{statsLine(lang, name, change, streaks(stats).current, seed)}</span>}
           <span className="text-xs text-stone-500 dark:text-stone-400">{t("statsThisWeek")}</span>
           <span className="font-display text-5xl leading-tight font-medium whitespace-nowrap tabular-nums rtl:text-4xl">{fmt(weekTotal)}</span>
           {change !== null && (

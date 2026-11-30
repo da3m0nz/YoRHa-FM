@@ -36,7 +36,7 @@ export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, setti
       {greeting && (
         <span
           key={greeting}
-          className="me-auto ms-1 animate-[onboard-in_600ms_ease-out] truncate font-display text-[15px] text-stone-600 dark:text-stone-300"
+          className="me-auto ms-1 animate-[onboard-in_600ms_ease-out] truncate font-sans text-sm text-stone-600 dark:text-stone-300"
           dir="auto"
           data-tauri-drag-region
         >

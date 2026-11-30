@@ -39,8 +39,8 @@ const GREET: Record<number, Pool> = {
   },
 };
 const GREET_ANY: Pool = {
-  en: ["Hello, {n}.", "Welcome back, {n}.", "Hey {n}, what are we listening to?", "Ready when you are, {n}.", "Let's make something good, {n}."],
-  fa: ["سلام، {n}.", "خوش برگشتی، {n}.", "سلام {n}، چی گوش بدیم؟", "هر وقت آماده‌ای، {n}.", "بیا یک چیز خوب بسازیم، {n}."],
+  en: ["Hello, {n}.", "Welcome back, {n}.", "Hey {n}, what are we listening to?", "What's the mood today, {n}?", "Let's make something good, {n}."],
+  fa: ["سلام، {n}.", "خوش برگشتی، {n}.", "سلام {n}، چی گوش بدیم؟", "حال‌وهوای امروزت چیه، {n}؟", "بیا یک چیز خوب بسازیم، {n}."],
 };
 
 /** A greeting for the top bar (stable for a given seed). */

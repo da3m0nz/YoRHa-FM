@@ -120,6 +120,12 @@ function setDir(ctx: CanvasRenderingContext2D, text: string) {
 }
 
 export async function renderShareCard(input: CardInput): Promise<Blob> {
+  // Canvas text doesn't trigger web-font loading: load the faces we draw with first.
+  await Promise.all(
+    ['600 40px "Inter Variable"', '700 40px "Inter Variable"', '500 40px "Inter Variable"', '500 40px "Source Serif 4 Variable"', 'italic 500 40px "Source Serif 4 Variable"', '600 40px "Vazirmatn Variable"'].map((f) =>
+      document.fonts.load(f).catch(() => []),
+    ),
+  );
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -160,11 +166,14 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
     const top = PAD + cover + 90;
     const bottom = H - PAD - 120;
     const maxW = W - PAD * 2;
-    let size = 58;
+    // Up to six lines; fewer lines get bigger type.
+    const chosen = input.lines.slice(0, 6);
+    const START = [0, 84, 74, 66, 58, 52, 46];
+    let size = START[chosen.length];
     let wrapped: string[] = [];
-    for (; size >= 34; size -= 4) {
+    for (; size >= 32; size -= 2) {
       ctx.font = `600 ${size}px ${SANS}`;
-      wrapped = input.lines.flatMap((l) => wrap(ctx, l, maxW));
+      wrapped = chosen.flatMap((l) => wrap(ctx, l, maxW));
       if (wrapped.length * size * 1.3 <= bottom - top) break;
     }
     const lh = size * 1.3;
