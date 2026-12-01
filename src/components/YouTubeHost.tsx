@@ -27,7 +27,9 @@ export function YouTubeHost({ active, opacity = 1 }: { active: boolean; opacity?
     let last = "";
     const follow = () => {
       raf = requestAnimationFrame(follow);
-      const slot = document.querySelector<HTMLElement>("[data-yt-slot]");
+      // Theater mode's stage wins over the cover spot underneath it.
+      const stage = document.querySelector<HTMLElement>('[data-yt-slot="stage"]');
+      const slot = stage ?? document.querySelector<HTMLElement>("[data-yt-slot]");
       if (!slot) {
         if (last !== "hidden") host.style.visibility = "hidden";
         last = "hidden";
@@ -37,11 +39,12 @@ export function YouTubeHost({ active, opacity = 1 }: { active: boolean; opacity?
       const radius = getComputedStyle(slot).borderRadius;
       const size = Math.max(r.width, MIN_SIZE);
       const scale = r.width / size;
-      const key = `${r.left},${r.top},${r.width},${r.height},${radius}`;
+      const key = `${r.left},${r.top},${r.width},${r.height},${radius},${!!stage}`;
       if (key === last) return;
       last = key;
       Object.assign(host.style, {
         visibility: "visible",
+        zIndex: stage ? "40" : "",
         left: `${r.left}px`,
         top: `${r.top}px`,
         width: `${size}px`,

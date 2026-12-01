@@ -16,6 +16,8 @@ import { Library, type LibraryTab, type LikedTrack, type StationView } from "./c
 import { MiniPlayer } from "./components/MiniPlayer";
 import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
+import { VideoStage } from "./components/VideoStage";
+import { setFullscreen } from "./platform";
 import { AddStationDialog } from "./components/AddStationDialog";
 import { RemoveStationDialog } from "./components/RemoveStationDialog";
 import { useDesktopBridge } from "./useDesktopBridge";
@@ -597,6 +599,22 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i18n, shortcuts, player.isActive, station, allStations, pinnedCountries, dark, lang]);
 
+  // Live video: theater mode (large, with an ambient glow) and full screen.
+  const [theater, setTheater] = useState(false);
+  const [fullscreen, setFullscreenState] = useState(false);
+  const changeFullscreen = useCallback((v: boolean) => {
+    setFullscreenState(v);
+    void setFullscreen(v);
+  }, []);
+  const closeTheater = useCallback(() => {
+    setTheater(false);
+    if (fullscreen) changeFullscreen(false);
+  }, [fullscreen, changeFullscreen]);
+  // Leave it when the video goes away or the mini player opens.
+  useEffect(() => {
+    if (theater && (!showVideo || mini)) closeTheater();
+  }, [theater, showVideo, mini, closeTheater]);
+
   const playerProps = {
     station,
     np,
@@ -608,6 +626,7 @@ export default function App() {
     onPrev: () => step(-1),
     onNext: () => step(1),
     onClose: closeStation,
+    onTheater: () => setTheater(true),
   };
 
   return (
@@ -616,6 +635,18 @@ export default function App() {
         <div className={cn("transition-opacity ease-out", switching ? "opacity-0 duration-150" : "opacity-100 duration-300")}>
           {!mini && <Backdrop station={station} artSrc={art?.src} />}
         </div>
+        {theater && station && !mini && (
+          <VideoStage
+            station={station.name}
+            title={track?.title}
+            art={art?.src}
+            playing={player.status === "playing"}
+            onToggle={toggle}
+            fullscreen={fullscreen}
+            onFullscreen={changeFullscreen}
+            onClose={closeTheater}
+          />
+        )}
         <YouTubeHost active={showVideo} opacity={switching ? 0 : mini ? miniAlpha : 1} />
         <AddStationDialog
           open={addOpen}

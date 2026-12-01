@@ -8,7 +8,7 @@ import { Transport, Volume, iconButton } from "./Controls";
 import { MoreMenu } from "./MoreMenu";
 import { fmtTime, useProgress } from "../useProgress";
 import { ytEngine } from "../youtube";
-import { CloseIcon, HeartIcon, RadioIcon } from "./Icons";
+import { CloseIcon, HeartIcon, RadioIcon, TheaterIcon } from "./Icons";
 
 interface Props {
   station: Station | null;
@@ -31,6 +31,8 @@ interface Props {
   onStart: () => void;
   /** Stop and deselect the station. */
   onClose: () => void;
+  /** Live video: open theater mode. */
+  onTheater?: () => void;
   onShare: () => void;
   /** Rendered between the volume control and the like / more buttons. */
   quick?: React.ReactNode;
@@ -153,6 +155,11 @@ export function NowPlaying(p: Props) {
             <span className="me-2 text-xs whitespace-nowrap text-stone-500 tabular-nums @max-[860px]:hidden dark:text-stone-400">
               {num(p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US"))} {t("listeners")}
             </span>
+          )}
+          {p.showVideo && p.onTheater && (
+            <button className={iconButton} onClick={p.onTheater} aria-label={t("theaterMode")} title={t("theaterMode")}>
+              <TheaterIcon />
+            </button>
           )}
           {track && (
             <button

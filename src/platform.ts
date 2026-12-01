@@ -101,7 +101,15 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
       await win.setSize(new LogicalSize(MINI_SIZE.width, MINI_SIZE.height));
     }
     await win.setAlwaysOnTop(true);
+    // The mini player floats on its own: no taskbar button and no minimize, so a
+    // click on the taskbar can't hide it. The tray / menu bar icon still opens it.
+    await win.setMinimizable(false).catch(() => {});
+    await win.setMaximizable(false).catch(() => {});
+    await win.setSkipTaskbar(true).catch(() => {});
   } else {
+    await win.setSkipTaskbar(false).catch(() => {});
+    await win.setMinimizable(true).catch(() => {});
+    await win.setMaximizable(true).catch(() => {});
     localStorage.setItem(MINI_BOUNDS_KEY, JSON.stringify(await currentBounds(win)));
     await win.setIgnoreCursorEvents(false).catch(() => {});
     await win.setAlwaysOnTop(false);
@@ -119,6 +127,17 @@ export async function setMiniWindow(mini: boolean): Promise<void> {
     await win.setShadow(true).catch(() => {});
     await setWindowButtonsHidden(false);
   }
+}
+
+/** Full screen for theater mode (the browser's own full screen outside the app). */
+export async function setFullscreen(on: boolean) {
+  const win = await appWindow();
+  if (win) {
+    await win.setFullscreen(on).catch(() => {});
+    return;
+  }
+  if (on) await document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
 }
 
 /** Make the window click-through (used while the mini player is faded out). */

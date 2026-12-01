@@ -27,6 +27,10 @@
     "core:window:allow-set-min-size",
     "core:window:allow-set-always-on-top",
     "core:window:allow-set-resizable",
+    "core:window:allow-set-skip-taskbar",
+    "core:window:allow-set-minimizable",
+    "core:window:allow-set-maximizable",
+    "core:window:allow-set-fullscreen",
     "opener:default",
     "notification:default",
     {
