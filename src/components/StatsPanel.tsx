@@ -1,3 +1,5 @@
+import { ShareIcon } from "./Icons";
+import { makeRecap } from "../recap";
 import { useI18n } from "../i18n";
 import { lastDays, streaks, topOf, type Stats } from "../useListeningStats";
 import type { TKey } from "../i18n";
@@ -161,7 +163,9 @@ function Rhythm({ stats }: { stats: Stats }) {
 }
 
 /** Listening time: this week (vs. last), twelve weeks of activity, and what you play most. */
-export function StatsPanel({ stats, name }: { stats: Stats; name: string }) {
+export type RecapStrings = NonNullable<import("../shareCard").CardInput["recap"]>;
+
+export function StatsPanel({ stats, name, onShareRecap }: { stats: Stats; name: string; onShareRecap?: (r: RecapStrings) => void }) {
   const { t, num, lang } = useI18n();
   // A personal line, picked once per visit to the tab.
   const [seed] = useState(Math.random);
@@ -176,8 +180,44 @@ export function StatsPanel({ stats, name }: { stats: Stats; name: string }) {
 
   if (total === 0) return <p className="px-2 py-12 text-center text-sm text-stone-500 dark:text-stone-400">{t("statsEmpty")}</p>;
 
+  // A shareable summary of the week or the year so far.
+  const shareRecap = (period: "week" | "year") => {
+    const r = makeRecap(stats, period);
+    const weekday = (d: number | null) => {
+      if (d === null) return "—";
+      const date = new Date(2024, 0, 7 + d); // 7 Jan 2024 was a Sunday
+      return new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-US", { weekday: "long" }).format(date);
+    };
+    onShareRecap?.({
+      heading: period === "week" ? t("recapWeek") : t("recapYear").replace("{y}", num(new Date().getFullYear())),
+      big: fmt(r.total),
+      bigLabel: t("recapListened"),
+      lists: [
+        { label: t("recapTopStations"), items: r.topStations.map(([n]) => n) },
+        { label: t("recapTopArtists"), items: r.topArtists.map(([n]) => n) },
+      ],
+      facts: [
+        { label: t("recapDays"), value: num(r.days) },
+        { label: t("recapStreak"), value: t("recapDaysN").replace("{n}", num(r.longestStreak)) },
+        { label: t("recapBusiest"), value: weekday(r.busiestDay) },
+      ],
+    });
+  };
+
   return (
     <div className="flex flex-col gap-7 pb-2">
+      {onShareRecap && (
+        <div className="-mb-3 flex flex-wrap justify-end gap-2">
+          <button className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent/12 px-3.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-accent" onClick={() => shareRecap("week")}>
+            <ShareIcon width={14} height={14} />
+            {t("shareMyWeek")}
+          </button>
+          <button className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent/12 px-3.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/20 focus-visible:outline-2 focus-visible:outline-accent" onClick={() => shareRecap("year")}>
+            <ShareIcon width={14} height={14} />
+            {t("shareMyYear")}
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div className="flex flex-col">
           {name && <span className="pb-1 font-sans text-base font-medium text-stone-700 dark:text-stone-200">{statsLine(lang, name, change, streaks(stats).current, seed)}</span>}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stream-proxy-port"
+description = "Enables the stream_proxy_port command without any pre-configured scope."
+commands.allow = ["stream_proxy_port"]
+
+[[permission]]
+identifier = "deny-stream-proxy-port"
+description = "Denies the stream_proxy_port command without any pre-configured scope."
+commands.deny = ["stream_proxy_port"]

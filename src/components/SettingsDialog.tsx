@@ -12,6 +12,12 @@ import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
 import { isTauri, openExternal } from "../platform";
 import { lastfmApi, type LastfmInfo } from "../useIntegrations";
+import { SoundSettingsSection } from "./SoundSettings";
+import { SpotifyControls } from "./SpotifyControls";
+import { ScheduleSettings } from "./ScheduleSettings";
+import type { Schedule } from "../useSchedules";
+import type { Station } from "../stations";
+import type { SoundSettings } from "../sound";
 import { buttonDanger, buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
@@ -26,6 +32,13 @@ import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { dialogBackdrop as alertBackdrop } from "./AddStationDialog";
 
 interface Props {
+  spotify: boolean;
+  onSpotify: (v: boolean) => void;
+  schedules: Schedule[];
+  onSchedules: (s: Schedule[]) => void;
+  scheduleStations: Station[];
+  sound: SoundSettings;
+  onSound: (s: SoundSettings) => void;
   theme: ThemeSetting;
   onTheme: (t: ThemeSetting) => void;
   lang: Lang;
@@ -68,9 +81,9 @@ const switchRoot =
   "relative flex h-6 w-10 shrink-0 rounded-full bg-stone-900/20 p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-checked:bg-accent dark:bg-white/20";
 const switchThumb = "size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out data-checked:translate-x-4 rtl:data-checked:-translate-x-4";
 
-function Section({ title, body, action, children }: { title: string; body: string; action?: React.ReactNode; children?: React.ReactNode }) {
+function Section({ id, title, body, action, children }: { id?: string; title: string; body: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+    <section id={id} className="flex scroll-m-4 flex-col gap-2 rounded-xl bg-white/50 p-4 dark:bg-white/5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-semibold">{title}</h3>
@@ -245,7 +258,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 export function StartupSettings() {
   const { t } = useI18n();
   const [login, setLogin] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   useEffect(() => {
     if (!isTauri) return;
     import("@tauri-apps/plugin-autostart").then(({ isEnabled }) => isEnabled().then(setLogin)).catch(() => {});
@@ -307,6 +320,7 @@ function UpdateSettings() {
               : null;
   return (
     <Section
+      id="settings-updates"
       title={t("updates")}
       body={isTauri ? t("updatesBody") : t("desktopOnly")}
       action={
@@ -466,6 +480,13 @@ function OpacityRow({ value, onChange }: { value: number; onChange: (v: number) 
 }
 
 export function SettingsDialog({
+  spotify,
+  onSpotify,
+  schedules,
+  onSchedules,
+  scheduleStations,
+  sound,
+  onSound,
   theme,
   onTheme,
   lang,
@@ -504,10 +525,18 @@ export function SettingsDialog({
   onRemindOnlyPlaying,
 }: Props) {
   const { t, num } = useI18n();
+  const [update, setUpdate] = useState<UpdateState>(getUpdateState);
+  useEffect(() => onUpdateState(setUpdate), []);
+  const hasUpdate = update.kind === "available";
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Trigger className={iconButton} aria-label={t("settings")} title={t("settings")}>
+      <Dialog.Trigger
+        className={iconButton + " relative"}
+        aria-label={hasUpdate ? `${t("settings")} · ${t("updateAvailable").replace("{v}", num(update.version))}` : t("settings")}
+        title={hasUpdate ? t("updateAvailable").replace("{v}", num(update.version)) : t("settings")}
+      >
         <GearIcon />
+        {hasUpdate && <span className="absolute top-1 end-1 size-2 rounded-full bg-accent ring-2 ring-paper" aria-hidden />}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdrop} />
@@ -570,6 +599,10 @@ export function SettingsDialog({
               ]}
             />
           </Section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("soundTitle")}</h2>
+          <SoundSettingsSection value={sound} onChange={onSound} />
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("alarmTitle")}</h2>
+          <ScheduleSettings value={schedules} onChange={onSchedules} stations={scheduleStations} />
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("miniPlayerSettings")}</h2>
           <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <div className="flex items-start justify-between gap-4">
@@ -620,6 +653,9 @@ export function SettingsDialog({
             }
           >
             {discord && <DiscordStatus />}
+          </Section>
+          <Section title={t("spotifyTitle")} body={t("spotifyBody")}>
+            <SpotifyControls enabled={spotify} onEnabled={onSpotify} />
           </Section>
           <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />

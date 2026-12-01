@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Station } from "./stations";
 import { ytEngine } from "./youtube";
+import { tvEngine } from "./tv";
 import { streamFor, type Quality } from "./quality";
+import { episodeProgress, markEpisodeDone, setEpisodeProgress } from "./podcasts";
+import { DEFAULT_SOUND, needsProcessing, proxied, soundEngine, streamProxy, type SoundSettings } from "./sound";
 
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "retrying" | "error";
 
@@ -9,15 +12,39 @@ const MAX_RETRIES = 6;
 /** Buffering longer than this means the connection is stuck: reconnect. */
 const STALL_MS = 15000;
 
+/** Fade an element's volume (0–1 multiplier on the user's volume) over `ms`. */
+function fade(el: HTMLMediaElement, from: number, to: number, ms: number, base: () => number, done?: () => void) {
+  const t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    const level = from + (to - from) * k * k * (3 - 2 * k);
+    (el as HTMLMediaElement & { _fade?: number })._fade = level;
+    el.volume = Math.max(0, Math.min(1, base() * level));
+    if (k < 1) requestAnimationFrame(step);
+    else done?.();
+  };
+  step();
+}
+
 /**
- * Wraps a single <audio> element for live streams.
+ * Wraps the <audio> elements for live streams: a plain one, and one whose
+ * sound goes through the processing graph (equalizer, even volume, visualizer)
+ * by way of the local stream proxy.
  * Pausing tears the connection down so resuming always jumps back to "live".
  *
  * Reconnects on its own when the stream drops, when the network comes back,
  * and after the computer wakes from sleep.
  */
-export function usePlayer(volume: number, muted: boolean, quality: Quality = "standard") {
+export function usePlayer(volume: number, muted: boolean, quality: Quality = "standard", sound: SoundSettings = DEFAULT_SOUND) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const rawRef = useRef<HTMLAudioElement | null>(null);
+  const fxRef = useRef<HTMLAudioElement | null>(null);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
+  /** Stations whose stream failed through the proxy: play them directly from then on. */
+  const proxyFailed = useRef(new Set<string>());
   const stationRef = useRef<Station | null>(null);
   const retriesRef = useRef(0);
   const retryTimer = useRef<number | undefined>(undefined);
@@ -31,20 +58,67 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   const playToken = useRef(0);
   const [status, setStatus] = useState<PlayerStatus>("idle");
 
-  if (!audioRef.current && typeof Audio !== "undefined") {
+  if (!rawRef.current && typeof Audio !== "undefined") {
     const a = new Audio();
     a.preload = "none";
+    rawRef.current = a;
+    const fx = new Audio();
+    fx.preload = "none";
+    // AirPlay (macOS) can pick up either element.
+    a.setAttribute("x-webkit-airplay", "allow");
+    fx.setAttribute("x-webkit-airplay", "allow");
+    fx.crossOrigin = "anonymous";
+    fxRef.current = fx;
     audioRef.current = a;
   }
+  const silence = (el: HTMLAudioElement | null) => {
+    if (!el) return;
+    el.pause();
+    el.removeAttribute("src");
+    el.load();
+  };
 
   const start = useCallback((station: Station) => {
     const a = audioRef.current;
     if (!a) return;
+    const wasPlaying = !a.paused && !!a.getAttribute("src");
     window.clearTimeout(retryTimer.current);
     stationRef.current = station;
     wantPlay.current = true;
     intended.current = true;
     setStatus((s) => (s === "retrying" ? s : "loading"));
+    if (station.tv) {
+      // Live TV: silence the others, then hand over to the TV engine.
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+      ytEngine.stop();
+      tvEngine.play(station.tv).catch(() => {
+        wantPlay.current = false;
+        setStatus("error");
+      });
+      return;
+    }
+    tvEngine.stop();
+    if (station.podcast) {
+      // A podcast episode: the plain element, picked up where you left off (or resumed in place).
+      ytEngine.stop();
+      const raw = rawRef.current!;
+      if (a !== raw) silence(a);
+      audioRef.current = raw;
+      (raw as HTMLAudioElement & { _fade?: number })._fade = 1;
+      raw.volume = volumeRef.current;
+      if (raw.getAttribute("src") === station.stream) {
+        void raw.play().catch(() => {});
+        return;
+      }
+      const saved = episodeProgress(station.podcast.guid);
+      raw.src = station.stream;
+      raw.preload = "auto";
+      if (saved?.pos && !saved.done) raw.addEventListener("loadedmetadata", () => (raw.currentTime = saved.pos), { once: true });
+      void raw.play().catch(() => {});
+      return;
+    }
     if (station.youtube) {
       // Silence the audio element, then hand over to YouTube.
       a.pause();
@@ -59,13 +133,33 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     ytEngine.stop();
     const token = ++playToken.current;
     const q = fallback.current ? "standard" : qualityRef.current;
-    streamFor(station, q).then((url) => {
+    const s = soundRef.current;
+    void (async () => {
+      const url = await streamFor(station, q);
+      // Processed sound goes through the local proxy (and the fx element); otherwise straight from the station.
+      const port = needsProcessing(s) && !proxyFailed.current.has(station.id) ? await streamProxy() : null;
       if (token !== playToken.current || !wantPlay.current) return;
-      a.src = url;
-      a.play().catch(() => {
-        /* handled by the error event */
-      });
-    });
+      const next = port ? fxRef.current! : rawRef.current!;
+      const go = () => {
+        if (token !== playToken.current || !wantPlay.current) return;
+        if (next !== a) silence(a);
+        audioRef.current = next;
+        if (port) {
+          soundEngine.attach(next);
+          soundEngine.resetLevel();
+        }
+        // Smooth fades: start silent and come up once it plays (see "playing").
+        (next as HTMLAudioElement & { _fade?: number })._fade = s.crossfade ? 0 : 1;
+        next.volume = s.crossfade ? 0 : volumeRef.current;
+        next.src = port ? proxied(port, url) : url;
+        next.play().catch(() => {
+          /* handled by the error event */
+        });
+      };
+      // Fade the station that's playing out first.
+      if (s.crossfade && wasPlaying) fade(a, (a as HTMLAudioElement & { _fade?: number })._fade ?? 1, 0, 450, () => volumeRef.current, go);
+      else go();
+    })();
   }, []);
 
   const stop = useCallback(() => {
@@ -76,9 +170,18 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     intended.current = false;
     playToken.current++;
     if (stationRef.current?.youtube) ytEngine.pause();
-    a.pause();
-    a.removeAttribute("src");
-    a.load();
+    if (stationRef.current?.tv) tvEngine.pause();
+    if (stationRef.current?.podcast && rawRef.current) {
+      // Podcasts pause in place (and remember where).
+      const raw = rawRef.current;
+      raw.pause();
+      if (raw.currentTime > 0) setEpisodeProgress(stationRef.current.podcast.guid, raw.currentTime, raw.duration || undefined);
+      silence(fxRef.current);
+      setStatus("paused");
+      return;
+    }
+    silence(rawRef.current);
+    silence(fxRef.current);
     setStatus(stationRef.current ? "paused" : "idle");
   }, []);
 
@@ -101,16 +204,33 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   );
 
   useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    const onPlaying = () => {
+    const els = [rawRef.current, fxRef.current].filter(Boolean) as HTMLAudioElement[];
+    if (!els.length) return;
+    // Both elements report here; only the one in use counts.
+    const mine = (e: Event) => e.currentTarget === audioRef.current;
+    const onPlaying = (e: Event) => {
+      if (!mine(e)) return;
       retriesRef.current = 0;
       setStatus("playing");
+      const a = e.currentTarget as HTMLAudioElement & { _fade?: number };
+      if ((a._fade ?? 1) < 1) fade(a, a._fade ?? 0, 1, 1400, () => volumeRef.current);
     };
-    const onWaiting = () => wantPlay.current && setStatus((s) => (s === "playing" ? "loading" : s));
-    const onError = () => {
-      if (!wantPlay.current || !stationRef.current || !a.getAttribute("src")) return;
+    const onWaiting = (e: Event) => mine(e) && wantPlay.current && setStatus((s) => (s === "playing" ? "loading" : s));
+    const onError = (e: Event) => {
+      const a = e.currentTarget as HTMLAudioElement;
+      if (!mine(e) || !wantPlay.current || !stationRef.current || !a.getAttribute("src")) return;
       const station = stationRef.current;
+      // A podcast episode that reached its end is finished, not dropped.
+      if (station.podcast && e.type === "ended") {
+        markEpisodeDone(station.podcast.guid, true);
+        wantPlay.current = false;
+        intended.current = false;
+        setStatus("paused");
+        return;
+      }
+      if (station.podcast && a.currentTime > 0) setEpisodeProgress(station.podcast.guid, a.currentTime, a.duration || undefined);
+      // The proxy couldn't play this one: go straight to the station from now on (without processing).
+      if (a === fxRef.current && retriesRef.current >= 1) proxyFailed.current.add(station.id);
       // The higher/lower quality mount may not exist for this station: drop back to the standard one.
       if (!fallback.current && qualityRef.current !== "standard" && retriesRef.current === 0) fallback.current = true;
       // Offline: wait for the "online" event instead of burning retries.
@@ -127,17 +247,32 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       setStatus("retrying");
       retryTimer.current = window.setTimeout(() => start(station), Math.min(1500 * retriesRef.current, 8000));
     };
-    a.addEventListener("playing", onPlaying);
-    a.addEventListener("waiting", onWaiting);
-    a.addEventListener("error", onError);
-    a.addEventListener("ended", onError); // a live stream "ending" means the connection dropped
+    for (const a of els) {
+      a.addEventListener("playing", onPlaying);
+      a.addEventListener("waiting", onWaiting);
+      a.addEventListener("error", onError);
+      a.addEventListener("ended", onError); // a live stream "ending" means the connection dropped
+    }
     return () => {
-      a.removeEventListener("playing", onPlaying);
-      a.removeEventListener("waiting", onWaiting);
-      a.removeEventListener("error", onError);
-      a.removeEventListener("ended", onError);
+      for (const a of els) {
+        a.removeEventListener("playing", onPlaying);
+        a.removeEventListener("waiting", onWaiting);
+        a.removeEventListener("error", onError);
+        a.removeEventListener("ended", onError);
+      }
     };
   }, [start]);
+
+  // Sound settings: the graph follows them, and turning processing on or off reconnects the stream.
+  useEffect(() => {
+    soundEngine.set(sound);
+  }, [sound]);
+  const processing = needsProcessing(sound);
+  useEffect(() => {
+    const st = stationRef.current;
+    if (wantPlay.current && st && !st.youtube && !st.tv) start(st);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [processing]);
 
   // Network back, or the computer woke up: the old connection is dead, so reconnect.
   useEffect(() => {
@@ -146,6 +281,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       if (!intended.current || !st) return;
       retriesRef.current = 0;
       if (st.youtube) ytEngine.play(st.youtube).catch(() => {});
+      else if (st.tv) tvEngine.play(st.tv).catch(() => {});
       else start(st);
     };
     window.addEventListener("online", reconnect);
@@ -166,7 +302,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   useEffect(() => {
     if (status !== "loading") return;
     const st = stationRef.current;
-    if (!st || st.youtube) return;
+    if (!st || st.youtube || st.tv || st.podcast) return;
     const id = window.setTimeout(() => {
       if (wantPlay.current && stationRef.current === st) start(st);
     }, STALL_MS);
@@ -177,7 +313,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   useEffect(() => {
     fallback.current = false;
     const st = stationRef.current;
-    if (wantPlay.current && st && !st.youtube) start(st);
+    if (wantPlay.current && st && !st.youtube && !st.tv) start(st);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quality]);
 
@@ -201,17 +337,49 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     });
   }, []);
 
+  // The TV engine reports its own state too.
+  useEffect(() => {
+    tvEngine.onStatus((s) => {
+      if (!stationRef.current?.tv) return;
+      if (s === "playing") {
+        retriesRef.current = 0;
+        setStatus("playing");
+      } else if (s === "buffering") {
+        if (wantPlay.current) setStatus("loading");
+      } else if (s === "paused") {
+        setStatus("paused");
+      } else {
+        wantPlay.current = false;
+        setStatus("error");
+      }
+    });
+  }, []);
+
   useEffect(() => {
     ytEngine.setVolume(volume, muted);
+    tvEngine.setVolume(volume, muted);
   }, [volume, muted]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
+    for (const a of [rawRef.current, fxRef.current] as (HTMLAudioElement & { _fade?: number })[]) if (a) a.volume = Math.max(0, Math.min(1, volume * (a._fade ?? 1)));
   }, [volume]);
   useEffect(() => {
-    if (audioRef.current) audioRef.current.muted = muted;
+    for (const a of [rawRef.current, fxRef.current]) if (a) a.muted = muted;
   }, [muted]);
 
+  // Podcasts: remember the position every few seconds while playing.
+  useEffect(() => {
+    if (status !== "playing") return;
+    const id = window.setInterval(() => {
+      const st = stationRef.current;
+      const a = audioRef.current;
+      if (st?.podcast && a && !a.paused && a.currentTime > 0) setEpisodeProgress(st.podcast.guid, a.currentTime, a.duration || undefined);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [status]);
+
+  /** The element playing now (podcasts seek and change speed through it). */
+  const media = useCallback(() => audioRef.current, []);
   const isActive = status === "playing" || status === "loading" || status === "retrying";
-  return useMemo(() => ({ status, play, stop, toggle, isActive }), [status, play, stop, toggle, isActive]);
+  return useMemo(() => ({ status, play, stop, toggle, isActive, media }), [status, play, stop, toggle, isActive, media]);
 }

@@ -38,10 +38,12 @@ export function ShareDialog({ input, onClose }: Props) {
     return () => URL.revokeObjectURL(u);
   }, [blob]);
 
-  const text = input
+  const text = input?.recap
+    ? [input.recap.heading, `${input.recap.big} ${input.recap.bigLabel}`, ...input.recap.lists.map((l) => `${l.label}: ${l.items.join(", ")}`), "YoRHa FM"].join("\n")
+    : input
     ? [...(input.lines?.length ? [input.lines.join("\n"), ""] : []), `${input.title} — ${input.artist}`, `${input.station} · YoRHa FM`].join("\n")
     : "";
-  const fileName = input ? `${slug(`${input.artist} ${input.title}`)}.png` : "yorha-fm.png";
+  const fileName = input?.recap ? `${slug(`yorha-fm ${input.recap.heading}`)}.png` : input ? `${slug(`${input.artist} ${input.title}`)}.png` : "yorha-fm.png";
 
   const copyImage = async () => {
     if (!blob) return;
@@ -78,7 +80,7 @@ export function ShareDialog({ input, onClose }: Props) {
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdrop} />
         <Dialog.Popup className="glass-thin fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[25rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-2xl p-5 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-          <Dialog.Title className="font-display text-2xl font-medium">{input?.lines?.length ? t("shareLyrics") : t("shareTrack")}</Dialog.Title>
+          <Dialog.Title className="font-display text-2xl font-medium">{input?.recap ? t("shareRecap") : input?.lines?.length ? t("shareLyrics") : t("shareTrack")}</Dialog.Title>
           {/* The card's own proportions (lyrics cards change height with their text). */}
           <div className={cn("w-full overflow-hidden rounded-xl bg-stone-900/10 shadow-lg dark:bg-white/10", !url && "aspect-[4/5]")}>
             {url && <img src={url} alt="" className="block w-full" draggable={false} />}

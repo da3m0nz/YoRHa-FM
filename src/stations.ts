@@ -6,7 +6,9 @@ export type MetaSource =
   | { type: "radioparadise"; chan: number }
   | { type: "plaza" }
   | { type: "youtube" }
-  | { type: "icy" };
+  | { type: "icy" }
+  | { type: "tv" }
+  | { type: "podcast" };
 
 export interface Station {
   id: string;
@@ -14,10 +16,16 @@ export interface Station {
   network: string;
   tagline: string;
   moods: Mood[];
+  /** The user changed which moods this station is under (see "yorha.moodEdits"). */
+  moodsEdited?: boolean;
   /** Audio stream URL (empty for YouTube stations). */
   stream: string;
   /** YouTube video id; when set the station plays through YouTube's embedded player. */
   youtube?: string;
+  /** Live TV channel (IPTV): plays as video through the TV engine. */
+  tv?: { url: string; userAgent?: string; referrer?: string; logo?: string; country?: string; groups?: string[]; geoBlocked?: boolean; quality?: string; tvgId?: string; epg?: string[] };
+  /** A podcast episode: plays from where you left off, and can be paused and sought. */
+  podcast?: { guid: string; episode: string; art?: string; duration?: number; feedUrl: string };
   meta: MetaSource;
   homepage: string;
   /** Station color: used for its generated artwork and as the accent when no cover art is available. */

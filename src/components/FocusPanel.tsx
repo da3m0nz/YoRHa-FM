@@ -12,7 +12,7 @@ import { parseDigits, useI18n, type TKey } from "../i18n";
 import { cn } from "../cn";
 import { buttonPrimary } from "./AddStationDialog";
 import { iconButton } from "./Controls";
-import { CoffeeIcon, FlameIcon, KeyboardIcon, NoiseIcon, RainIcon, ResetIcon, SkipIcon, TimerIcon, WavesIcon } from "./Icons";
+import { CoffeeIcon, FlameIcon, KeyboardIcon, NoiseIcon, RainIcon, ResetIcon, SkipIcon, TimerIcon, WavesIcon, ChevronDownIcon } from "./Icons";
 
 type Pomodoro = ReturnType<typeof usePomodoro>;
 
@@ -151,9 +151,7 @@ export function FocusPanel({ pomodoro: p, ambient, onAmbient }: Props) {
             <Collapsible.Root className="mt-4">
               <Collapsible.Trigger className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm text-stone-600 hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10 [&[data-panel-open]>svg]:rotate-180">
                 {t("timerSettings")}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="transition-transform duration-150" aria-hidden>
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                <ChevronDownIcon width={14} height={14} strokeWidth={2} className="transition-transform duration-150" />
               </Collapsible.Trigger>
               <Collapsible.Panel className="flex flex-col gap-2.5 px-2 pt-3">
                 <NumberSetting label={t("focusLength")} value={p.settings.focus} min={1} max={120} unit={t("minutesShort")} onChange={(v) => p.updateSettings({ focus: v })} />

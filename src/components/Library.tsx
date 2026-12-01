@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
-import type { Station } from "../stations";
+import type { Mood, Station } from "../stations";
 import { timeAgo, useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
@@ -10,9 +10,10 @@ import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SparklesIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { StationMoodsMenu } from "./StationMoodsMenu";
 import { buttonDanger, buttonPrimary, buttonSecondary, buttonTinted, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { Toggle } from "@base-ui/react/toggle";
 
@@ -34,6 +35,13 @@ interface Props {
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
+  onMoods: (s: Station, moods: Mood[] | null) => void;
+  /** Live TV: shown in place of the station list. */
+  tv?: ReactNode;
+  /** Another view (podcasts) in place of the station list; it scrolls with the panel. */
+  custom?: ReactNode;
+  /** Picks for this time of day (on All Stations, without a search). */
+  forYou?: { title: string; body: string; usual: Station[]; discover: Station[] };
   /** Country sections load live; show their state. */
   listStatus?: "idle" | "loading" | "error" | "ready";
   listNote?: string;
@@ -138,9 +146,10 @@ interface TileProps {
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
+  onMoods: (s: Station, moods: Mood[] | null) => void;
 }
 
-function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
   const current = s.id === currentId;
   const fav = favorites.includes(s.id);
@@ -199,6 +208,13 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
       >
         <StarIcon filled={fav} width={15} height={15} />
       </button>
+      <StationMoodsMenu
+        station={s}
+        onMoods={onMoods}
+        className="absolute end-11 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white data-popup-open:opacity-100"
+      >
+        <TagIcon width={15} height={15} />
+      </StationMoodsMenu>
       <button
         onClick={() => onRemove(s)}
         aria-label={`${t("remove")} ${s.name}`}
@@ -212,7 +228,7 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
 }
 
 /** Compact text row: name, where it's from, tags. No artwork, so long lists stay light. */
-function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
   const current = s.id === currentId;
   const fav = favorites.includes(s.id);
@@ -245,6 +261,9 @@ function StationRow({ s, current: currentId, playing, favorites, onSelect, onTog
       >
         <StarIcon filled={fav} width={15} height={15} />
       </button>
+      <StationMoodsMenu station={s} onMoods={onMoods} className={cn(small, "data-popup-open:opacity-100")}>
+        <TagIcon width={15} height={15} />
+      </StationMoodsMenu>
       <button onClick={() => onRemove(s)} aria-label={`${t("remove")} ${s.name}`} title={t("removeStation")} className={small}>
         <CloseIcon width={13} height={13} />
       </button>
@@ -265,6 +284,7 @@ export function Library(p: Props) {
     onSelect: p.onSelect,
     onToggleFavorite: p.onToggleFavorite,
     onRemove: p.onRemove,
+    onMoods: p.onMoods,
   };
   return (
     <Tabs.Root value={p.tab} onValueChange={(v) => p.onTab(v as LibraryTab)} className="glass m-4 mt-3 flex min-h-0 flex-1 flex-col rounded-3xl pt-3">
@@ -285,7 +305,7 @@ export function Library(p: Props) {
         <Tabs.Tab value="stats" className={tabClass}>
           {t("statsTab")}
         </Tabs.Tab>
-        {p.tab === "stations" && (
+        {p.tab === "stations" && !p.tv && !p.custom && (
           <ToggleGroup
             aria-label={t("viewMode")}
             value={[p.view]}
@@ -313,7 +333,13 @@ export function Library(p: Props) {
         <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-white/70 shadow-sm transition-[translate,width] duration-200 ease-out dark:bg-white/10" />
       </Tabs.List>
 
-      <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
+      <Tabs.Panel value="stations" className={cn("min-h-0 flex-1 px-5 py-4 outline-none", p.tv ? "flex flex-col overflow-hidden" : "overflow-y-auto")}>
+        {p.tv ? (
+          p.tv
+        ) : p.custom ? (
+          p.custom
+        ) : (
+          <>
         {p.listNote && <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">{p.listNote}</p>}
         {p.listStatus === "loading" && p.view === "list" ? (
           <ul className="flex flex-col gap-1" aria-busy="true" aria-label={t("loadingStations")}>
@@ -344,6 +370,20 @@ export function Library(p: Props) {
           <Empty icon={<SearchIcon width={22} height={22} />} title={t("noResults")} body={t("noResultsBody")} />
         ) : (
           <div className="flex flex-col gap-6">
+            {p.forYou && p.forYou.usual.length + p.forYou.discover.length > 0 && (
+              <section className="rounded-2xl bg-gradient-to-br from-accent/12 to-transparent p-4 ring-1 ring-accent/15">
+                <div className="mb-3 flex items-baseline gap-2">
+                  <SparklesIcon width={16} height={16} className="shrink-0 self-center text-accent" />
+                  <h3 className="font-display text-xl font-medium">{p.forYou.title}</h3>
+                  <span className="truncate text-sm text-stone-500 dark:text-stone-400">{p.forYou.body}</span>
+                </div>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
+                  {[...p.forYou.usual.slice(0, 2), ...p.forYou.discover].slice(0, 6).map((s) => (
+                    <StationTile key={`fy-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                  ))}
+                </ul>
+              </section>
+            )}
             {p.countries && p.countries.length > 0 && (
               <section>
                 <SectionTitle>{t("countries")}</SectionTitle>
@@ -440,6 +480,8 @@ export function Library(p: Props) {
               </section>
             )}
           </div>
+        )}
+          </>
         )}
       </Tabs.Panel>
 

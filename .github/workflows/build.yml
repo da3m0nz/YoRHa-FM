@@ -83,6 +83,7 @@ jobs:
         env:
           # Optional: enables Last.fm scrobbling (Settings → Secrets and variables → Actions).
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           # Signs in-app updates (see README → Releases). Without it the build
           # still works, but produces no update packages.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

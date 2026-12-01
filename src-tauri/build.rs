@@ -23,11 +23,22 @@ const COMMANDS: &[&str] = &[
     "show_toast",
     "toast_clicked",
     "show_main_window",
+    "spotify_save",
+    "spotify_logout",
+    "spotify_login",
+    "spotify_info",
+    "cast_stop",
+    "cast_play",
+    "cast_discover",
+    "epg_programmes",
+    "taskbar_update",
+    "stream_proxy_port",
 ];
 
 fn main() {
     // The Last.fm secret is compiled in from the environment (see src/lastfm.rs).
     println!("cargo:rerun-if-env-changed=LASTFM_API_SECRET");
+    println!("cargo:rerun-if-env-changed=SPOTIFY_CLIENT_ID");
     tauri_build::try_build(
         tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)),
     )

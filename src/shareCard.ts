@@ -18,6 +18,14 @@ export interface CardInput {
   lines?: string[];
   label: string;
   footer: string;
+  /** A listening recap instead of a track (all text already in the reader's language). */
+  recap?: {
+    heading: string;
+    big: string;
+    bigLabel: string;
+    lists: { label: string; items: string[] }[];
+    facts: { label: string; value: string }[];
+  };
 }
 
 const W = 1080;
@@ -177,7 +185,58 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
   ctx.textAlign = "left";
   const white = (a: number) => `rgba(255,255,255,${a})`;
 
-  if (input.lines?.length) {
+  if (input.recap) {
+    // Recap card: the period, the big number, top lists and a few facts.
+    const r = input.recap;
+    ctx.textAlign = "left";
+    const rtl = RTL.test(r.heading);
+    const x0 = rtl ? W - PAD : PAD;
+    ctx.textAlign = rtl ? "right" : "left";
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.fillStyle = white(0.7);
+    ctx.font = `600 30px ${SANS}`;
+    ctx.fillText(input.label, x0, PAD + 30);
+    ctx.fillStyle = white(1);
+    ctx.font = `500 76px ${SERIF}`;
+    ctx.fillText(fitText(ctx, r.heading, (z) => `500 ${z}px ${SERIF}`, 76, W - PAD * 2), x0, PAD + 130);
+    ctx.font = `600 150px ${SANS}`;
+    ctx.fillText(r.big, x0, PAD + 310);
+    ctx.fillStyle = white(0.72);
+    ctx.font = `500 34px ${SANS}`;
+    ctx.fillText(r.bigLabel, x0, PAD + 365);
+    let y = PAD + 470;
+    const colW = (W - PAD * 2 - 60) / 2;
+    r.lists.slice(0, 2).forEach((list, col) => {
+      const cx = rtl ? W - PAD - col * (colW + 60) : PAD + col * (colW + 60);
+      ctx.fillStyle = white(0.6);
+      ctx.font = `600 26px ${SANS}`;
+      ctx.fillText(list.label.toUpperCase(), cx, y);
+      list.items.slice(0, 3).forEach((item, i) => {
+        ctx.fillStyle = white(1);
+        ctx.font = `600 38px ${SANS}`;
+        const text = fitText(ctx, `${i + 1}. ${item}`, (z) => `600 ${z}px ${SANS}`, 38, colW);
+        ctx.fillText(text, cx, y + 62 + i * 58);
+      });
+      if (!list.items.length) {
+        ctx.fillStyle = white(0.5);
+        ctx.font = `500 32px ${SANS}`;
+        ctx.fillText("—", cx, y + 62);
+      }
+    });
+    y += 300;
+    ctx.fillStyle = white(0.12);
+    ctx.fillRect(PAD, y - 50, W - PAD * 2, 2);
+    const fw = (W - PAD * 2) / Math.max(1, r.facts.length);
+    r.facts.forEach((f, i) => {
+      const fx = rtl ? W - PAD - i * fw : PAD + i * fw;
+      ctx.fillStyle = white(0.6);
+      ctx.font = `600 24px ${SANS}`;
+      ctx.fillText(f.label.toUpperCase(), fx, y + 10);
+      ctx.fillStyle = white(1);
+      ctx.font = `600 46px ${SANS}`;
+      ctx.fillText(fitText(ctx, f.value, (z) => `600 ${z}px ${SANS}`, 46, fw - 20), fx, y + 70);
+    });
+  } else if (input.lines?.length) {
     // Lyrics card: small cover and track at the top, the chosen lines large.
     const cover = 132;
     await drawCover(ctx, input, PAD, PAD, cover, 18);

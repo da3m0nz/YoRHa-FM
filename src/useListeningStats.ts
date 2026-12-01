@@ -11,11 +11,14 @@ export interface DayStats {
   a: Record<string, number>;
   /** Seconds by part of day: night (0–6), morning (6–12), afternoon (12–18), evening (18–24). */
   p?: [number, number, number, number];
+  /** Seconds per station by part of day (for "For You"). */
+  sp?: Record<string, [number, number, number, number]>;
 }
 export type Stats = Record<string, DayStats>;
 
 const TICK_S = 10;
-const KEEP_DAYS = 120;
+/** A year and a bit, for the yearly recap. */
+const KEEP_DAYS = 400;
 
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -36,11 +39,17 @@ export function useListeningStats(playing: boolean, station: string | null, arti
       setStats((prev) => {
         const old = prev[key];
         const day: DayStats = old
-          ? { t: old.t, s: { ...old.s }, a: { ...old.a }, p: [...(old.p ?? [0, 0, 0, 0])] as DayStats["p"] }
-          : { t: 0, s: {}, a: {}, p: [0, 0, 0, 0] };
+          ? { t: old.t, s: { ...old.s }, a: { ...old.a }, p: [...(old.p ?? [0, 0, 0, 0])] as DayStats["p"], sp: { ...old.sp } }
+          : { t: 0, s: {}, a: {}, p: [0, 0, 0, 0], sp: {} };
         day.t += TICK_S;
-        day.p![Math.floor(new Date().getHours() / 6)] += TICK_S;
-        if (st) day.s[st] = (day.s[st] ?? 0) + TICK_S;
+        const part = Math.floor(new Date().getHours() / 6);
+        day.p![part] += TICK_S;
+        if (st) {
+          day.s[st] = (day.s[st] ?? 0) + TICK_S;
+          const sp = [...(day.sp![st] ?? [0, 0, 0, 0])] as [number, number, number, number];
+          sp[part] += TICK_S;
+          day.sp![st] = sp;
+        }
         if (ar) day.a[ar] = (day.a[ar] ?? 0) + TICK_S;
         const next: Stats = { ...prev, [key]: day };
         // Keep the file small: drop days older than a few months.

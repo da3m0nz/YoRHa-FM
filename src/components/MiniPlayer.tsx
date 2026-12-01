@@ -1,3 +1,4 @@
+import { Slider } from "@base-ui/react/slider";
 import type { NowPlaying } from "../metadata";
 import type { Station } from "../stations";
 import type { PlayerStatus } from "../usePlayer";
@@ -6,7 +7,8 @@ import { cn } from "../cn";
 import { useProgress } from "../useProgress";
 import { StationArt } from "./StationArt";
 import { Transport, Volume, iconButton, useWheelVolume } from "./Controls";
-import { ExpandIcon, HeartIcon, TimerIcon, VolumeIcon } from "./Icons";
+import { ExpandIcon, HeartIcon, NextIcon, PauseIcon, PlayIcon, PrevIcon, TimerIcon, VolumeIcon } from "./Icons";
+import { SubtitlesMenu, type SubtitleStyle } from "./Subtitles";
 
 interface Props {
   station: Station | null;
@@ -29,16 +31,119 @@ interface Props {
   muted: boolean;
   onVolume: (v: number) => void;
   onMute: () => void;
+  subtitleStyle?: SubtitleStyle;
+  onSubtitleStyle?: (s: SubtitleStyle) => void;
 }
 
-/** Narrow mini player: just the speaker (click to mute, scroll to change the volume). */
-function VolumeButtonOnly({ volume, muted, onVolume, onMute }: { volume: number; muted: boolean; onVolume: (v: number) => void; onMute: () => void }) {
+/**
+ * The TV mini player: a small 16:9 screen for a corner of the monitor. The
+ * picture fills the window; the controls show while the mouse is over it.
+ */
+function MiniTV(p: Props) {
+  const { t } = useI18n();
+  const playing = p.status === "playing";
+  const ctl =
+    "inline-flex size-8 items-center justify-center rounded-full text-white/90 transition-[background-color,scale] duration-150 ease-out hover:bg-white/15 hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-white";
+  return (
+    <div
+      className="group/tv relative h-full w-full overflow-hidden rounded-[14px] bg-black text-white transition-opacity duration-500 ease-out"
+      style={{ opacity: p.opacity }}
+      data-tauri-drag-region
+    >
+      <div data-yt-slot className="absolute inset-0" />
+      {/* Drag anywhere on the picture to move the window. */}
+      <div className="absolute inset-0 z-20" data-tauri-drag-region onDoubleClick={p.onExpand} />
+      <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between opacity-0 transition-opacity duration-200 ease-out group-focus-within/tv:opacity-100 group-hover/tv:opacity-100">
+        <div className="flex items-start justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent p-2 pb-6">
+          <div className="flex min-w-0 flex-col px-1 pt-0.5" data-tauri-drag-region>
+            <span className="truncate text-[13px] leading-tight font-semibold" dir="auto">
+              {p.station?.name}
+            </span>
+            {p.timer && <span className="text-[11px] text-white/70 tabular-nums">{p.timer}</span>}
+          </div>
+          <button className={cn(ctl, "pointer-events-auto shrink-0")} onClick={p.onExpand} aria-label={t("exitMini")} title={`${t("exitMini")} (Shift+M)`}>
+            <ExpandIcon width={15} height={15} />
+          </button>
+        </div>
+        <div className="pointer-events-auto flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent p-2 pt-6" dir="ltr">
+          <button className={ctl} onClick={p.onPrev} aria-label={t("prevStation")}>
+            <PrevIcon width={15} height={15} />
+          </button>
+          <button className={cn(ctl, "size-9 bg-white text-stone-900 hover:bg-white/90 hover:text-stone-900")} onClick={p.onToggle} aria-label={playing ? t("pause") : t("play")}>
+            {playing ? <PauseIcon width={16} height={16} /> : <PlayIcon width={16} height={16} />}
+          </button>
+          <button className={ctl} onClick={p.onNext} aria-label={t("nextStation")}>
+            <NextIcon width={15} height={15} />
+          </button>
+          <span className="flex-1" />
+          {p.subtitleStyle && p.onSubtitleStyle && <SubtitlesMenu style={p.subtitleStyle} onStyle={p.onSubtitleStyle} className={ctl} iconSize={16} />}
+          <MiniTVVolume volume={p.volume} muted={p.muted} onVolume={p.onVolume} onMute={p.onMute} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Volume for the TV mini player: the speaker, with a slider beside it. */
+function MiniTVVolume({ volume, muted, onVolume, onMute }: { volume: number; muted: boolean; onVolume: (v: number) => void; onMute: () => void }) {
   const { t } = useI18n();
   const ref = useWheelVolume(volume, muted, onVolume);
   const level = muted ? 0 : volume;
   return (
-    <div ref={ref}>
-      <button className={cn(iconButton, "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={`${muted ? t("unmute") : t("mute")} · ${Math.round(level * 100)}%`}>
+    <div ref={ref} className="flex items-center gap-1">
+      <button
+        className="inline-flex size-8 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+        onClick={onMute}
+        aria-label={muted ? t("unmute") : t("mute")}
+      >
+        <VolumeIcon level={level} width={16} height={16} />
+      </button>
+      <Slider.Root value={Math.round(level * 100)} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
+        <Slider.Control className="flex w-20 touch-none items-center py-2 select-none">
+          <Slider.Track className="h-1 w-full rounded-full bg-white/25 select-none">
+            <Slider.Indicator className="rounded-full bg-white select-none" />
+            <Slider.Thumb aria-label={t("volume")} className="size-3 rounded-full bg-white shadow-md select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white" />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
+    </div>
+  );
+}
+
+/**
+ * Narrow mini player: the speaker button (click to mute, scroll to change the
+ * volume). Pointing at it, or focusing it, slides out a small volume slider
+ * over the controls beside it, so the strip stays uncluttered.
+ */
+function VolumeButtonOnly({ volume, muted, onVolume, onMute }: { volume: number; muted: boolean; onVolume: (v: number) => void; onMute: () => void }) {
+  const { t, num } = useI18n();
+  const ref = useWheelVolume(volume, muted, onVolume);
+  const level = muted ? 0 : volume;
+  const pct = Math.round(level * 100);
+  return (
+    <div ref={ref} className="group/vol relative">
+      <div
+        className={cn(
+          "pointer-events-none absolute end-full top-1/2 z-10 -translate-y-1/2 pe-1 opacity-0 transition-[opacity,scale] duration-150 ease-out scale-95",
+          "group-hover/vol:pointer-events-auto group-hover/vol:scale-100 group-hover/vol:opacity-100 group-focus-within/vol:pointer-events-auto group-focus-within/vol:scale-100 group-focus-within/vol:opacity-100",
+        )}
+      >
+        <div className="flex h-8 items-center gap-2 rounded-full border border-[var(--glass-border)] bg-paper px-3 shadow-md" dir="ltr">
+          <Slider.Root value={pct} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
+            <Slider.Control className="flex w-20 touch-none items-center py-2 select-none">
+              <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+                <Slider.Indicator className="rounded-full bg-accent select-none" />
+                <Slider.Thumb
+                  aria-label={t("volume")}
+                  className="size-3 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                />
+              </Slider.Track>
+            </Slider.Control>
+          </Slider.Root>
+          <span className="w-7 text-end text-xs text-stone-500 tabular-nums dark:text-stone-400">{num(pct)}</span>
+        </div>
+      </div>
+      <button className={cn(iconButton, "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={`${muted ? t("unmute") : t("mute")} · ${pct}%`}>
         <VolumeIcon level={level} width={16} height={16} />
       </button>
     </div>
@@ -51,6 +156,7 @@ function VolumeButtonOnly({ volume, muted, onVolume, onMute }: { volume: number;
  */
 export function MiniPlayer(p: Props) {
   const { t } = useI18n();
+  if (p.station?.tv) return <MiniTV {...p} />;
   const track = p.np?.track;
   const progress = useProgress(p.np);
   const playing = p.status === "playing";

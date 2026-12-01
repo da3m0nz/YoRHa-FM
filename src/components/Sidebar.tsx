@@ -7,9 +7,9 @@ import { AppName } from "./AppName";
 import { moodKey, useI18n } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CastleIcon, CloseIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { CastleIcon, CloseIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, TvIcon, PodcastIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
-export type Filter = "all" | "radio" | "video" | "favorites" | Mood | `country:${string}`;
+export type Filter = "all" | "radio" | "video" | "tv" | "podcasts" | "favorites" | Mood | `country:${string}`;
 
 export const MOOD_ICONS: Record<Mood, ReactNode> = {
   coding: <CodeIcon />,
@@ -93,6 +93,8 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
           <Item active={filter === "all"} icon={<RadioIcon />} label={t("allStations")} onClick={() => onFilter("all")} />
           <Item active={filter === "radio"} icon={<AntennaIcon />} label={t("radioOnly")} onClick={() => onFilter("radio")} />
           <Item active={filter === "video"} icon={<VideoIcon />} label={t("videoOnly")} onClick={() => onFilter("video")} />
+          <Item active={filter === "tv"} icon={<TvIcon />} label={t("liveTV")} onClick={() => onFilter("tv")} />
+          <Item active={filter === "podcasts"} icon={<PodcastIcon />} label={t("podcasts")} onClick={() => onFilter("podcasts")} />
           <Item active={filter === "favorites"} icon={<StarIcon />} label={t("favorites")} onClick={() => onFilter("favorites")} />
           <Item active={false} icon={<PlusIcon />} label={t("addStation")} onClick={onAddStation} />
         </ul>

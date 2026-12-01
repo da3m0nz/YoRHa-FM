@@ -72,12 +72,15 @@ pub fn show_toast<R: Runtime>(app: AppHandle<R>, payload: serde_json::Value) {
     });
 }
 
-/// Clicking the popup opens the main window.
+/// Clicking the popup opens the main window (and, for an update, its Updates settings).
 #[tauri::command]
-pub fn toast_clicked<R: Runtime>(app: AppHandle<R>) {
+pub fn toast_clicked<R: Runtime>(app: AppHandle<R>, kind: Option<String>) {
     GENERATION.fetch_add(1, Ordering::SeqCst);
     if let Some(win) = app.get_webview_window(LABEL) {
         let _ = win.hide();
     }
     crate::tray::show_main(&app);
+    if let Some(kind) = kind {
+        let _ = app.emit_to("main", "toast-action", kind);
+    }
 }

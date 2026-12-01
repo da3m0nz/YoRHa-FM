@@ -217,6 +217,19 @@
 }
 
 /* First-run welcome: each step rises in softly. */
+/* Theater mode: the ambient glow drifts a little, like light from a screen. */
+@keyframes ambient-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.32);
+  }
+}
+
 @keyframes onboard-in {
   from {
     opacity: 0;
@@ -226,4 +239,13 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Live TV subtitles and captions: their look comes from Settings (see Subtitles.tsx). */
+video::cue {
+  font-family: "Inter Variable", "Vazirmatn Variable", sans-serif;
+  font-size: var(--cue-size, 1em);
+  color: var(--cue-color, #fff);
+  background: var(--cue-bg, rgb(0 0 0 / 0.6));
+  text-shadow: var(--cue-shadow, none);
 }
