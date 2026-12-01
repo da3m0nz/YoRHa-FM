@@ -8,7 +8,7 @@ import { useNowPlaying } from "./useNowPlaying";
 import { useArtwork } from "./useArtwork";
 import { accentVars, hexToRgb, isColorful } from "./color";
 import { trackKey, type Track } from "./metadata";
-import { setMiniWindow } from "./platform";
+import { setMiniWindow, switchMiniLayout } from "./platform";
 import { Sidebar, type Filter } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { NowPlaying } from "./components/NowPlaying";
@@ -18,6 +18,7 @@ import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
 import { VideoStage } from "./components/VideoStage";
 import { TVBrowser } from "./components/TVBrowser";
+import { applySubtitleStyle, DEFAULT_SUBTITLE_STYLE, type SubtitleStyle } from "./components/Subtitles";
 import { channelStation, type Channel } from "./iptv";
 import { PanelSplitter, PLAYER_SCALE } from "./components/PanelSplitter";
 import { setFullscreen } from "./platform";
@@ -423,6 +424,9 @@ export default function App() {
   // window while nothing is visible (it's transparent), then fade the new view in.
   const [switching, setSwitching] = useState(false);
   const switchingRef = useRef(false);
+  // Live TV gets the 16:9 mini player; everything else the strip.
+  const miniVideo = !!station?.tv;
+  const miniLayout = useRef(miniVideo);
   const toggleMini = useCallback(async () => {
     if (switchingRef.current) return;
     switchingRef.current = true;
@@ -430,7 +434,8 @@ export default function App() {
     setSwitching(true);
     await new Promise((r) => window.setTimeout(r, 190));
     try {
-      await setMiniWindow(next);
+      await setMiniWindow(next, next ? miniVideo : miniLayout.current);
+      miniLayout.current = miniVideo;
     } finally {
       setMini(next);
       // Two frames so the new layout is painted at opacity 0 before fading in.
@@ -441,7 +446,17 @@ export default function App() {
         }),
       );
     }
-  }, [mini]);
+  }, [mini, miniVideo]);
+  // A TV channel started or stopped while in the mini player: change its shape.
+  useEffect(() => {
+    if (!mini || miniLayout.current === miniVideo || switchingRef.current) return;
+    const from = miniLayout.current;
+    miniLayout.current = miniVideo;
+    setSwitching(true);
+    window.setTimeout(() => {
+      void switchMiniLayout(from, miniVideo).finally(() => requestAnimationFrame(() => setSwitching(false)));
+    }, 190);
+  }, [mini, miniVideo]);
 
   // Look for a new version shortly after launch; mention it once.
   // New version: check soon after launch (also when opened at login and kept in
@@ -649,6 +664,9 @@ export default function App() {
   // Live video: theater mode (large, with an ambient glow) and full screen.
   const [playerScale, setPlayerScale] = useLocalState("yorha.playerScale", PLAYER_SCALE.default);
   const [theater, setTheater] = useState(false);
+  const [ambientLight, setAmbientLight] = useLocalState("yorha.ambient", true);
+  const [subtitleStyle, setSubtitleStyle] = useLocalState<SubtitleStyle>("yorha.subtitleStyle", DEFAULT_SUBTITLE_STYLE);
+  useEffect(() => applySubtitleStyle(subtitleStyle), [subtitleStyle]);
   const [fullscreen, setFullscreenState] = useState(false);
   const changeFullscreen = useCallback((v: boolean) => {
     setFullscreenState(v);
@@ -675,6 +693,12 @@ export default function App() {
     onNext: () => step(1),
     onClose: closeStation,
     onTheater: () => setTheater(true),
+    onFullscreen: () => {
+      setTheater(true);
+      changeFullscreen(true);
+    },
+    subtitleStyle,
+    onSubtitleStyle: setSubtitleStyle,
     onMoods: setStationMoods,
   };
 
@@ -689,10 +713,15 @@ export default function App() {
             station={station.name}
             title={track?.title}
             art={art?.src}
+            tv={!!station.tv}
             playing={player.status === "playing"}
             onToggle={toggle}
             fullscreen={fullscreen}
             onFullscreen={changeFullscreen}
+            ambient={ambientLight}
+            onAmbient={setAmbientLight}
+            subtitleStyle={subtitleStyle}
+            onSubtitleStyle={setSubtitleStyle}
             onClose={closeTheater}
           />
         )}

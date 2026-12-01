@@ -478,6 +478,36 @@ export const TagIcon = (p: P) => (
   </svg>
 );
 
+export const SubtitlesIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+    <path d="M10 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0" />
+    <path d="M17 10.5a1.5 1.5 0 0 0 -3 0v3a1.5 1.5 0 0 0 3 0" />
+  </svg>
+);
+
+export const AmbientIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 21a9.01 9.01 0 0 0 2.32 -.302a9 9 0 0 0 1.74 -16.733a9 9 0 1 0 -4.06 17.035" />
+    <path d="M12 3v17" />
+    <path d="M12 12h9" />
+    <path d="M12 9h8" />
+    <path d="M12 6h6" />
+    <path d="M12 18h6" />
+    <path d="M12 15h8" />
+  </svg>
+);
+
+export const TrashIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 7l16 0" />
+    <path d="M10 11l0 6" />
+    <path d="M14 11l0 6" />
+    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+  </svg>
+);
+
 export const TvIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9" />

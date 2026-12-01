@@ -14,6 +14,13 @@ import { isTauri } from "./platform";
 
 export type TVStatus = "playing" | "buffering" | "paused" | "error";
 
+/** A subtitle or caption track the stream offers. */
+export interface TextTrackInfo {
+  id: string;
+  label: string;
+  language?: string;
+}
+
 export interface TVSource {
   url: string;
   userAgent?: string;
@@ -97,6 +104,9 @@ class TVEngine {
   /** Only a pause the user asked for counts (switching streams pauses too). */
   private userPaused = false;
   lastError: string | null = null;
+  private trackListeners = new Set<() => void>();
+  /** The subtitle track the user picked (by language/label, so it carries over between channels), or null for off. */
+  private wantedTrack: { language?: string; label: string } | null = null;
 
   onStatus(fn: (s: TVStatus) => void) {
     this.listener = fn;
@@ -109,6 +119,84 @@ class TVEngine {
 
   get active() {
     return !!this.source;
+  }
+
+  /** The video element (the ambient glow draws its frames). */
+  get videoElement() {
+    return this.video;
+  }
+
+  /**
+   * Subtitle and caption tracks of the current stream: the stream's own
+   * subtitle list ("s:N", loaded by hls.js once picked) and captions carried in
+   * the video or listed by the system player ("t:N", the element's text tracks).
+   */
+  textTracks(): TextTrackInfo[] {
+    const v = this.video;
+    if (!v || !this.source) return [];
+    const out: TextTrackInfo[] = [];
+    const hlsTracks = this.hls?.subtitleTracks ?? [];
+    hlsTracks.forEach((tr, i) => out.push({ id: `s:${i}`, label: tr.name || tr.lang || `Subtitles ${i + 1}`, language: tr.lang || undefined }));
+    const names = new Set(hlsTracks.map((tr) => tr.name));
+    for (let i = 0; i < v.textTracks.length; i++) {
+      const tr = v.textTracks[i];
+      if ((tr.kind !== "subtitles" && tr.kind !== "captions") || (this.hls && names.has(tr.label))) continue;
+      out.push({ id: `t:${i}`, label: tr.label || tr.language || `Captions ${out.length + 1}`, language: tr.language || undefined });
+    }
+    return out;
+  }
+
+  /** The track that's showing, or null. */
+  activeTextTrack(): string | null {
+    const v = this.video;
+    if (!v || !this.source) return null;
+    if (this.hls && this.hls.subtitleDisplay && this.hls.subtitleTrack >= 0) return `s:${this.hls.subtitleTrack}`;
+    const names = new Set((this.hls?.subtitleTracks ?? []).map((tr) => tr.name));
+    for (let i = 0; i < v.textTracks.length; i++) if (v.textTracks[i].mode === "showing" && !names.has(v.textTracks[i].label)) return `t:${i}`;
+    return null;
+  }
+
+  /** Show one track (or none). */
+  setTextTrack(id: string | null, remember = true) {
+    const v = this.video;
+    if (!v) return;
+    const info = id ? this.textTracks().find((x) => x.id === id) : undefined;
+    if (remember) this.wantedTrack = info ? { language: info.language, label: info.label } : null;
+    const [kind, n] = id ? [id[0], Number(id.slice(2))] : ["", -1];
+    if (this.hls) {
+      this.hls.subtitleDisplay = kind === "s";
+      this.hls.subtitleTrack = kind === "s" ? n : -1;
+    }
+    const names = new Set((this.hls?.subtitleTracks ?? []).map((tr) => tr.name));
+    for (let i = 0; i < v.textTracks.length; i++) {
+      const tr = v.textTracks[i];
+      if (this.hls && names.has(tr.label)) continue; // hls.js shows its own subtitle track
+      tr.mode = kind === "t" && i === n ? "showing" : "disabled";
+    }
+    this.emitTracks();
+  }
+
+  onTracks(fn: () => void) {
+    this.trackListeners.add(fn);
+    return () => void this.trackListeners.delete(fn);
+  }
+
+  private emitTracks() {
+    this.trackListeners.forEach((f) => f());
+  }
+
+  /** Tracks changed: keep the user's choice (same language) across channels, otherwise leave subtitles off. */
+  private applyWanted() {
+    const want = this.wantedTrack;
+    const current = this.activeTextTrack();
+    if (want && !current) {
+      const match = this.textTracks().find((x) => (want.language && x.language === want.language) || x.label === want.label);
+      if (match) {
+        this.setTextTrack(match.id, false);
+        return;
+      }
+    }
+    this.emitTracks();
   }
 
   private element() {
@@ -129,6 +217,8 @@ class TVEngine {
       if (this.hls || !v.getAttribute("src")) return;
       this.fail("The stream could not be played");
     });
+    v.textTracks.addEventListener("addtrack", () => window.setTimeout(() => this.applyWanted(), 0));
+    v.textTracks.addEventListener("removetrack", () => this.emitTracks());
     this.host?.appendChild(v);
     this.video = v;
     return v;
@@ -166,21 +256,28 @@ class TVEngine {
     v.muted = this.muted;
     this.listener("buffering");
     const needsRust = isTauri && (this.viaRust || !!src.userAgent || !!src.referrer);
-    const nativeHls = v.canPlayType("application/vnd.apple.mpegurl") !== "";
-
-    if (!isHls(src.url) || (nativeHls && !needsRust)) {
-      // Plain files, or HLS the system plays itself (no CORS needed for a media element).
+    if (!isHls(src.url)) {
+      // Plain video files: the element plays them itself (no CORS needed for a media element).
       v.src = src.url;
       v.play().catch(() => {});
       return;
     }
+    // HLS through hls.js wherever it runs (it reads subtitle lists and can load through Rust);
+    // the system's own HLS player only where hls.js can't run.
     const { default: HlsClass } = await import("hls.js");
     if (token !== this.attempt) return;
     if (!HlsClass.isSupported()) {
-      this.fail("This system can't play live TV");
+      if (v.canPlayType("application/vnd.apple.mpegurl")) {
+        v.src = src.url;
+        v.play().catch(() => {});
+      } else this.fail("This system can't play live TV");
       return;
     }
     const hls = new HlsClass({
+      // Subtitles (WebVTT) and closed captions (CEA-608/708) show through the video element's text tracks.
+      renderTextTracksNatively: true,
+      enableWebVTT: true,
+      enableCEA708Captions: true,
       lowLatencyMode: false,
       backBufferLength: 30,
       maxBufferLength: 20,
@@ -196,6 +293,8 @@ class TVEngine {
       }
       this.fail(data.details || "network error");
     });
+    hls.on(HlsClass.Events.SUBTITLE_TRACKS_UPDATED, () => this.applyWanted());
+    hls.on(HlsClass.Events.SUBTITLE_TRACK_SWITCH, () => this.emitTracks());
     hls.loadSource(src.url);
     hls.attachMedia(v);
     v.play().catch(() => {});
@@ -217,6 +316,7 @@ class TVEngine {
 
   stop() {
     this.source = null;
+    window.setTimeout(() => this.emitTracks(), 0);
     this.attempt++;
     this.teardown();
   }

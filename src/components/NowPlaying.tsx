@@ -6,9 +6,10 @@ import { cn } from "../cn";
 import { StationArt } from "./StationArt";
 import { Transport, Volume, iconButton } from "./Controls";
 import { MoreMenu } from "./MoreMenu";
+import { SubtitlesMenu, type SubtitleStyle } from "./Subtitles";
 import { fmtTime, useProgress } from "../useProgress";
 import { ytEngine } from "../youtube";
-import { CloseIcon, HeartIcon, RadioIcon, TheaterIcon } from "./Icons";
+import { CloseIcon, HeartIcon, RadioIcon, TheaterIcon, FullscreenIcon } from "./Icons";
 
 interface Props {
   station: Station | null;
@@ -31,8 +32,11 @@ interface Props {
   onStart: () => void;
   /** Stop and deselect the station. */
   onClose: () => void;
-  /** Live video: open theater mode. */
+  /** Live video: open theater mode, or go straight to full screen. */
   onTheater?: () => void;
+  onFullscreen?: () => void;
+  subtitleStyle?: SubtitleStyle;
+  onSubtitleStyle?: (s: SubtitleStyle) => void;
   onMoods: (s: Station, moods: Mood[] | null) => void;
   /** Player size from the splitter: 1 is the default. */
   scale?: number;
@@ -159,9 +163,15 @@ export function NowPlaying(p: Props) {
               {num(p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US"))} {t("listeners")}
             </span>
           )}
+          {s.tv && p.showVideo && p.subtitleStyle && p.onSubtitleStyle && <SubtitlesMenu style={p.subtitleStyle} onStyle={p.onSubtitleStyle} className={iconButton} />}
           {p.showVideo && p.onTheater && (
             <button className={iconButton} onClick={p.onTheater} aria-label={t("theaterMode")} title={t("theaterMode")}>
               <TheaterIcon />
+            </button>
+          )}
+          {p.showVideo && p.onFullscreen && (
+            <button className={iconButton} onClick={p.onFullscreen} aria-label={t("fullScreen")} title={t("fullScreen")}>
+              <FullscreenIcon />
             </button>
           )}
           {track && (

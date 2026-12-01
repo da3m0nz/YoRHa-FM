@@ -329,7 +329,7 @@ export function Library(p: Props) {
         <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-8 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-lg bg-white/70 shadow-sm transition-[translate,width] duration-200 ease-out dark:bg-white/10" />
       </Tabs.List>
 
-      <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
+      <Tabs.Panel value="stations" className={cn("min-h-0 flex-1 px-5 py-4 outline-none", p.tv ? "flex flex-col overflow-hidden" : "overflow-y-auto")}>
         {p.tv ? (
           p.tv
         ) : (
