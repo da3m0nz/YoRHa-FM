@@ -9,7 +9,7 @@ import { BUILT_IN_PLAYLISTS, forgetPlaylist, loadPlaylist, savePlaylistFile, typ
 import { countryDisplayName } from "../radioBrowser";
 import { Flag } from "./Flag";
 import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
-import { CheckIcon, FileImportIcon, HistoryIcon, LinkIcon, PlaylistAddIcon, ResetIcon, SearchIcon, SelectorIcon, SpeakerWaveIcon, StarIcon, TrashIcon, TvIcon } from "./Icons";
+import { CheckIcon, FileImportIcon, HistoryIcon, LinkIcon, PlaylistAddIcon, ResetIcon, SearchIcon, SelectorIcon, PencilIcon, SpeakerWaveIcon, StarIcon, TrashIcon, TvIcon } from "./Icons";
 
 interface Props {
   currentId: string | null;
@@ -399,7 +399,13 @@ function PlaylistManager({
   const { t, lang, num } = useI18n();
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
+  const [renaming, setRenaming] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const rename = (id: string, value: string) => {
+    const v = value.trim().slice(0, 40);
+    if (v) onChange((all) => all.map((x) => (x.id === id ? { ...x, name: v } : x)));
+    setRenaming(null);
+  };
   useEffect(() => {
     if (open) {
       setName("");
@@ -441,9 +447,33 @@ function PlaylistManager({
                     <Switch.Thumb className="size-4 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out data-checked:translate-x-4 rtl:data-checked:-translate-x-4" />
                   </Switch.Root>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-sm font-medium" dir="auto">
-                      {pl.name}
-                    </span>
+                    {renaming === pl.id ? (
+                      <input
+                        autoFocus
+                        defaultValue={pl.name}
+                        aria-label={t("renamePlaylist")}
+                        dir="auto"
+                        onFocus={(e) => e.currentTarget.select()}
+                        onBlur={(e) => rename(pl.id, e.currentTarget.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") rename(pl.id, e.currentTarget.value);
+                          if (e.key === "Escape") {
+                            e.stopPropagation();
+                            setRenaming(null);
+                          }
+                        }}
+                        className="-my-0.5 h-7 rounded-md bg-white/80 px-2 text-sm font-medium outline-2 outline-accent dark:bg-white/10"
+                      />
+                    ) : (
+                      <button
+                        className="w-fit max-w-full truncate rounded text-start text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                        onClick={() => setRenaming(pl.id)}
+                        title={t("renamePlaylist")}
+                        dir="auto"
+                      >
+                        {pl.name}
+                      </button>
+                    )}
                     <span className="truncate text-xs text-stone-500 dark:text-stone-400" dir="ltr">
                       {pl.url.startsWith("local:") ? t("playlistFromFile") : pl.url.replace(/^https?:\/\//, "")}
                     </span>
@@ -457,6 +487,9 @@ function PlaylistManager({
                           ? t("loadFailed")
                           : ""}
                   </span>
+                  <button className={small} onClick={() => setRenaming(pl.id)} aria-label={`${t("renamePlaylist")}: ${pl.name}`} title={t("renamePlaylist")}>
+                    <PencilIcon width={15} height={15} />
+                  </button>
                   {!pl.url.startsWith("local:") && (
                     <button className={small} onClick={() => onReload(pl)} aria-label={`${t("refreshPlaylists")}: ${pl.name}`} title={t("refreshPlaylists")}>
                       <ResetIcon width={15} height={15} />
