@@ -7,6 +7,7 @@ mod shortcuts;
 mod startup;
 mod toast;
 mod tray;
+mod volume_mixer;
 mod window_chrome;
 
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -62,7 +63,7 @@ fn create_main_window(app: &tauri::App) -> tauri::Result<()> {
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true)
         // Sit the traffic lights inside the sidebar's header, clear of its rounded corner.
-        .traffic_light_position(tauri::LogicalPosition::new(24.0, 26.0));
+        .traffic_light_position(tauri::LogicalPosition::new(window_chrome::TRAFFIC_LIGHTS.0, window_chrome::TRAFFIC_LIGHTS.1));
     #[cfg(not(target_os = "macos"))]
     let builder = builder.decorations(false);
 
@@ -122,9 +123,21 @@ pub fn run() {
             app.manage(discord::start());
             app.manage(lastfm::load(app.handle()));
             startup::refresh_login_item(app.handle());
+            volume_mixer::start();
             Ok(())
         })
         .on_window_event(|window, event| {
+            // macOS lays out the title bar again after these: keep the traffic lights in place.
+            if window.label() == "main"
+                && matches!(
+                    event,
+                    tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_) | tauri::WindowEvent::ScaleFactorChanged { .. } | tauri::WindowEvent::ThemeChanged(_)
+                )
+            {
+                if let Some(w) = window.app_handle().get_webview_window("main") {
+                    window_chrome::place_traffic_lights(&w);
+                }
+            }
             // Closing the window keeps the music playing in the tray / menu bar.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" {

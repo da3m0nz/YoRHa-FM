@@ -125,9 +125,47 @@ async function youtubeMeta(videoId: string): Promise<NowPlaying> {
   };
 }
 
+/** Ad breaks, station IDs and other non-songs some stations put in the title. */
+const NOT_A_SONG = /^(spot block( end)?|advert(isement)?s?|commercial( break)?|station id|unknown|untitled|n\/a|-+)$/i;
+
+/** Text that's code, not a song: key="value" leftovers, links, long encoded tokens. */
+function looksLikeJunk(s: string) {
+  if (!s || !/\p{L}/u.test(s)) return true;
+  if (/\w+=["']|https?:\/\/|www\./i.test(s)) return true;
+  // A long run of letters and digits with no spaces (base64, hex, ids).
+  if (/[A-Za-z0-9+/=_-]{28,}/.test(s)) return true;
+  return NOT_A_SONG.test(s.trim());
+}
+
+/**
+ * Turn a stream's ICY title into a track, or null when it isn't one.
+ * Most stations send "Artist - Title". Some (iHeart and others) send
+ * `Artist - text="Title" song_spot="M" ... adContext="…"`: take the title
+ * from its fields, and drop anything that is still code or an ad.
+ */
+export function parseIcyTitle(raw: string): Track | null {
+  let text = raw.replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const firstKey = text.search(/\b[a-zA-Z_]\w*="/);
+  if (firstKey >= 0) {
+    const field = (k: string) => text.match(new RegExp(`\\b${k}="([^"]*)"`, "i"))?.[1]?.trim() ?? "";
+    const title = field("text") || field("title") || field("song");
+    let artist = field("artist");
+    if (!artist) artist = text.slice(0, firstKey).replace(/\s*[-–—:|]\s*$/, "").trim();
+    // song_spot="M" is music; other values are ads, traffic or station IDs.
+    const spot = field("song_spot");
+    if (!title || (spot && spot.toUpperCase() !== "M")) return null;
+    text = artist ? `${artist} - ${title}` : title;
+  }
+  const track = splitTitle(text);
+  if (looksLikeJunk(track.title)) return null;
+  if (looksLikeJunk(track.artist)) track.artist = "";
+  return track;
+}
+
 async function icy(stream: string): Promise<NowPlaying> {
   const raw = await icyTitle(stream);
-  return { track: raw ? splitTitle(raw) : null, history: [], fetchedAt: Date.now() };
+  return { track: raw ? parseIcyTitle(raw) : null, history: [], fetchedAt: Date.now() };
 }
 
 export async function fetchNowPlaying(station: Station): Promise<NowPlaying> {

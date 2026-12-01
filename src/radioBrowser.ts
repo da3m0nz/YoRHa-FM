@@ -99,7 +99,7 @@ function toStation(s: RBStation): Station {
   return {
     id: `rb-${s.stationuuid}`,
     name,
-    network: [s.state, countryName(s)].filter(Boolean).join(", ") || "Radio Browser",
+    network: [s.state?.trim(), countryName(s)?.trim()].filter(Boolean).join(", ") || "Radio Browser",
     tagline: tags.slice(0, 3).join(" · "),
     moods: inferMoods(name, tags),
     stream: s.url_resolved,

@@ -90,7 +90,7 @@ export function NowPlaying(p: Props) {
               {t("live")}
             </span>
             <span className="truncate">
-              {s.name} · {s.network}
+              {[s.name, s.network.replace(/^[\s,·]+|[\s,·]+$/g, "")].filter(Boolean).join(" · ")}
             </span>
           </div>
 

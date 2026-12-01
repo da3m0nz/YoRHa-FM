@@ -245,7 +245,7 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 export function StartupSettings() {
   const { t } = useI18n();
   const [login, setLogin] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [minimized, setMinimized] = useState(true);
   useEffect(() => {
     if (!isTauri) return;
     import("@tauri-apps/plugin-autostart").then(({ isEnabled }) => isEnabled().then(setLogin)).catch(() => {});

@@ -316,27 +316,38 @@ export default function App() {
   // Track popup: a new track while YoRHa FM isn't in front.
   const toastKey = station && track?.title && player.isActive ? `${station.id}::${trackKey(track)}` : null;
   const lastToast = useRef<string | null>(null);
+  const toastSeen = useRef<string[]>([]);
+  const lastToastAt = useRef(0);
   useEffect(() => {
     if (!toastKey || toastKey === lastToast.current) return;
     const first = lastToast.current === null || !lastToast.current.startsWith(`${station!.id}::`);
     lastToast.current = toastKey;
     // Not for the first track after picking a station (you just chose it), nor when the window is in front.
-    if (first || !isTauri || !toastOn || document.hasFocus()) return;
-    import("@tauri-apps/api/core").then(({ invoke }) =>
-      invoke("show_toast", {
-        payload: {
-          title: track!.title,
-          artist: track!.artist,
-          station: station!.name,
-          art: art?.src ?? track!.art,
-          color: station!.color,
-          glyph: station!.glyph,
-          dark,
-          opacity: toastOpacity,
-          rtl: lang === "fa",
-        },
-      }).catch(() => {}),
-    );
+    if (first || !isTauri || !toastOn) return;
+    // Some stations flip their title back and forth (ads, IDs): only show a title that
+    // stays for a few seconds, hasn't been shown lately, and not more than once in 45 s.
+    if (toastSeen.current.includes(toastKey)) return;
+    const timer = window.setTimeout(() => {
+      if (document.hasFocus() || Date.now() - lastToastAt.current < 45_000) return;
+      lastToastAt.current = Date.now();
+      toastSeen.current = [toastKey, ...toastSeen.current].slice(0, 8);
+      import("@tauri-apps/api/core").then(({ invoke }) =>
+        invoke("show_toast", {
+          payload: {
+            title: track!.title,
+            artist: track!.artist,
+            station: station!.name,
+            art: art?.src ?? track!.art,
+            color: station!.color,
+            glyph: station!.glyph,
+            dark,
+            opacity: toastOpacity,
+            rtl: lang === "fa",
+          },
+        }).catch(() => {}),
+      );
+    }, 5000);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toastKey]);
   const [miniAutoHide, setMiniAutoHide] = useLocalState("yorha.miniAutoHide", true);
