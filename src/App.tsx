@@ -17,6 +17,7 @@ import { MiniPlayer } from "./components/MiniPlayer";
 import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
 import { VideoStage } from "./components/VideoStage";
+import { PanelSplitter, PLAYER_SCALE } from "./components/PanelSplitter";
 import { setFullscreen } from "./platform";
 import { AddStationDialog } from "./components/AddStationDialog";
 import { RemoveStationDialog } from "./components/RemoveStationDialog";
@@ -109,10 +110,23 @@ export default function App() {
   const [libraryView, setLibraryView] = useLocalState<StationView>("yorha.view", "grid");
   const [countryView, setCountryView] = useLocalState<StationView>("yorha.countryView", "list");
   const [directoryStations, setDirectoryStations] = useLocalState<Station[]>("yorha.directoryStations", []);
+  // Moods the user picked for a station, in place of its own.
+  const [moodEdits, setMoodEdits] = useLocalState<Record<string, Mood[]>>("yorha.moodEdits", {});
+  const withMoods = useCallback((s: Station): Station => (moodEdits[s.id] ? { ...s, moods: moodEdits[s.id], moodsEdited: true } : s), [moodEdits]);
+  const setStationMoods = useCallback(
+    (s: Station, moods: Mood[] | null) =>
+      setMoodEdits((prev) => {
+        const next = { ...prev };
+        if (moods) next[s.id] = moods;
+        else delete next[s.id];
+        return next;
+      }),
+    [setMoodEdits],
+  );
   const allStations = useMemo(() => {
     const hidden = new Set(hiddenIds);
-    return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id));
-  }, [customStations, directoryStations, hiddenIds]);
+    return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id)).map(withMoods);
+  }, [customStations, directoryStations, hiddenIds, withMoods]);
   const station = useMemo(() => allStations.find((s) => s.id === lastStationId) ?? null, [allStations, lastStationId]);
   const keepDirectoryStation = useCallback(
     (s: Station) => {
@@ -211,7 +225,7 @@ export default function App() {
   const directorySearch = useDirectorySearch(query, !countryId);
   const matchesQuery = (s: Station) => !q || [s.name, s.network, s.tagline, ...s.moods].some((x) => x.toLowerCase().includes(q));
   const visibleStations = countryId
-    ? country.stations.filter((s) => !hiddenIds.includes(s.id) && matchesQuery(s))
+    ? country.stations.filter((s) => !hiddenIds.includes(s.id) && matchesQuery(s)).map(withMoods)
     : allStations.filter((s) => {
     if (filter === "favorites" && !favorites.includes(s.id)) return false;
     if (filter === "radio" && s.youtube) return false;
@@ -600,6 +614,7 @@ export default function App() {
   }, [i18n, shortcuts, player.isActive, station, allStations, pinnedCountries, dark, lang]);
 
   // Live video: theater mode (large, with an ambient glow) and full screen.
+  const [playerScale, setPlayerScale] = useLocalState("yorha.playerScale", PLAYER_SCALE.default);
   const [theater, setTheater] = useState(false);
   const [fullscreen, setFullscreenState] = useState(false);
   const changeFullscreen = useCallback((v: boolean) => {
@@ -627,6 +642,7 @@ export default function App() {
     onNext: () => step(1),
     onClose: closeStation,
     onTheater: () => setTheater(true),
+    onMoods: setStationMoods,
   };
 
   return (
@@ -766,6 +782,7 @@ export default function App() {
                       remindOnlyPlaying={remindOnlyPlaying} onRemindOnlyPlaying={setRemindOnlyPlaying} />}
                 />
                 <NowPlaying
+                  scale={playerScale}
                   {...playerProps}
                   volume={volume}
                   muted={muted}
@@ -791,6 +808,7 @@ export default function App() {
                   }
                   onStart={() => selectStation(STATIONS[0])}
                 />
+                {station && <PanelSplitter scale={playerScale} onScale={setPlayerScale} />}
                 <Library
                   tab={tab}
                   onTab={setTab}
@@ -804,6 +822,7 @@ export default function App() {
                   liked={liked}
                   onSelect={selectStation}
                   onRemove={setRemoving}
+                  onMoods={setStationMoods}
                   countries={filter === "radio" && !q ? pinnedCountries : undefined}
                   onOpenCountry={(id) => {
                     setFilter(`country:${id}`);

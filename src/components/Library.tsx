@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
-import type { Station } from "../stations";
+import type { Mood, Station } from "../stations";
 import { timeAgo, useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
@@ -10,9 +10,10 @@ import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SpeakerWaveIcon, StarIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { StationMoodsMenu } from "./StationMoodsMenu";
 import { buttonDanger, buttonPrimary, buttonSecondary, buttonTinted, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { Toggle } from "@base-ui/react/toggle";
 
@@ -34,6 +35,7 @@ interface Props {
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
+  onMoods: (s: Station, moods: Mood[] | null) => void;
   /** Country sections load live; show their state. */
   listStatus?: "idle" | "loading" | "error" | "ready";
   listNote?: string;
@@ -138,9 +140,10 @@ interface TileProps {
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
+  onMoods: (s: Station, moods: Mood[] | null) => void;
 }
 
-function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
   const current = s.id === currentId;
   const fav = favorites.includes(s.id);
@@ -199,6 +202,13 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
       >
         <StarIcon filled={fav} width={15} height={15} />
       </button>
+      <StationMoodsMenu
+        station={s}
+        onMoods={onMoods}
+        className="absolute end-11 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white data-popup-open:opacity-100"
+      >
+        <TagIcon width={15} height={15} />
+      </StationMoodsMenu>
       <button
         onClick={() => onRemove(s)}
         aria-label={`${t("remove")} ${s.name}`}
@@ -212,7 +222,7 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
 }
 
 /** Compact text row: name, where it's from, tags. No artwork, so long lists stay light. */
-function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove }: TileProps) {
+function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
   const current = s.id === currentId;
   const fav = favorites.includes(s.id);
@@ -245,6 +255,9 @@ function StationRow({ s, current: currentId, playing, favorites, onSelect, onTog
       >
         <StarIcon filled={fav} width={15} height={15} />
       </button>
+      <StationMoodsMenu station={s} onMoods={onMoods} className={cn(small, "data-popup-open:opacity-100")}>
+        <TagIcon width={15} height={15} />
+      </StationMoodsMenu>
       <button onClick={() => onRemove(s)} aria-label={`${t("remove")} ${s.name}`} title={t("removeStation")} className={small}>
         <CloseIcon width={13} height={13} />
       </button>
@@ -265,6 +278,7 @@ export function Library(p: Props) {
     onSelect: p.onSelect,
     onToggleFavorite: p.onToggleFavorite,
     onRemove: p.onRemove,
+    onMoods: p.onMoods,
   };
   return (
     <Tabs.Root value={p.tab} onValueChange={(v) => p.onTab(v as LibraryTab)} className="glass m-4 mt-3 flex min-h-0 flex-1 flex-col rounded-3xl pt-3">

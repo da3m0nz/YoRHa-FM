@@ -1,5 +1,5 @@
 import type { NowPlaying as NowPlayingData } from "../metadata";
-import type { Station } from "../stations";
+import type { Mood, Station } from "../stations";
 import type { PlayerStatus } from "../usePlayer";
 import { useI18n } from "../i18n";
 import { cn } from "../cn";
@@ -33,6 +33,9 @@ interface Props {
   onClose: () => void;
   /** Live video: open theater mode. */
   onTheater?: () => void;
+  onMoods: (s: Station, moods: Mood[] | null) => void;
+  /** Player size from the splitter: 1 is the default. */
+  scale?: number;
   onShare: () => void;
   /** Rendered between the volume control and the like / more buttons. */
   quick?: React.ReactNode;
@@ -66,7 +69,7 @@ export function NowPlaying(p: Props) {
   const playing = p.status === "playing";
 
   return (
-    <section className="glass relative mx-4 rounded-3xl p-6">
+    <section className="glass relative mx-4 rounded-3xl p-6" style={{ ["--np" as string]: p.scale ?? 1 }}>
       <button
         className={cn(iconButton, "absolute end-3 top-3 size-8 text-stone-500 dark:text-stone-400")}
         onClick={p.onClose}
@@ -77,9 +80,9 @@ export function NowPlaying(p: Props) {
       </button>
       <div className="flex items-end gap-8">
         {p.showVideo ? (
-          <div data-yt-slot className="aspect-video w-96 shrink-0 rounded-2xl bg-black shadow-2xl shadow-stone-900/25 max-[900px]:w-72 max-[720px]:w-56" />
+          <div data-yt-slot className="aspect-video w-[min(calc(24rem*var(--np)),42vw)] shrink-0 rounded-2xl bg-black shadow-2xl shadow-stone-900/25" />
         ) : (
-          <StationArt station={s} src={p.artSrc} size="lg" className="sheen size-48 rounded-2xl shadow-2xl shadow-stone-900/25 max-[720px]:size-36" />
+          <StationArt station={s} src={p.artSrc} size="lg" className="sheen size-[min(calc(12rem*var(--np)),26vw)] rounded-2xl shadow-2xl shadow-stone-900/25" />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1 pb-1">
           <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
@@ -103,7 +106,7 @@ export function NowPlaying(p: Props) {
             </div>
           ) : (
             <>
-              <h1 className="line-clamp-2 font-display text-4xl leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
+              <h1 className="line-clamp-2 font-display text-[calc(2.25rem*(0.55+0.45*var(--np)))] leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
                 {track?.title || t("unknownTrack")}
               </h1>
               <p className="truncate text-xl text-accent select-text rtl:text-right" dir="auto">
@@ -172,7 +175,7 @@ export function NowPlaying(p: Props) {
               <HeartIcon filled={p.liked} />
             </button>
           )}
-          <MoreMenu station={s} track={track} onShare={p.onShare} />
+          <MoreMenu station={s} track={track} onShare={p.onShare} onMoods={p.onMoods} />
         </div>
         </div>
       </div>

@@ -471,6 +471,24 @@ export const TheaterIcon = (p: P) => (
   </svg>
 );
 
+export const TagIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3" />
+  </svg>
+);
+
+export const GripIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M4 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M4 15a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M11 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M11 15a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M18 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M18 15a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  </svg>
+);
+
 export const FullscreenIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M4 8v-2a2 2 0 0 1 2 -2h2" />

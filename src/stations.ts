@@ -14,6 +14,8 @@ export interface Station {
   network: string;
   tagline: string;
   moods: Mood[];
+  /** The user changed which moods this station is under (see "yorha.moodEdits"). */
+  moodsEdited?: boolean;
   /** Audio stream URL (empty for YouTube stations). */
   stream: string;
   /** YouTube video id; when set the station plays through YouTube's embedded player. */

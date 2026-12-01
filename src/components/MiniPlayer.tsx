@@ -1,3 +1,4 @@
+import { Slider } from "@base-ui/react/slider";
 import type { NowPlaying } from "../metadata";
 import type { Station } from "../stations";
 import type { PlayerStatus } from "../usePlayer";
@@ -31,14 +32,40 @@ interface Props {
   onMute: () => void;
 }
 
-/** Narrow mini player: just the speaker (click to mute, scroll to change the volume). */
+/**
+ * Narrow mini player: the speaker button (click to mute, scroll to change the
+ * volume). Pointing at it, or focusing it, slides out a small volume slider
+ * over the controls beside it, so the strip stays uncluttered.
+ */
 function VolumeButtonOnly({ volume, muted, onVolume, onMute }: { volume: number; muted: boolean; onVolume: (v: number) => void; onMute: () => void }) {
-  const { t } = useI18n();
+  const { t, num } = useI18n();
   const ref = useWheelVolume(volume, muted, onVolume);
   const level = muted ? 0 : volume;
+  const pct = Math.round(level * 100);
   return (
-    <div ref={ref}>
-      <button className={cn(iconButton, "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={`${muted ? t("unmute") : t("mute")} · ${Math.round(level * 100)}%`}>
+    <div ref={ref} className="group/vol relative">
+      <div
+        className={cn(
+          "pointer-events-none absolute end-full top-1/2 z-10 -translate-y-1/2 pe-1 opacity-0 transition-[opacity,scale] duration-150 ease-out scale-95",
+          "group-hover/vol:pointer-events-auto group-hover/vol:scale-100 group-hover/vol:opacity-100 group-focus-within/vol:pointer-events-auto group-focus-within/vol:scale-100 group-focus-within/vol:opacity-100",
+        )}
+      >
+        <div className="flex h-8 items-center gap-2 rounded-full border border-[var(--glass-border)] bg-paper px-3 shadow-md" dir="ltr">
+          <Slider.Root value={pct} onValueChange={(v) => onVolume((v as number) / 100)} min={0} max={100}>
+            <Slider.Control className="flex w-20 touch-none items-center py-2 select-none">
+              <Slider.Track className="h-1 w-full rounded-full bg-stone-900/15 select-none dark:bg-white/20">
+                <Slider.Indicator className="rounded-full bg-accent select-none" />
+                <Slider.Thumb
+                  aria-label={t("volume")}
+                  className="size-3 rounded-full bg-white shadow-md ring-1 ring-black/10 select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                />
+              </Slider.Track>
+            </Slider.Control>
+          </Slider.Root>
+          <span className="w-7 text-end text-xs text-stone-500 tabular-nums dark:text-stone-400">{num(pct)}</span>
+        </div>
+      </div>
+      <button className={cn(iconButton, "size-8")} onClick={onMute} aria-label={muted ? t("unmute") : t("mute")} title={`${muted ? t("unmute") : t("mute")} · ${pct}%`}>
         <VolumeIcon level={level} width={16} height={16} />
       </button>
     </div>
