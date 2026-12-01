@@ -22,7 +22,25 @@ pub struct TrayItems<R: Runtime> {
 
 pub struct TrayState<R: Runtime>(pub Mutex<Option<TrayItems<R>>>);
 
+/// macOS: show the Dock icon only while the window is open. Closed, YoRHa FM
+/// lives in the menu bar alone (like the tray on Windows); minimized, it stays in the Dock.
+pub fn set_dock_visible<R: Runtime>(app: &AppHandle<R>, visible: bool) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_dock_visibility(visible);
+    #[cfg(not(target_os = "macos"))]
+    let _ = (app, visible);
+}
+
+/// Close the window to the menu bar / tray; the music keeps playing.
+pub fn hide_main<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.hide();
+    }
+    set_dock_visible(app, false);
+}
+
 pub fn show_main<R: Runtime>(app: &AppHandle<R>) {
+    set_dock_visible(app, true);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
@@ -33,7 +51,7 @@ pub fn show_main<R: Runtime>(app: &AppHandle<R>) {
 fn toggle_main<R: Runtime>(app: &AppHandle<R>) {
     if let Some(w) = app.get_webview_window("main") {
         if w.is_visible().unwrap_or(false) && w.is_focused().unwrap_or(false) {
-            let _ = w.hide();
+            hide_main(app);
         } else {
             show_main(app);
         }

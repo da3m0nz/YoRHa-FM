@@ -117,6 +117,10 @@ pub fn run() {
         ])
         .setup(|app| {
             create_main_window(app)?;
+            // Opened at login and kept in the menu bar: no Dock icon until the window opens.
+            if !app.get_webview_window("main").is_some_and(|w| w.is_visible().unwrap_or(true)) {
+                tray::set_dock_visible(app.handle(), false);
+            }
             toast::create(app)?;
             tray::create(app.handle())?;
             media::register(app.handle());
@@ -142,7 +146,7 @@ pub fn run() {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if window.label() == "main" {
                     api.prevent_close();
-                    let _ = window.hide();
+                    tray::hide_main(window.app_handle());
                 }
             }
         })
