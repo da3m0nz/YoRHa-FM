@@ -324,30 +324,26 @@ export default function App() {
     lastToast.current = toastKey;
     // Not for the first track after picking a station (you just chose it), nor when the window is in front.
     if (first || !isTauri || !toastOn) return;
-    // Some stations flip their title back and forth (ads, IDs): only show a title that
-    // stays for a few seconds, hasn't been shown lately, and not more than once in 45 s.
-    if (toastSeen.current.includes(toastKey)) return;
-    const timer = window.setTimeout(() => {
-      if (document.hasFocus() || Date.now() - lastToastAt.current < 45_000) return;
-      lastToastAt.current = Date.now();
-      toastSeen.current = [toastKey, ...toastSeen.current].slice(0, 8);
-      import("@tauri-apps/api/core").then(({ invoke }) =>
-        invoke("show_toast", {
-          payload: {
-            title: track!.title,
-            artist: track!.artist,
-            station: station!.name,
-            art: art?.src ?? track!.art,
-            color: station!.color,
-            glyph: station!.glyph,
-            dark,
-            opacity: toastOpacity,
-            rtl: lang === "fa",
-          },
-        }).catch(() => {}),
-      );
-    }, 5000);
-    return () => window.clearTimeout(timer);
+    // Some stations flip their title back and forth (ads, IDs): skip a title shown
+    // lately, and show at most one popup a minute.
+    if (toastSeen.current.includes(toastKey) || document.hasFocus() || Date.now() - lastToastAt.current < 60_000) return;
+    lastToastAt.current = Date.now();
+    toastSeen.current = [toastKey, ...toastSeen.current].slice(0, 8);
+    import("@tauri-apps/api/core").then(({ invoke }) =>
+      invoke("show_toast", {
+        payload: {
+          title: track!.title,
+          artist: track!.artist,
+          station: station!.name,
+          art: art?.src ?? track!.art,
+          color: station!.color,
+          glyph: station!.glyph,
+          dark,
+          opacity: toastOpacity,
+          rtl: lang === "fa",
+        },
+      }).catch(() => {}),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toastKey]);
   const [miniAutoHide, setMiniAutoHide] = useLocalState("yorha.miniAutoHide", true);
