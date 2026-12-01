@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "../cn";
 import { isTauri } from "../platform";
+import { DownloadIcon, DropletIcon, WalkIcon } from "./Icons";
 
 export interface ToastPayload {
   title: string;
@@ -19,26 +20,6 @@ export interface ToastPayload {
   /** Milliseconds on screen. */
   duration?: number;
 }
-
-const WalkGlyph = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <circle cx="13" cy="4" r="1.8" />
-    <path d="m9 21 2.5-6 2.5 2v4M7 12.5l2.5-4.5 4 1.5 2 3.5 2.5 1M11.5 15l1-6" />
-  </svg>
-);
-const WaterGlyph = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
-    <path d="M9 14.5a3 3 0 0 0 3 3" />
-  </svg>
-);
-
-const UpdateGlyph = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5" />
-    <path d="M5 19.5h14" />
-  </svg>
-);
 
 /**
  * The track popup (its own small window in the screen corner). Minimal on
@@ -95,7 +76,7 @@ export function Toast() {
     >
       {data.kind === "walk" || data.kind === "water" || data.kind === "update" ? (
         <span className="flex size-[58px] shrink-0 items-center justify-center rounded-xl bg-[#c4623f]/15 text-[#c4623f] dark:bg-[#e0896a]/20 dark:text-[#e0896a]">
-          {data.kind === "walk" ? <WalkGlyph /> : data.kind === "water" ? <WaterGlyph /> : <UpdateGlyph />}
+          {data.kind === "walk" ? <WalkIcon width={28} height={28} /> : data.kind === "water" ? <DropletIcon width={28} height={28} /> : <DownloadIcon width={28} height={28} />}
         </span>
       ) : data.art ? (
         <img src={data.art} alt="" className="size-[58px] shrink-0 rounded-xl object-cover shadow-sm" />

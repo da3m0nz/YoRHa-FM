@@ -208,7 +208,7 @@ Ideas, bug reports and pull requests are welcome. See [CONTRIBUTING.md](.github/
 
 © 2026 YoRHa Software. YoRHa FM's code is released under the [GNU General Public License, version 3](LICENSE) or (at your option) any later version.
 
-The Doran display font (`public/fonts`, from [Fontiran](https://fontiran.com)) is a commercial font included with the publisher's permission and isn't covered by the GPL; using it in other projects needs a license from Fontiran. Sounds and flags keep their own licenses: see [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) and [`src/assets/flags/CREDITS.md`](src/assets/flags/CREDITS.md).
+The Doran display font (`public/fonts`, from [Fontiran](https://fontiran.com)) is a commercial font included with the publisher's permission and isn't covered by the GPL; using it in other projects needs a license from Fontiran. Sounds, flags and icons keep their own licenses: see [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md), [`src/assets/flags/CREDITS.md`](src/assets/flags/CREDITS.md) and [`src/assets/icons/CREDITS.md`](src/assets/icons/CREDITS.md) (Tabler Icons, MIT; Simple Icons, CC0).
 
 ## Credits and notice
 
