@@ -1,10 +1,15 @@
+mod cast;
 mod discord;
+mod epg;
 mod files;
 mod icy;
 mod lastfm;
 mod media;
 mod shortcuts;
+mod spotify;
 mod startup;
+mod stream_proxy;
+mod taskbar;
 mod toast;
 mod tray;
 mod volume_mixer;
@@ -107,6 +112,16 @@ pub fn run() {
             window_chrome::set_window_buttons_hidden,
             media::media_update,
             startup::get_start_minimized,
+            stream_proxy::stream_proxy_port,
+            taskbar::taskbar_update,
+            epg::epg_programmes,
+            cast::cast_discover,
+            cast::cast_play,
+            cast::cast_stop,
+            spotify::spotify_info,
+            spotify::spotify_login,
+            spotify::spotify_logout,
+            spotify::spotify_save,
             startup::set_start_minimized,
             files::write_text_file,
             files::read_text_file,
@@ -128,6 +143,8 @@ pub fn run() {
             app.manage(lastfm::load(app.handle()));
             startup::refresh_login_item(app.handle());
             volume_mixer::start();
+            stream_proxy::start();
+            taskbar::install(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {

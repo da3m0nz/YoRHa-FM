@@ -33,7 +33,7 @@ export function useNowPlaying(station: Station | null, live = true) {
     if (!station || !live) return;
     refresh();
     // A YouTube stream's title rarely changes; poll it far less often.
-    const timer = window.setInterval(refresh, station.youtube || station.tv ? POLL_MS * 20 : POLL_MS);
+    const timer = window.setInterval(refresh, station.youtube || station.tv || station.podcast ? POLL_MS * 20 : POLL_MS);
     window.addEventListener("focus", refresh);
     return () => {
       window.clearInterval(timer);

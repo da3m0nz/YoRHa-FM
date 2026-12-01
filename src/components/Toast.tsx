@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "../cn";
 import { isTauri } from "../platform";
-import { DownloadIcon, DropletIcon, WalkIcon } from "./Icons";
+import { AlarmIcon, DownloadIcon, DropletIcon, WalkIcon } from "./Icons";
 
 export interface ToastPayload {
   title: string;
@@ -16,7 +16,7 @@ export interface ToastPayload {
   opacity: number;
   rtl: boolean;
   /** Track (default) or a wellbeing reminder. */
-  kind?: "track" | "walk" | "water" | "update";
+  kind?: "track" | "walk" | "water" | "update" | "alarm";
   /** Milliseconds on screen. */
   duration?: number;
 }
@@ -74,9 +74,9 @@ export function Toast() {
       )}
       style={{ opacity: shown ? data.opacity / 100 : 0 }}
     >
-      {data.kind === "walk" || data.kind === "water" || data.kind === "update" ? (
+      {data.kind && data.kind !== "track" ? (
         <span className="flex size-[58px] shrink-0 items-center justify-center rounded-xl bg-[#c4623f]/15 text-[#c4623f] dark:bg-[#e0896a]/20 dark:text-[#e0896a]">
-          {data.kind === "walk" ? <WalkIcon width={28} height={28} /> : data.kind === "water" ? <DropletIcon width={28} height={28} /> : <DownloadIcon width={28} height={28} />}
+          {data.kind === "walk" ? <WalkIcon width={28} height={28} /> : data.kind === "water" ? <DropletIcon width={28} height={28} /> : data.kind === "alarm" ? <AlarmIcon width={28} height={28} /> : <DownloadIcon width={28} height={28} />}
         </span>
       ) : data.art ? (
         <img src={data.art} alt="" className="size-[58px] shrink-0 rounded-xl object-cover shadow-sm" />

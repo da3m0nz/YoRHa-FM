@@ -68,6 +68,12 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 - **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
 - **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
 - **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
+- **Podcasts**: search, follow, and pick up where you left off, with skips and playback speed.
+- **Sound**: equalizer presets or your own bands, even volume between stations, smooth fades and a visualizer (radio).
+- **Alarm and schedules**: wake up to a station that starts quietly, or start and stop the music at set times.
+- **For You and your recap**: picks for the time of day, and a shareable card of your week or year.
+- **Play on other devices**: Chromecast, and AirPlay on macOS. **Spotify**: liked tracks go to your Liked Songs.
+- **TV extras**: program guide (now and next), channel check, and a 16:9 mini player for a corner of the screen.
 - **Your own stations**: paste any YouTube link or audio stream URL. Remove any station (built-in ones can be restored from Settings).
 - **Stream quality**: High, Standard or Data saver, for stations that offer more than one stream.
 - **Reconnects by itself** when a stream drops, the network comes back or your computer wakes from sleep.
@@ -158,6 +164,10 @@ Keep the private key safe: if it's lost, already-installed copies can't update a
 
 The Last.fm shared secret is never committed. Add it as a repository secret named `LASTFM_API_SECRET` (GitHub → Settings → Secrets and variables → Actions); CI compiles it into the app. Builds without it simply show Last.fm as unavailable. The API key in `src-tauri/src/lastfm.rs` is public by design. For a local build, run `LASTFM_API_SECRET=… npm run tauri build`.
 
+
+## Spotify setup (for builds)
+
+Saving liked tracks to Spotify needs a Spotify app's Client ID at build time (there's no secret: sign-in uses PKCE). Create an app in the Spotify Developer Dashboard, add the redirect URI `http://127.0.0.1:43117/callback`, and save the Client ID as the `SPOTIFY_CLIENT_ID` repository secret. Builds without it show Spotify as unavailable. While the Spotify app is in development mode, only the accounts added to it in the dashboard can connect.
 ## Notes
 
 - Release builds serve the interface from `http://localhost:47813` inside the app, because YouTube's embedded player doesn't work from Tauri's custom `tauri://` origin. If that port is taken on your computer, the app can't start; please open an issue.
@@ -254,6 +264,12 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 - ‏رادیو آمریکا و رادیو فارسی، **همهٔ کشورها** و جست‌وجو در ده‌ها هزار ایستگاه دنیا
 - ‏انتخاب کیفیت پخش، وصل شدن دوبارهٔ خودکار و تایمر خواب
 - ‏تلویزیون زنده: هزاران کانال رایگان از لیست‌های عمومی Free-TV و iptv-org، با دسته‌بندی خود هر لیست، فیلتر کشور، جست‌وجو، کانال‌های محبوب و اخیر و امکان افزودن لیست M3U خودت؛ با حالت سینما (نور امبیانت) و تمام‌صفحه
+- ‏پادکست: جستجو، دنبال کردن و ادامه از همان‌جایی که ماندی، با پرش و سرعت پخش
+- ‏صدا: اکولایزر، صدای هم‌اندازه بین ایستگاه‌ها، محوشدن نرم و ویژوالایزر (رادیو)
+- ‏زنگ هشدار و برنامه‌ی زمانی: بیدار شدن با یک ایستگاه که آرام شروع می‌شود، یا پخش و توقف در ساعت‌های مشخص
+- ‏برای تو و خلاصه‌ی تو: پیشنهاد برای همین ساعت روز و کارت هفته یا سال برای اشتراک‌گذاری
+- ‏پخش روی دستگاه‌های دیگر: Chromecast و AirPlay در مک؛ Spotify: آهنگ‌های پسندیده در Liked Songs
+- ‏امکانات تلویزیون: جدول پخش (الان و بعدی)، بررسی کانال‌ها و مینی‌پلیر ۱۶:۹ برای گوشه‌ی صفحه
 - ‏تاریخچهٔ آهنگ‌ها با باز کردن در Spotify / YouTube Music و کپی نام
 - ‏کلیدهای مدیا، Now Playing مک و منوی مدیای ویندوز
 - ‏پخش‌کنندهٔ کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)

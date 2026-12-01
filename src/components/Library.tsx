@@ -10,7 +10,7 @@ import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
+import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SparklesIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { StationMoodsMenu } from "./StationMoodsMenu";
@@ -38,6 +38,10 @@ interface Props {
   onMoods: (s: Station, moods: Mood[] | null) => void;
   /** Live TV: shown in place of the station list. */
   tv?: ReactNode;
+  /** Another view (podcasts) in place of the station list; it scrolls with the panel. */
+  custom?: ReactNode;
+  /** Picks for this time of day (on All Stations, without a search). */
+  forYou?: { title: string; body: string; usual: Station[]; discover: Station[] };
   /** Country sections load live; show their state. */
   listStatus?: "idle" | "loading" | "error" | "ready";
   listNote?: string;
@@ -301,7 +305,7 @@ export function Library(p: Props) {
         <Tabs.Tab value="stats" className={tabClass}>
           {t("statsTab")}
         </Tabs.Tab>
-        {p.tab === "stations" && !p.tv && (
+        {p.tab === "stations" && !p.tv && !p.custom && (
           <ToggleGroup
             aria-label={t("viewMode")}
             value={[p.view]}
@@ -332,6 +336,8 @@ export function Library(p: Props) {
       <Tabs.Panel value="stations" className={cn("min-h-0 flex-1 px-5 py-4 outline-none", p.tv ? "flex flex-col overflow-hidden" : "overflow-y-auto")}>
         {p.tv ? (
           p.tv
+        ) : p.custom ? (
+          p.custom
         ) : (
           <>
         {p.listNote && <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">{p.listNote}</p>}
@@ -364,6 +370,20 @@ export function Library(p: Props) {
           <Empty icon={<SearchIcon width={22} height={22} />} title={t("noResults")} body={t("noResultsBody")} />
         ) : (
           <div className="flex flex-col gap-6">
+            {p.forYou && p.forYou.usual.length + p.forYou.discover.length > 0 && (
+              <section className="rounded-2xl bg-gradient-to-br from-accent/12 to-transparent p-4 ring-1 ring-accent/15">
+                <div className="mb-3 flex items-baseline gap-2">
+                  <SparklesIcon width={16} height={16} className="shrink-0 self-center text-accent" />
+                  <h3 className="font-display text-xl font-medium">{p.forYou.title}</h3>
+                  <span className="truncate text-sm text-stone-500 dark:text-stone-400">{p.forYou.body}</span>
+                </div>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
+                  {[...p.forYou.usual.slice(0, 2), ...p.forYou.discover].slice(0, 6).map((s) => (
+                    <StationTile key={`fy-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                  ))}
+                </ul>
+              </section>
+            )}
             {p.countries && p.countries.length > 0 && (
               <section>
                 <SectionTitle>{t("countries")}</SectionTitle>

@@ -18,6 +18,15 @@ import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
 import { VideoStage } from "./components/VideoStage";
 import { TVBrowser } from "./components/TVBrowser";
+import { WhatsNew, hasNews, releaseLine } from "./components/WhatsNew";
+import { DEFAULT_SOUND, type SoundSettings } from "./sound";
+import { useSchedules, type Schedule } from "./useSchedules";
+import { forYou } from "./forYou";
+import { useEpg } from "./useEpg";
+import { PodcastBrowser } from "./components/PodcastBrowser";
+import { episodeStation, type Episode, type Podcast } from "./podcasts";
+import type { CastDevice } from "./components/CastMenu";
+import { tvEngine } from "./tv";
 import { applySubtitleStyle, DEFAULT_SUBTITLE_STYLE, type SubtitleStyle } from "./components/Subtitles";
 import { channelStation, type Channel } from "./iptv";
 import { PanelSplitter, PLAYER_SCALE } from "./components/PanelSplitter";
@@ -91,6 +100,9 @@ export default function App() {
   const pinCountry = (code: string) => setPinnedCountries((list) => (list.includes(code) ? list : [...list, code]));
   // First launch after install: welcome + initial setup.
   const [onboarded, setOnboarded] = useLocalState("yorha.onboarded", false);
+  // What's New: once per release line (1.4, 1.5…), for people who updated (not on a first install).
+  const [seenVersion, setSeenVersion] = useLocalState<string | null>("yorha.seenVersion", null);
+  const showNews = onboarded && seenVersion !== releaseLine(__APP_VERSION__) && hasNews(__APP_VERSION__);
   // Personal touches: your name in greetings, stats and share cards.
   const [userName, setUserName] = useLocalState("yorha.userName", "");
   const name = userName.trim();
@@ -135,9 +147,22 @@ export default function App() {
   const [tvFavorites, setTvFavorites] = useLocalState<Channel[]>("yorha.tvFavorites", []);
   const [tvRecent, setTvRecent] = useLocalState<Channel[]>("yorha.tvRecent", []);
   const tvList = useRef<{ ch: Channel; playlist: string }[]>([]);
+  // Podcasts: the shows you follow, the episode that's on, and the playback speed.
+  const [podcasts, setPodcasts] = useLocalState<Podcast[]>("yorha.podcasts", []);
+  const [podStation, setPodStation] = useLocalState<Station | null>("yorha.podStation", null);
+  const [podSpeed, setPodSpeed] = useLocalState("yorha.podSpeed", 1);
   const station = useMemo(
-    () => (lastStationId?.startsWith("tv-") ? (tvStation?.id === lastStationId ? tvStation : null) : (allStations.find((s) => s.id === lastStationId) ?? null)),
-    [allStations, lastStationId, tvStation],
+    () =>
+      lastStationId?.startsWith("tv-")
+        ? tvStation?.id === lastStationId
+          ? tvStation
+          : null
+        : lastStationId?.startsWith("pod-")
+          ? podStation?.id === lastStationId
+            ? podStation
+            : null
+          : (allStations.find((s) => s.id === lastStationId) ?? null),
+    [allStations, lastStationId, tvStation, podStation],
   );
   const keepDirectoryStation = useCallback(
     (s: Station) => {
@@ -179,7 +204,10 @@ export default function App() {
   const [quality, setQuality] = useLocalState<Quality>("yorha.quality", "standard");
   useEffect(() => prefetchQuality(quality), [quality]);
 
-  const player = usePlayer((ducked ? volume * 0.3 : volume) * sleep.fade, muted, quality);
+  const [sound, setSound] = useLocalState<SoundSettings>("yorha.sound", DEFAULT_SOUND);
+  // Alarm with a gentle start: the volume comes up over a few minutes.
+  const [wake, setWake] = useState(1);
+  const player = usePlayer((ducked ? volume * 0.3 : volume) * sleep.fade * wake, muted, quality, sound);
   playerRef.current = player;
   stationRef.current = station;
   // Paused: keep the last track on screen, but stop following the station.
@@ -255,6 +283,8 @@ export default function App() {
             ? i18n.t("videoOnly")
             : filter === "tv"
               ? i18n.t("liveTV")
+              : filter === "podcasts"
+                ? i18n.t("podcasts")
             : countryId
               ? countryLabel(countryId, lang, i18n.t)
               : i18n.t(moodKey(filter as Mood));
@@ -267,6 +297,67 @@ export default function App() {
     },
     [player, setLastStationId, keepDirectoryStation],
   );
+
+  // Schedules and alarms: start (or stop) the music at set times.
+  const [schedules, setSchedules] = useLocalState<Schedule[]>("yorha.schedules", []);
+  const wakeTimer = useRef<number | undefined>(undefined);
+  useSchedules(schedules, (sch) => {
+    if (sch.action === "stop") {
+      player.stop();
+      return;
+    }
+    const st = sch.station;
+    if (!st) return;
+    window.clearInterval(wakeTimer.current);
+    if (sch.gentle) {
+      // From very quiet to the usual volume over three minutes.
+      const t0 = Date.now();
+      setWake(0.05);
+      wakeTimer.current = window.setInterval(() => {
+        const k = Math.min(1, (Date.now() - t0) / 180_000);
+        setWake(0.05 + 0.95 * k);
+        if (k >= 1) window.clearInterval(wakeTimer.current);
+      }, 1000);
+    } else setWake(1);
+    if (st.tv) setTvStation(st);
+    else keepDirectoryStation(st);
+    setLastStationId(st.id);
+    player.play(st);
+    if (isTauri) {
+      const t = DICTS[langRef.current];
+      import("@tauri-apps/api/core").then(({ invoke }) =>
+        invoke("show_toast", {
+          payload: {
+            kind: "alarm",
+            title: st.name,
+            artist: sch.gentle ? (userName ? t.alarmToastNamed.replace("{n}", userName) : t.alarmToast) : t.scheduleToast,
+            station: "",
+            color: "",
+            glyph: "",
+            dark: darkRef.current,
+            opacity: 100,
+            rtl: langRef.current === "fa",
+            duration: 10000,
+          },
+        }).catch(() => {}),
+      );
+    }
+  });
+
+  const playEpisode = useCallback(
+    (p: Podcast, e: Episode) => {
+      const st = episodeStation(p, e);
+      setPodStation(st);
+      setLastStationId(st.id);
+      player.play(st);
+    },
+    [player, setPodStation],
+  );
+  // Podcast speed applies to the episode that's playing.
+  useEffect(() => {
+    const el = player.media();
+    if (el) el.playbackRate = station?.podcast ? podSpeed : 1;
+  }, [player, station, podSpeed, player.status]);
 
   const playChannel = useCallback(
     (ch: Channel, playlistName: string) => {
@@ -281,6 +372,12 @@ export default function App() {
 
   const step = useCallback(
     (d: 1 | -1) => {
+      // A podcast episode: back 15 seconds or forward 30.
+      if (station?.podcast) {
+        const el = player.media();
+        if (el && Number.isFinite(el.duration)) el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + (d < 0 ? -15 : 30)));
+        return;
+      }
       // Watching TV: step through the channels on screen.
       if (station?.tv) {
         const list = tvList.current;
@@ -297,7 +394,7 @@ export default function App() {
       const idx = station ? list.findIndex((s) => s.id === station.id) : -1;
       selectStation(list[(idx + d + list.length) % list.length]);
     },
-    [station, selectStation, allStations, visibleStations, playChannel],
+    [station, selectStation, allStations, visibleStations, playChannel, player],
   );
 
   // Leave the station: stop and go back to "Pick a station".
@@ -311,6 +408,7 @@ export default function App() {
     else selectStation(STATIONS[0]);
   }, [player, station, selectStation]);
 
+  const [spotifySave, setSpotifySave] = useLocalState("yorha.spotifySave", true);
   const isLiked = !!track && liked.some((l) => trackKey(l) === trackKey(track));
   // Liking a track also loves it on Last.fm (when connected and enabled).
   const lastfmLove = (t: { artist: string; title: string }, love: boolean) => {
@@ -319,6 +417,9 @@ export default function App() {
   const toggleLike = () => {
     if (!track || !station) return;
     lastfmLove(track, !isLiked);
+    // Spotify: add to (or take out of) Liked Songs when connected.
+    if (isTauri && spotifySave && track.artist && !station.tv && !station.podcast)
+      import("@tauri-apps/api/core").then(({ invoke }) => invoke("spotify_save", { artist: track.artist, title: track.title, save: !isLiked }).catch(() => {}));
     setLiked((prev) =>
       prev.some((l) => trackKey(l) === trackKey(track))
         ? prev.filter((l) => trackKey(l) !== trackKey(track))
@@ -681,6 +782,32 @@ export default function App() {
     if (theater && (!showVideo || mini)) closeTheater();
   }, [theater, showVideo, mini, closeTheater]);
 
+  const epg = useEpg(station);
+  // Casting: the device that's playing instead of this computer.
+  const [casting, setCasting] = useState<string | null>(null);
+  const castTo = async (d: CastDevice) => {
+    if (!station || station.youtube) return;
+    const url = station.tv?.url ?? station.stream;
+    const kind = station.tv || /\.m3u8?(\?|$)/i.test(url) ? "application/x-mpegURL" : /\.aac(\?|$)/i.test(url) ? "audio/aac" : /\.og[ga](\?|$)/i.test(url) ? "audio/ogg" : "audio/mpeg";
+    const image = [track?.art, station.tv?.logo, station.podcast?.art].find((u) => u?.startsWith("http"));
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("cast_play", { host: d.host, port: d.port, url, contentType: kind, title: track?.title || station.name, subtitle: station.podcast ? station.name : track?.artist || station.network, image: image ?? null, live: !station.podcast });
+      player.stop();
+      setCasting(d.name);
+    } catch (e) {
+      notify("YoRHa FM", `${i18n.t("castFailed")} ${String(e)}`);
+    }
+  };
+  const stopCast = () => {
+    setCasting(null);
+    import("@tauri-apps/api/core").then(({ invoke }) => invoke("cast_stop").catch(() => {}));
+  };
+  // A new station while casting stops the cast (the new one plays here).
+  useEffect(() => {
+    if (casting) stopCast();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [station?.id]);
   const playerProps = {
     station,
     np,
@@ -699,7 +826,20 @@ export default function App() {
     },
     subtitleStyle,
     onSubtitleStyle: setSubtitleStyle,
+    visualizer: sound.visualizer,
+    epg,
     onMoods: setStationMoods,
+    podcast: { media: player.media, speed: podSpeed, onSpeed: setPodSpeed },
+    cast: {
+      casting,
+      canCast: !!station && !station.youtube,
+      onCast: (d: CastDevice) => void castTo(d),
+      onStop: stopCast,
+      onAirPlay: () => {
+        const el = (station?.tv ? tvEngine.videoElement : player.media()) as (HTMLMediaElement & { webkitShowPlaybackTargetPicker?: () => void }) | null;
+        el?.webkitShowPlaybackTargetPicker?.();
+      },
+    },
   };
 
   return (
@@ -750,9 +890,13 @@ export default function App() {
             onMiniAutoHide={setMiniAutoHide}
             name={userName}
             onName={setUserName}
-            onDone={() => setOnboarded(true)}
+            onDone={() => {
+              setOnboarded(true);
+              setSeenVersion(releaseLine(__APP_VERSION__));
+            }}
           />
         )}
+        <WhatsNew open={showNews && !mini} version={__APP_VERSION__} onClose={() => setSeenVersion(releaseLine(__APP_VERSION__))} />
         <ShareDialog input={shareInput} onClose={() => setShareInput(null)} />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
         <CountriesDialog
@@ -836,6 +980,9 @@ export default function App() {
                       hiddenCount={hiddenIds.length}
                       onRestoreHidden={() => setHiddenIds([])}
                       discord={discordOn} onDiscord={setDiscordOn} lastfm={lastfmOn} onLastfm={setLastfmOn} lastfmLove={lastfmLoveOn} onLastfmLove={setLastfmLoveOn}
+                      sound={sound} onSound={setSound}
+                      spotify={spotifySave} onSpotify={setSpotifySave}
+                      schedules={schedules} onSchedules={setSchedules} scheduleStations={[...favoriteStations, ...allStations.filter((x) => !favorites.includes(x.id) && !x.directory)]}
                       toast={toastOn} onToast={setToastOn} toastOpacity={toastOpacity} onToastOpacity={setToastOpacity}
                       open={settingsOpen} onOpenChange={setSettingsOpen}
                       shortcuts={shortcuts} onShortcuts={setShortcuts}
@@ -874,6 +1021,30 @@ export default function App() {
                 <Library
                   tab={tab}
                   onTab={setTab}
+                  custom={
+                    filter === "podcasts" ? (
+                      <PodcastBrowser
+                        following={podcasts}
+                        onFollow={(pod, follow) => setPodcasts((prev) => (follow ? [pod, ...prev.filter((x) => x.feedUrl !== pod.feedUrl)] : prev.filter((x) => x.feedUrl !== pod.feedUrl)))}
+                        onPlay={playEpisode}
+                        currentGuid={station?.podcast?.guid ?? null}
+                        playing={player.status === "playing"}
+                      />
+                    ) : undefined
+                  }
+                  forYou={
+                    filter === "all" && !q && !countryId
+                      ? (() => {
+                          const fy = forYou(stats, allStations);
+                          return {
+                            title: i18n.t("forYou"),
+                            body: i18n.t(fy.usual.length ? "forYouBody" : "forYouNewBody").replace("{part}", i18n.t(`part_${fy.part}` as TKey)),
+                            usual: fy.usual,
+                            discover: fy.discover,
+                          };
+                        })()
+                      : undefined
+                  }
                   tv={
                     filter === "tv" ? (
                       <TVBrowser
@@ -917,7 +1088,25 @@ export default function App() {
                   directory={directorySearch}
                   onAllCountries={() => setCountriesOpen(true)}
                   lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} onShare={openShare} />}
-                  stats={<StatsPanel stats={stats} name={name} />}
+                  stats={
+                    <StatsPanel
+                      stats={stats}
+                      name={name}
+                      onShareRecap={(recap) =>
+                        setShareInput({
+                          title: "",
+                          artist: "",
+                          station: "",
+                          color: art?.color && isColorful(art.color) ? art.color : hexToRgb(station?.color ?? "#c4623f"),
+                          glyph: "",
+                          lines: [],
+                          label: name ? i18n.t("recapLabelNamed").replace("{n}", name) : i18n.t("recapLabel"),
+                          footer: name ? shareFooter(lang, name) : i18n.t("cardFooter"),
+                          recap,
+                        })
+                      }
+                    />
+                  }
                   onUnlike={(t) => {
                     lastfmLove(t, false);
                     setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)));

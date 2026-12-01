@@ -64,8 +64,15 @@ export function useSystemMedia(station: Station | null, track: Track | null, act
     );
   }, [station, track, active]);
 
+  // Windows: the taskbar thumbnail's Play / Pause button follows the player.
   useEffect(() => {
-    if (!isTauri || !isMac) return;
+    if (!isTauri || isMac) return;
+    import("@tauri-apps/api/core").then(({ invoke }) => invoke("taskbar_update", { playing: active }).catch(() => {}));
+  }, [active]);
+
+  // Commands from the native side: macOS Now Playing, and the Windows taskbar buttons.
+  useEffect(() => {
+    if (!isTauri) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
     import("@tauri-apps/api/event").then(({ listen }) =>

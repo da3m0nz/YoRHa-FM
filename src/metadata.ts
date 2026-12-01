@@ -183,6 +183,8 @@ export async function fetchNowPlaying(station: Station): Promise<NowPlaying> {
       return youtubeMeta(station.youtube!);
     case "icy":
       return icy(station.stream);
+    case "podcast":
+      return { track: { title: station.podcast?.episode ?? station.name, artist: station.name, art: station.podcast?.art }, history: [], fetchedAt: Date.now() };
     case "tv":
       // TV has no track info: show the channel and its categories.
       return { track: { title: station.name, artist: station.tv?.groups?.join(" · ") ?? "", art: station.tv?.logo }, history: [], fetchedAt: Date.now() };
@@ -193,9 +195,9 @@ export async function fetchNowPlaying(station: Station): Promise<NowPlaying> {
 export async function fetchNowPlayingWithFallback(station: Station): Promise<NowPlaying> {
   try {
     const np = await fetchNowPlaying(station);
-    if (np.track || station.meta.type === "icy" || station.youtube || station.tv) return np;
+    if (np.track || station.meta.type === "icy" || station.youtube || station.tv || station.podcast) return np;
   } catch (err) {
-    if (station.meta.type === "icy" || station.youtube || station.tv) throw err;
+    if (station.meta.type === "icy" || station.youtube || station.tv || station.podcast) throw err;
   }
   return icy(station.stream);
 }

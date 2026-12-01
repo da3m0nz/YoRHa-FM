@@ -1,6 +1,7 @@
 import type Hls from "hls.js";
 import type { LoaderCallbacks, LoaderConfiguration, LoaderContext, LoaderStats } from "hls.js";
 import { isTauri } from "./platform";
+import { markChannel } from "./channelHealth";
 
 /**
  * Live TV playback: one <video> element, placed on screen by the video host
@@ -206,8 +207,10 @@ class TVEngine {
     v.autoplay = true;
     v.controls = false;
     v.className = "absolute inset-0 size-full bg-black object-contain";
+    v.setAttribute("x-webkit-airplay", "allow");
     v.addEventListener("playing", () => {
       this.lastError = null;
+      if (this.source) markChannel(this.source.url, true);
       this.listener("playing");
     });
     v.addEventListener("waiting", () => this.source && this.listener("buffering"));
@@ -243,6 +246,7 @@ class TVEngine {
       return;
     }
     this.lastError = message;
+    markChannel(this.source.url, false);
     this.listener("error");
   }
 

@@ -12,6 +12,12 @@ import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
 import { isTauri, openExternal } from "../platform";
 import { lastfmApi, type LastfmInfo } from "../useIntegrations";
+import { SoundSettingsSection } from "./SoundSettings";
+import { SpotifyControls } from "./SpotifyControls";
+import { ScheduleSettings } from "./ScheduleSettings";
+import type { Schedule } from "../useSchedules";
+import type { Station } from "../stations";
+import type { SoundSettings } from "../sound";
 import { buttonDanger, buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
 import { iconButton } from "./Controls";
 import { GearIcon } from "./Icons";
@@ -26,6 +32,13 @@ import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { dialogBackdrop as alertBackdrop } from "./AddStationDialog";
 
 interface Props {
+  spotify: boolean;
+  onSpotify: (v: boolean) => void;
+  schedules: Schedule[];
+  onSchedules: (s: Schedule[]) => void;
+  scheduleStations: Station[];
+  sound: SoundSettings;
+  onSound: (s: SoundSettings) => void;
   theme: ThemeSetting;
   onTheme: (t: ThemeSetting) => void;
   lang: Lang;
@@ -467,6 +480,13 @@ function OpacityRow({ value, onChange }: { value: number; onChange: (v: number) 
 }
 
 export function SettingsDialog({
+  spotify,
+  onSpotify,
+  schedules,
+  onSchedules,
+  scheduleStations,
+  sound,
+  onSound,
   theme,
   onTheme,
   lang,
@@ -579,6 +599,10 @@ export function SettingsDialog({
               ]}
             />
           </Section>
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("soundTitle")}</h2>
+          <SoundSettingsSection value={sound} onChange={onSound} />
+          <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("alarmTitle")}</h2>
+          <ScheduleSettings value={schedules} onChange={onSchedules} stations={scheduleStations} />
           <h2 className="pt-2 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("miniPlayerSettings")}</h2>
           <section className="flex flex-col gap-4 rounded-xl bg-white/50 p-4 dark:bg-white/5">
             <div className="flex items-start justify-between gap-4">
@@ -629,6 +653,9 @@ export function SettingsDialog({
             }
           >
             {discord && <DiscordStatus />}
+          </Section>
+          <Section title={t("spotifyTitle")} body={t("spotifyBody")}>
+            <SpotifyControls enabled={spotify} onEnabled={onSpotify} />
           </Section>
           <Section title={t("lastfmTitle")} body={t("lastfmBody")}>
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />

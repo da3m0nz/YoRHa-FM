@@ -30,6 +30,10 @@ export interface Channel {
   referrer?: string;
   /** Playlist id. */
   source: string;
+  /** The channel's id in program guides. */
+  tvgId?: string;
+  /** The playlist's program guides (XMLTV links; shared by its channels). */
+  epg?: string[];
 }
 
 export interface Playlist {
@@ -86,10 +90,16 @@ export function parseM3U(text: string, source: string): Channel[] {
   let ua: string | undefined;
   let ref: string | undefined;
   let group: string | undefined;
+  let epg: string[] | undefined;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    if (line.startsWith("#EXTINF")) {
+    if (line.startsWith("#EXTM3U")) {
+      // Program guides: x-tvg-url="a.xml.gz, b.xml.gz" (or url-tvg).
+      const m = line.match(/(?:x-tvg-url|url-tvg)="([^"]*)"/i);
+      const urls = m?.[1].split(/[,\s]+/).filter((u) => /^https?:\/\//i.test(u));
+      if (urls?.length) epg = urls;
+    } else if (line.startsWith("#EXTINF")) {
       info = parseExtinf(line);
       ua = ref = group = undefined;
     } else if (line.startsWith("#EXTVLCOPT:")) {
@@ -136,6 +146,8 @@ export function parseM3U(text: string, source: string): Channel[] {
         userAgent: ua,
         referrer: ref,
         source,
+        tvgId: a["tvg-id"] || undefined,
+        epg,
       });
       info = null;
     }
@@ -219,6 +231,8 @@ export function channelStation(ch: Channel, playlistName: string): import("./sta
       groups: ch.groups,
       geoBlocked: ch.geoBlocked,
       quality: ch.quality,
+      tvgId: ch.tvgId,
+      epg: ch.epg,
     },
     meta: { type: "tv" },
     homepage: ch.url,

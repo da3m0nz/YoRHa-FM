@@ -59,7 +59,7 @@ export function useIntegrations({ station, np, status, discord, lastfm, art }: O
 
   // ---- Last.fm ----
   const current = useRef<{ key: string; artist: string; track: string; album?: string; duration?: number; startedAt: number; heard: number } | null>(null);
-  const scrobblable = !!station && !station.youtube && !station.tv && !!track?.artist && !!track.title;
+  const scrobblable = !!station && !station.youtube && !station.tv && !station.podcast && !!track?.artist && !!track.title;
   const key = scrobblable ? `${station!.id}::${track!.artist}::${track!.title}` : "";
 
   // Count only time actually spent playing.

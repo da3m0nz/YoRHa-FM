@@ -7,9 +7,10 @@ import { cn } from "../cn";
 import { useLocalState } from "../useLocalState";
 import { BUILT_IN_PLAYLISTS, forgetPlaylist, loadPlaylist, savePlaylistFile, type Channel, type Playlist } from "../iptv";
 import { countryDisplayName } from "../radioBrowser";
+import { checkChannels, useChannelHealth } from "../channelHealth";
 import { Flag } from "./Flag";
 import { buttonPrimary, buttonSecondary, dialogBackdrop, dialogPopup } from "./AddStationDialog";
-import { CheckIcon, FileImportIcon, HistoryIcon, LinkIcon, PlaylistAddIcon, ResetIcon, SearchIcon, SelectorIcon, PencilIcon, SpeakerWaveIcon, StarIcon, TrashIcon, TvIcon } from "./Icons";
+import { CheckIcon, FileImportIcon, HistoryIcon, LinkIcon, PlaylistAddIcon, ResetIcon, SearchIcon, SelectorIcon, PencilIcon, PulseIcon, SpeakerWaveIcon, StarIcon, TrashIcon, TvIcon } from "./Icons";
 
 interface Props {
   currentId: string | null;
@@ -113,6 +114,10 @@ export function TVBrowser(p: Props) {
   const [loads, setLoads] = useState<Record<string, Load>>({});
   const [shown, setShown] = useState(PAGE);
   const [managing, setManaging] = useState(false);
+  const health = useChannelHealth();
+  const [hideOffline, setHideOffline] = useLocalState("yorha.tvHideOffline", false);
+  const [checking, setChecking] = useState<{ done: number; total: number } | null>(null);
+  const stopCheck = useRef(false);
   const listRef = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLLIElement>(null);
 
@@ -166,9 +171,11 @@ export function TVBrowser(p: Props) {
         (ch) =>
           (!category || ch.groups.includes(category)) &&
           (!country || ch.country === country) &&
-          (!q || ch.name.toLowerCase().includes(q) || ch.groups.some((g) => g.toLowerCase().includes(q))),
+          (!q || ch.name.toLowerCase().includes(q) || ch.groups.some((g) => g.toLowerCase().includes(q))) &&
+          (!hideOffline || health(ch.url) !== false),
       ),
-    [base, category, country, q],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [base, category, country, q, hideOffline, hideOffline && checking === null],
   );
   useEffect(() => {
     setShown(PAGE);
@@ -274,6 +281,42 @@ export function TVBrowser(p: Props) {
               />
             </label>
             {countries.length > 1 && <CountryPicker value={country} onChange={setCountry} options={countries} />}
+            {checking ? (
+              <button
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent/12 px-2.5 text-xs font-semibold text-accent tabular-nums focus-visible:outline-2 focus-visible:outline-accent"
+                onClick={() => (stopCheck.current = true)}
+                title={t("cancel")}
+              >
+                <PulseIcon width={14} height={14} className="motion-safe:animate-pulse" />
+                {t("checkingChannels").replace("{done}", num(checking.done)).replace("{total}", num(checking.total))}
+              </button>
+            ) : (
+              <button
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/70 px-2.5 text-xs font-semibold shadow-sm shadow-stone-900/5 hover:bg-white focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 dark:bg-white/10 dark:hover:bg-white/15"
+                disabled={list.length === 0}
+                title={t("checkChannelsBody")}
+                onClick={async () => {
+                  stopCheck.current = false;
+                  const targets = list.slice(0, 400);
+                  setChecking({ done: 0, total: targets.length });
+                  await checkChannels(targets, (done, total) => setChecking({ done, total }), () => stopCheck.current);
+                  setChecking(null);
+                }}
+              >
+                <PulseIcon width={14} height={14} />
+                {t("checkChannels")}
+              </button>
+            )}
+            <button
+              aria-pressed={hideOffline}
+              onClick={() => setHideOffline(!hideOffline)}
+              className={cn(
+                "inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-accent",
+                hideOffline ? "bg-ink text-paper dark:bg-white dark:text-stone-900" : "bg-white/70 shadow-sm shadow-stone-900/5 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15",
+              )}
+            >
+              {t("hideOffline")}
+            </button>
             <span className="px-1 text-xs whitespace-nowrap text-stone-500 tabular-nums dark:text-stone-400" role="status">
               {t("channelsCount").replace("{n}", num(list.length.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")))}
             </span>
@@ -310,6 +353,7 @@ export function TVBrowser(p: Props) {
                 {list.slice(0, shown).map((ch, i) => {
                   const current = ch.id === p.currentId;
                   const fav = favIds.has(ch.id);
+                  const ok = health(ch.url);
                   const where = [ch.groups.map((g) => categoryName(g, lang)).join(" · "), ch.country ? countryDisplayName(ch.country, lang) : ""].filter(Boolean).join(" — ");
                   return (
                     <li key={ch.id} className={cn("group flex items-center gap-1 rounded-lg pe-1 transition-colors", current ? "bg-accent/12" : "hover:bg-stone-900/5 dark:hover:bg-white/[0.06]")}>
@@ -323,8 +367,11 @@ export function TVBrowser(p: Props) {
                           {current && p.playing ? <SpeakerWaveIcon width={14} height={14} className="ms-auto" /> : num(i + 1)}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={cn("truncate text-sm font-medium", current && "text-accent")} dir="auto">
-                            {ch.name}
+                          <span className={cn("flex min-w-0 items-center gap-1.5 text-sm font-medium", current && "text-accent", ok === false && !current && "text-stone-400 dark:text-stone-500")}>
+                            {ok === true && <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" title={t("channelOnline")} aria-label={t("channelOnline")} />}
+                            <span className="truncate" dir="auto">
+                              {ch.name}
+                            </span>
                           </span>
                           {where && (
                             <span className="truncate text-xs text-stone-500 dark:text-stone-400" dir="auto">
@@ -332,6 +379,9 @@ export function TVBrowser(p: Props) {
                             </span>
                           )}
                         </span>
+                        {ok === false && (
+                          <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-red-700 ring-1 ring-red-600/30 dark:text-red-300 dark:ring-red-300/30">{t("channelOffline")}</span>
+                        )}
                         {ch.geoBlocked && (
                           <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-600/30 dark:text-amber-300 dark:ring-amber-300/30" title={t("geoBlockedBody")}>
                             {t("geoBlocked")}
