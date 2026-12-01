@@ -38,7 +38,7 @@ jobs:
       matrix:
         include:
           - os: macos
-            runner: macos-latest
+            runner: macos-15
             args: --target universal-apple-darwin --bundles app
           - os: windows
             runner: windows-latest
