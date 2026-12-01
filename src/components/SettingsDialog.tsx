@@ -68,9 +68,9 @@ const switchRoot =
   "relative flex h-6 w-10 shrink-0 rounded-full bg-stone-900/20 p-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-checked:bg-accent dark:bg-white/20";
 const switchThumb = "size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out data-checked:translate-x-4 rtl:data-checked:-translate-x-4";
 
-function Section({ title, body, action, children }: { title: string; body: string; action?: React.ReactNode; children?: React.ReactNode }) {
+function Section({ id, title, body, action, children }: { id?: string; title: string; body: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-2 rounded-xl bg-white/50 p-4 dark:bg-white/5">
+    <section id={id} className="flex scroll-m-4 flex-col gap-2 rounded-xl bg-white/50 p-4 dark:bg-white/5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-semibold">{title}</h3>
@@ -307,6 +307,7 @@ function UpdateSettings() {
               : null;
   return (
     <Section
+      id="settings-updates"
       title={t("updates")}
       body={isTauri ? t("updatesBody") : t("desktopOnly")}
       action={
@@ -504,10 +505,18 @@ export function SettingsDialog({
   onRemindOnlyPlaying,
 }: Props) {
   const { t, num } = useI18n();
+  const [update, setUpdate] = useState<UpdateState>(getUpdateState);
+  useEffect(() => onUpdateState(setUpdate), []);
+  const hasUpdate = update.kind === "available";
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Trigger className={iconButton} aria-label={t("settings")} title={t("settings")}>
+      <Dialog.Trigger
+        className={iconButton + " relative"}
+        aria-label={hasUpdate ? `${t("settings")} · ${t("updateAvailable").replace("{v}", num(update.version))}` : t("settings")}
+        title={hasUpdate ? t("updateAvailable").replace("{v}", num(update.version)) : t("settings")}
+      >
         <GearIcon />
+        {hasUpdate && <span className="absolute top-1 end-1 size-2 rounded-full bg-accent ring-2 ring-paper" aria-hidden />}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className={dialogBackdrop} />

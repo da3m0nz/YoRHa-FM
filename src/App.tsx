@@ -395,19 +395,55 @@ export default function App() {
   }, [mini]);
 
   // Look for a new version shortly after launch; mention it once.
+  // New version: check soon after launch (also when opened at login and kept in
+  // the tray) and every few hours, and announce each version once with the popup.
+  const announced = useRef<string | null>(null);
   useEffect(() => {
     if (!isTauri) return;
-    const id = window.setTimeout(async () => {
+    const run = async () => {
       const st = await checkForUpdate();
-      if (st.kind === "available") {
-        const t = DICTS[langRef.current];
-        notify("YoRHa FM", t.updateAvailable.replace("{v}", localizeDigits(st.version, langRef.current)));
-      }
-    }, 8000);
-    return () => window.clearTimeout(id);
+      if (st.kind !== "available" || announced.current === st.version) return;
+      announced.current = st.version;
+      const t = DICTS[langRef.current];
+      const { invoke } = await import("@tauri-apps/api/core");
+      invoke("show_toast", {
+        payload: {
+          kind: "update",
+          title: t.updateToastTitle,
+          artist: t.updateToastBody.replace("{v}", localizeDigits(st.version, langRef.current)),
+          station: "",
+          color: "",
+          glyph: "",
+          dark: darkRef.current,
+          opacity: 100,
+          rtl: langRef.current === "fa",
+          duration: 15000,
+        },
+      }).catch(() => {});
+    };
+    const first = window.setTimeout(run, 8000);
+    const every = window.setInterval(run, 6 * 3600 * 1000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+    };
+  }, []);
+  useEffect(() => {
+    if (!isTauri) return;
+    let off: (() => void) | undefined;
+    import("@tauri-apps/api/event").then(async ({ listen }) => {
+      off = await listen<string>("toast-action", (e) => {
+        if (e.payload !== "update") return;
+        setSettingsOpen(true);
+        window.setTimeout(() => document.getElementById("settings-updates")?.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+      });
+    });
+    return () => off?.();
   }, []);
   const langRef = useRef(lang);
   langRef.current = lang;
+  const darkRef = useRef(dark);
+  darkRef.current = dark;
 
   useReminders(walkReminder, waterReminder, !remindOnlyPlaying || player.status === "playing", (kind) => {
     if (!isTauri) return;
