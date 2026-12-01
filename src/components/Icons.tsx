@@ -478,6 +478,52 @@ export const TagIcon = (p: P) => (
   </svg>
 );
 
+export const TvIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9" />
+    <path d="M16 3l-4 4l-4 -4" />
+  </svg>
+);
+
+export const PlaylistAddIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M19 8h-14" />
+    <path d="M5 12h9" />
+    <path d="M11 16h-6" />
+    <path d="M15 16h6" />
+    <path d="M18 13v6" />
+  </svg>
+);
+
+export const FileImportIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+    <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3" />
+  </svg>
+);
+
+export const LinkIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M9 15l6 -6" />
+    <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" />
+    <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" />
+  </svg>
+);
+
+export const HistoryIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 8l0 4l2 2" />
+    <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
+  </svg>
+);
+
+export const SelectorIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8 9l4 -4l4 4" />
+    <path d="M16 15l-4 4l-4 -4" />
+  </svg>
+);
+
 export const GripIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M4 9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />

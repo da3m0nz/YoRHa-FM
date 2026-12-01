@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ytEngine } from "../youtube";
+import { tvEngine } from "../tv";
 
 /** YouTube's player shouldn't be smaller than this; smaller slots get a scaled-down player. */
 const MIN_SIZE = 200;
@@ -9,11 +10,14 @@ const MIN_SIZE = 200;
  * has `data-yt-slot` (the cover art spot). Moving an iframe in the DOM would
  * reload it, so it stays put in a fixed layer and follows the slot instead.
  */
-export function YouTubeHost({ active, opacity = 1 }: { active: boolean; opacity?: number }) {
+export function YouTubeHost({ active, opacity = 1, tv = false }: { active: boolean; opacity?: number; tv?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (hostRef.current) ytEngine.attach(hostRef.current);
+    if (hostRef.current) {
+      ytEngine.attach(hostRef.current);
+      tvEngine.attach(hostRef.current);
+    }
   }, []);
 
   useEffect(() => {
@@ -61,7 +65,7 @@ export function YouTubeHost({ active, opacity = 1 }: { active: boolean; opacity?
     <div
       ref={hostRef}
       aria-hidden
-      className="pointer-events-none fixed z-10 origin-top-left overflow-hidden bg-black shadow-2xl transition-opacity duration-500 [&_iframe]:size-full"
+      className={`pointer-events-none fixed z-10 origin-top-left overflow-hidden bg-black shadow-2xl transition-opacity duration-500 [&_iframe]:size-full ${tv ? "[&_iframe]:invisible" : "[&_video]:hidden"}`}
       style={{ visibility: "hidden", left: 0, top: 0, width: MIN_SIZE, height: MIN_SIZE, opacity }}
     />
   );

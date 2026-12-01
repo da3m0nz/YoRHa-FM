@@ -67,6 +67,7 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 **Listening**
 - **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
 - **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
+- **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
 - **Your own stations**: paste any YouTube link or audio stream URL. Remove any station (built-in ones can be restored from Settings).
 - **Stream quality**: High, Standard or Data saver, for stations that offer more than one stream.
 - **Reconnects by itself** when a stream drops, the network comes back or your computer wakes from sleep.
@@ -214,6 +215,8 @@ The Doran display font (`public/fonts`, from [Fontiran](https://fontiran.com)) i
 
 All streams belong to their stations and are played from their public stream URLs. Please support them: [freeCodeCamp](https://www.freecodecamp.org/donate), [SomaFM](https://somafm.com/support/), [Nightride FM](https://nightride.fm), [Plaza](https://plaza.one), [Radio Paradise](https://radioparadise.com).
 
+TV channels come from public playlists and belong to their broadcasters; YoRHa FM only plays their public stream links. Live TV playback uses [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0).
+
 YoRHa FM is an independent fan-made project. It is not affiliated with or endorsed by Square Enix or any of the stations listed.
 
 ---
@@ -250,6 +253,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 - ‏ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زندهٔ یوتیوب
 - ‏رادیو آمریکا و رادیو فارسی، **همهٔ کشورها** و جست‌وجو در ده‌ها هزار ایستگاه دنیا
 - ‏انتخاب کیفیت پخش، وصل شدن دوبارهٔ خودکار و تایمر خواب
+- ‏تلویزیون زنده: هزاران کانال رایگان از لیست‌های عمومی Free-TV و iptv-org، با دسته‌بندی خود هر لیست، فیلتر کشور، جست‌وجو، کانال‌های محبوب و اخیر و امکان افزودن لیست M3U خودت؛ با حالت سینما (نور امبیانت) و تمام‌صفحه
 - ‏تاریخچهٔ آهنگ‌ها با باز کردن در Spotify / YouTube Music و کپی نام
 - ‏کلیدهای مدیا، Now Playing مک و منوی مدیای ویندوز
 - ‏پخش‌کنندهٔ کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)

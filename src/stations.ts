@@ -6,7 +6,8 @@ export type MetaSource =
   | { type: "radioparadise"; chan: number }
   | { type: "plaza" }
   | { type: "youtube" }
-  | { type: "icy" };
+  | { type: "icy" }
+  | { type: "tv" };
 
 export interface Station {
   id: string;
@@ -20,6 +21,8 @@ export interface Station {
   stream: string;
   /** YouTube video id; when set the station plays through YouTube's embedded player. */
   youtube?: string;
+  /** Live TV channel (IPTV): plays as video through the TV engine. */
+  tv?: { url: string; userAgent?: string; referrer?: string; logo?: string; country?: string; groups?: string[]; geoBlocked?: boolean; quality?: string };
   meta: MetaSource;
   homepage: string;
   /** Station color: used for its generated artwork and as the accent when no cover art is available. */

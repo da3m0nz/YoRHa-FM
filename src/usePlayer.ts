@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Station } from "./stations";
 import { ytEngine } from "./youtube";
+import { tvEngine } from "./tv";
 import { streamFor, type Quality } from "./quality";
 
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "retrying" | "error";
@@ -45,6 +46,19 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     wantPlay.current = true;
     intended.current = true;
     setStatus((s) => (s === "retrying" ? s : "loading"));
+    if (station.tv) {
+      // Live TV: silence the others, then hand over to the TV engine.
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+      ytEngine.stop();
+      tvEngine.play(station.tv).catch(() => {
+        wantPlay.current = false;
+        setStatus("error");
+      });
+      return;
+    }
+    tvEngine.stop();
     if (station.youtube) {
       // Silence the audio element, then hand over to YouTube.
       a.pause();
@@ -76,6 +90,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     intended.current = false;
     playToken.current++;
     if (stationRef.current?.youtube) ytEngine.pause();
+    if (stationRef.current?.tv) tvEngine.pause();
     a.pause();
     a.removeAttribute("src");
     a.load();
@@ -146,6 +161,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       if (!intended.current || !st) return;
       retriesRef.current = 0;
       if (st.youtube) ytEngine.play(st.youtube).catch(() => {});
+      else if (st.tv) tvEngine.play(st.tv).catch(() => {});
       else start(st);
     };
     window.addEventListener("online", reconnect);
@@ -166,7 +182,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   useEffect(() => {
     if (status !== "loading") return;
     const st = stationRef.current;
-    if (!st || st.youtube) return;
+    if (!st || st.youtube || st.tv) return;
     const id = window.setTimeout(() => {
       if (wantPlay.current && stationRef.current === st) start(st);
     }, STALL_MS);
@@ -177,7 +193,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   useEffect(() => {
     fallback.current = false;
     const st = stationRef.current;
-    if (wantPlay.current && st && !st.youtube) start(st);
+    if (wantPlay.current && st && !st.youtube && !st.tv) start(st);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quality]);
 
@@ -201,8 +217,27 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     });
   }, []);
 
+  // The TV engine reports its own state too.
+  useEffect(() => {
+    tvEngine.onStatus((s) => {
+      if (!stationRef.current?.tv) return;
+      if (s === "playing") {
+        retriesRef.current = 0;
+        setStatus("playing");
+      } else if (s === "buffering") {
+        if (wantPlay.current) setStatus("loading");
+      } else if (s === "paused") {
+        setStatus("paused");
+      } else {
+        wantPlay.current = false;
+        setStatus("error");
+      }
+    });
+  }, []);
+
   useEffect(() => {
     ytEngine.setVolume(volume, muted);
+    tvEngine.setVolume(volume, muted);
   }, [volume, muted]);
 
   useEffect(() => {

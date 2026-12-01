@@ -17,6 +17,8 @@ import { MiniPlayer } from "./components/MiniPlayer";
 import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
 import { VideoStage } from "./components/VideoStage";
+import { TVBrowser } from "./components/TVBrowser";
+import { channelStation, type Channel } from "./iptv";
 import { PanelSplitter, PLAYER_SCALE } from "./components/PanelSplitter";
 import { setFullscreen } from "./platform";
 import { AddStationDialog } from "./components/AddStationDialog";
@@ -127,7 +129,15 @@ export default function App() {
     const hidden = new Set(hiddenIds);
     return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id)).map(withMoods);
   }, [customStations, directoryStations, hiddenIds, withMoods]);
-  const station = useMemo(() => allStations.find((s) => s.id === lastStationId) ?? null, [allStations, lastStationId]);
+  // Live TV: the channel being watched (TV channels aren't in the station list), favorites and recents.
+  const [tvStation, setTvStation] = useLocalState<Station | null>("yorha.tvStation", null);
+  const [tvFavorites, setTvFavorites] = useLocalState<Channel[]>("yorha.tvFavorites", []);
+  const [tvRecent, setTvRecent] = useLocalState<Channel[]>("yorha.tvRecent", []);
+  const tvList = useRef<{ ch: Channel; playlist: string }[]>([]);
+  const station = useMemo(
+    () => (lastStationId?.startsWith("tv-") ? (tvStation?.id === lastStationId ? tvStation : null) : (allStations.find((s) => s.id === lastStationId) ?? null)),
+    [allStations, lastStationId, tvStation],
+  );
   const keepDirectoryStation = useCallback(
     (s: Station) => {
       if (s.directory) setDirectoryStations((list) => (list.some((x) => x.id === s.id) ? list : [...list, s]));
@@ -242,6 +252,8 @@ export default function App() {
           ? i18n.t("radioOnly")
           : filter === "video"
             ? i18n.t("videoOnly")
+            : filter === "tv"
+              ? i18n.t("liveTV")
             : countryId
               ? countryLabel(countryId, lang, i18n.t)
               : i18n.t(moodKey(filter as Mood));
@@ -255,15 +267,36 @@ export default function App() {
     [player, setLastStationId, keepDirectoryStation],
   );
 
+  const playChannel = useCallback(
+    (ch: Channel, playlistName: string) => {
+      const st = channelStation(ch, playlistName);
+      setTvStation(st);
+      setTvRecent((prev) => [ch, ...prev.filter((c) => c.id !== ch.id)].slice(0, 30));
+      setLastStationId(st.id);
+      player.play(st);
+    },
+    [player, setTvStation, setTvRecent],
+  );
+
   const step = useCallback(
     (d: 1 | -1) => {
+      // Watching TV: step through the channels on screen.
+      if (station?.tv) {
+        const list = tvList.current;
+        const idx = list.findIndex((x) => x.ch.id === station.id);
+        if (list.length && idx >= 0) {
+          const next = list[(idx + d + list.length) % list.length];
+          playChannel(next.ch, next.playlist);
+        }
+        return;
+      }
       // Step through the list on screen when the current station is in it, otherwise the whole library.
       const list = station && visibleStations.some((s) => s.id === station.id) ? visibleStations : allStations;
       if (!list.length) return;
       const idx = station ? list.findIndex((s) => s.id === station.id) : -1;
       selectStation(list[(idx + d + list.length) % list.length]);
     },
-    [station, selectStation, allStations, visibleStations],
+    [station, selectStation, allStations, visibleStations, playChannel],
   );
 
   // Leave the station: stop and go back to "Pick a station".
@@ -304,7 +337,7 @@ export default function App() {
     setRemoving(null);
   };
 
-  const showVideo = !!station?.youtube && ["playing", "loading", "retrying", "paused"].includes(player.status);
+  const showVideo = !!(station?.youtube || station?.tv) && ["playing", "loading", "retrying", "paused"].includes(player.status);
 
   // Ambient sounds can only start after a user gesture; resume saved levels on the first one.
   const ambientRef = useRef(ambient);
@@ -663,7 +696,7 @@ export default function App() {
             onClose={closeTheater}
           />
         )}
-        <YouTubeHost active={showVideo} opacity={switching ? 0 : mini ? miniAlpha : 1} />
+        <YouTubeHost active={showVideo} tv={!!station?.tv} opacity={switching ? 0 : mini ? miniAlpha : 1} />
         <AddStationDialog
           open={addOpen}
           onOpenChange={setAddOpen}
@@ -812,6 +845,19 @@ export default function App() {
                 <Library
                   tab={tab}
                   onTab={setTab}
+                  tv={
+                    filter === "tv" ? (
+                      <TVBrowser
+                        currentId={station?.id ?? null}
+                        playing={player.status === "playing"}
+                        onPlay={playChannel}
+                        onList={(l) => (tvList.current = l)}
+                        favorites={tvFavorites}
+                        onToggleFavorite={(ch) => setTvFavorites((prev) => (prev.some((c) => c.id === ch.id) ? prev.filter((c) => c.id !== ch.id) : [ch, ...prev]))}
+                        recent={tvRecent}
+                      />
+                    ) : undefined
+                  }
                   title={listTitle}
                   stations={visibleStations}
                   currentId={station?.id ?? null}

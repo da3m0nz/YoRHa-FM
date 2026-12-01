@@ -36,6 +36,8 @@ interface Props {
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
   onMoods: (s: Station, moods: Mood[] | null) => void;
+  /** Live TV: shown in place of the station list. */
+  tv?: ReactNode;
   /** Country sections load live; show their state. */
   listStatus?: "idle" | "loading" | "error" | "ready";
   listNote?: string;
@@ -299,7 +301,7 @@ export function Library(p: Props) {
         <Tabs.Tab value="stats" className={tabClass}>
           {t("statsTab")}
         </Tabs.Tab>
-        {p.tab === "stations" && (
+        {p.tab === "stations" && !p.tv && (
           <ToggleGroup
             aria-label={t("viewMode")}
             value={[p.view]}
@@ -328,6 +330,10 @@ export function Library(p: Props) {
       </Tabs.List>
 
       <Tabs.Panel value="stations" className="min-h-0 flex-1 overflow-y-auto px-5 py-4 outline-none">
+        {p.tv ? (
+          p.tv
+        ) : (
+          <>
         {p.listNote && <p className="mb-4 text-xs text-stone-500 dark:text-stone-400">{p.listNote}</p>}
         {p.listStatus === "loading" && p.view === "list" ? (
           <ul className="flex flex-col gap-1" aria-busy="true" aria-label={t("loadingStations")}>
@@ -454,6 +460,8 @@ export function Library(p: Props) {
               </section>
             )}
           </div>
+        )}
+          </>
         )}
       </Tabs.Panel>
 
