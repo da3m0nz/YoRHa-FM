@@ -151,7 +151,10 @@ mod imp {
             s.hwnd = hwnd.0 as isize;
         }
         let app2 = app.clone();
+        // The handle crosses to the main thread as a number (raw pointers aren't Send).
+        let raw = hwnd.0 as isize;
         let _ = window.run_on_main_thread(move || unsafe {
+            let hwnd = HWND(raw as *mut _);
             let msg = RegisterWindowMessageW(w!("TaskbarButtonCreated"));
             let _ = CREATED_MSG.set(msg);
             let _ = SetWindowSubclass(hwnd, Some(proc), 0x59_46_4d, 0);
