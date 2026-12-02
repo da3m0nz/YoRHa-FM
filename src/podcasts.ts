@@ -139,3 +139,66 @@ export function episodeStation(p: Podcast, e: Episode): Station {
     podcast: { guid: e.guid, episode: e.title, art: e.art ?? p.art, duration: e.duration, feedUrl: p.feedUrl },
   };
 }
+
+// Suggestions for an empty start: popular shows in English and Persian, by
+// their Apple Podcasts ids. Looked up together and kept for a week.
+export const SUGGESTED = {
+  en: [1200361736, 1545953110, 1434243584, 1253186678, 1296350485, 1028908750, 160904630, 278981407],
+  fa: [1070642732, 1496988806, 1378125252, 1412116121, 1522543116, 1459918086, 1553666191, 1617116249],
+};
+const SUGGEST_KEY = "yorha.podSuggested";
+const WEEK = 7 * 24 * 3600 * 1000;
+
+export async function suggestedPodcasts(): Promise<{ en: Podcast[]; fa: Podcast[] }> {
+  try {
+    const c = JSON.parse(localStorage.getItem(SUGGEST_KEY) ?? "null") as { t: number; en: Podcast[]; fa: Podcast[] } | null;
+    if (c && Date.now() - c.t < WEEK && c.en.length && c.fa.length) return c;
+  } catch {
+    /* look them up again */
+  }
+  const ids = [...SUGGESTED.en, ...SUGGESTED.fa];
+  const res = await get(`https://itunes.apple.com/lookup?id=${ids.join(",")}&entity=podcast`);
+  const data = (await res.json()) as { results?: Record<string, string | number>[] };
+  const byId = new Map<number, Podcast>();
+  for (const r of data.results ?? []) {
+    if (!r.feedUrl) continue;
+    byId.set(Number(r.collectionId), {
+      feedUrl: String(r.feedUrl),
+      title: String(r.collectionName ?? ""),
+      author: String(r.artistName ?? ""),
+      art: String(r.artworkUrl600 ?? r.artworkUrl100 ?? "") || undefined,
+      genre: r.primaryGenreName ? String(r.primaryGenreName) : undefined,
+    });
+  }
+  const pick = (list: number[]) => list.map((id) => byId.get(id)).filter((p): p is Podcast => !!p);
+  const out = { en: pick(SUGGESTED.en), fa: pick(SUGGESTED.fa) };
+  try {
+    localStorage.setItem(SUGGEST_KEY, JSON.stringify({ t: Date.now(), ...out }));
+  } catch {
+    /* storage full */
+  }
+  return out;
+}
+
+// Episodes you've started, newest first, for "Continue Listening".
+export interface RecentEpisode {
+  podcast: Podcast;
+  episode: Episode;
+}
+const RECENT_KEY = "yorha.podRecent";
+export function recentEpisodes(): RecentEpisode[] {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]") as RecentEpisode[];
+  } catch {
+    return [];
+  }
+}
+export function rememberEpisode(podcast: Podcast, episode: Episode) {
+  const { description: _d, ...ep } = episode;
+  const list = [{ podcast, episode: ep }, ...recentEpisodes().filter((r) => r.episode.guid !== episode.guid)].slice(0, 20);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch {
+    /* storage full */
+  }
+}

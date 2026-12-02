@@ -18,13 +18,17 @@ import { Backdrop } from "./components/Backdrop";
 import { YouTubeHost } from "./components/YouTubeHost";
 import { VideoStage } from "./components/VideoStage";
 import { TVBrowser } from "./components/TVBrowser";
+import { TVPlayerPanel } from "./components/TVPlayerPanel";
+import { SubtitlesMenu } from "./components/Subtitles";
+import { iconButton } from "./components/Controls";
+import { CastMenu } from "./components/CastMenu";
 import { WhatsNew, hasNews, releaseLine } from "./components/WhatsNew";
 import { DEFAULT_SOUND, type SoundSettings } from "./sound";
 import { useSchedules, type Schedule } from "./useSchedules";
 import { forYou } from "./forYou";
 import { useEpg } from "./useEpg";
 import { PodcastBrowser } from "./components/PodcastBrowser";
-import { episodeStation, type Episode, type Podcast } from "./podcasts";
+import { episodeStation, rememberEpisode, type Episode, type Podcast } from "./podcasts";
 import type { CastDevice } from "./components/CastMenu";
 import { tvEngine } from "./tv";
 import { applySubtitleStyle, DEFAULT_SUBTITLE_STYLE, type SubtitleStyle } from "./components/Subtitles";
@@ -146,6 +150,7 @@ export default function App() {
   const [tvStation, setTvStation] = useLocalState<Station | null>("yorha.tvStation", null);
   const [tvFavorites, setTvFavorites] = useLocalState<Channel[]>("yorha.tvFavorites", []);
   const [tvRecent, setTvRecent] = useLocalState<Channel[]>("yorha.tvRecent", []);
+  const toggleTvFavorite = (ch: Channel) => setTvFavorites((prev) => (prev.some((c) => c.id === ch.id) ? prev.filter((c) => c.id !== ch.id) : [ch, ...prev]));
   const tvList = useRef<{ ch: Channel; playlist: string }[]>([]);
   // Podcasts: the shows you follow, the episode that's on, and the playback speed.
   const [podcasts, setPodcasts] = useLocalState<Podcast[]>("yorha.podcasts", []);
@@ -347,6 +352,7 @@ export default function App() {
   const playEpisode = useCallback(
     (p: Podcast, e: Episode) => {
       const st = episodeStation(p, e);
+      rememberEpisode(p, e);
       setPodStation(st);
       setLastStationId(st.id);
       player.play(st);
@@ -990,128 +996,186 @@ export default function App() {
                       walk={walkReminder} onWalk={setWalkReminder} water={waterReminder} onWater={setWaterReminder}
                       remindOnlyPlaying={remindOnlyPlaying} onRemindOnlyPlaying={setRemindOnlyPlaying} />}
                 />
-                <NowPlaying
-                  scale={playerScale}
-                  {...playerProps}
-                  volume={volume}
-                  muted={muted}
-                  liked={isLiked}
-                  onVolume={(v) => {
-                    setVolume(v);
-                    if (v > 0) setMuted(false);
-                  }}
-                  onMute={() => setMuted((m) => !m)}
-                  onLike={toggleLike}
-                  onRetry={() => station && player.play(station)}
-                  onShare={() => openShare()}
-                  quick={
-                    <QuickStrip
-                      favorites={favoriteStations}
-                      currentId={station?.id ?? null}
-                      onSelect={selectStation}
-                      onShowFavorites={() => {
-                        setFilter("favorites");
-                        setTab("stations");
-                      }}
-                    />
-                  }
-                  onStart={() => selectStation(STATIONS[0])}
-                />
-                {station && <PanelSplitter scale={playerScale} onScale={setPlayerScale} />}
-                <Library
-                  tab={tab}
-                  onTab={setTab}
-                  custom={
-                    filter === "podcasts" ? (
-                      <PodcastBrowser
-                        following={podcasts}
-                        onFollow={(pod, follow) => setPodcasts((prev) => (follow ? [pod, ...prev.filter((x) => x.feedUrl !== pod.feedUrl)] : prev.filter((x) => x.feedUrl !== pod.feedUrl)))}
-                        onPlay={playEpisode}
-                        currentGuid={station?.podcast?.guid ?? null}
-                        playing={player.status === "playing"}
-                      />
-                    ) : undefined
-                  }
-                  forYou={
-                    filter === "all" && !q && !countryId
-                      ? (() => {
-                          const fy = forYou(stats, allStations);
-                          return {
-                            title: i18n.t("forYou"),
-                            body: i18n.t(fy.usual.length ? "forYouBody" : "forYouNewBody").replace("{part}", i18n.t(`part_${fy.part}` as TKey)),
-                            usual: fy.usual,
-                            discover: fy.discover,
-                          };
-                        })()
-                      : undefined
-                  }
-                  tv={
-                    filter === "tv" ? (
+                {filter === "tv" ? (
+                  // Live TV: the channel list down the side and a large player beside it.
+                  <div className="flex min-h-0 flex-1 gap-4 px-4 pb-4">
+                    <aside className="glass flex w-[min(25rem,42%)] shrink-0 flex-col rounded-3xl p-4">
                       <TVBrowser
+                        compact
                         currentId={station?.id ?? null}
                         playing={player.status === "playing"}
                         onPlay={playChannel}
                         onList={(l) => (tvList.current = l)}
                         favorites={tvFavorites}
-                        onToggleFavorite={(ch) => setTvFavorites((prev) => (prev.some((c) => c.id === ch.id) ? prev.filter((c) => c.id !== ch.id) : [ch, ...prev]))}
+                        onToggleFavorite={toggleTvFavorite}
                         recent={tvRecent}
                       />
-                    ) : undefined
-                  }
-                  title={listTitle}
-                  stations={visibleStations}
-                  currentId={station?.id ?? null}
-                  playing={player.status === "playing"}
-                  favorites={favorites}
-                  history={history}
-                  next={np?.next}
-                  liked={liked}
-                  onSelect={selectStation}
-                  onRemove={setRemoving}
-                  onMoods={setStationMoods}
-                  countries={filter === "radio" && !q ? pinnedCountries : undefined}
-                  onOpenCountry={(id) => {
-                    setFilter(`country:${id}`);
-                    setTab("stations");
-                  }}
-                  view={countryId ? countryView : libraryView}
-                  onView={countryId ? setCountryView : setLibraryView}
-                  listStatus={countryId ? country.status : undefined}
-                  listNote={countryId ? i18n.t("fromDirectory") : undefined}
-                  onRetryList={country.retry}
-                  onToggleFavorite={(id) => {
-                    const s = visibleStations.find((x) => x.id === id);
-                    if (s) keepDirectoryStation(s);
-                    setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
-                  }}
-                  onClearHistory={() => setSeen([])}
-                  directory={directorySearch}
-                  onAllCountries={() => setCountriesOpen(true)}
-                  lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} onShare={openShare} />}
-                  stats={
-                    <StatsPanel
-                      stats={stats}
-                      name={name}
-                      onShareRecap={(recap) =>
-                        setShareInput({
-                          title: "",
-                          artist: "",
-                          station: "",
-                          color: art?.color && isColorful(art.color) ? art.color : hexToRgb(station?.color ?? "#c4623f"),
-                          glyph: "",
-                          lines: [],
-                          label: name ? i18n.t("recapLabelNamed").replace("{n}", name) : i18n.t("recapLabel"),
-                          footer: name ? shareFooter(lang, name) : i18n.t("cardFooter"),
-                          recap,
-                        })
-                      }
-                    />
-                  }
-                  onUnlike={(t) => {
-                    lastfmLove(t, false);
-                    setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)));
-                  }}
-                />
+                    </aside>
+                    <section className="glass flex min-w-0 flex-1 flex-col rounded-3xl p-5">
+                      <TVPlayerPanel
+                        station={station}
+                        showVideo={showVideo}
+                        status={player.status}
+                        active={player.isActive}
+                        volume={volume}
+                        muted={muted}
+                        onToggle={toggle}
+                        onPrev={() => step(-1)}
+                        onNext={() => step(1)}
+                        onVolume={(v) => {
+                          setVolume(v);
+                          if (v > 0) setMuted(false);
+                        }}
+                        onMute={() => setMuted((m) => !m)}
+                        onClose={closeStation}
+                        onTheater={() => setTheater(true)}
+                        onFullscreen={() => {
+                          setTheater(true);
+                          changeFullscreen(true);
+                        }}
+                        favorite={!!station && tvFavorites.some((c) => c.id === station.id)}
+                        onFavorite={() => {
+                          const ch = station && tvRecent.find((c) => c.id === station.id);
+                          if (ch) toggleTvFavorite(ch);
+                        }}
+                        epg={epg}
+                        elsewhere={station && !station.tv ? station.name : undefined}
+                        extras={
+                          <>
+                            {station?.tv && showVideo && <SubtitlesMenu style={subtitleStyle} onStyle={setSubtitleStyle} className={iconButton} />}
+                            {isTauri && station?.tv && <CastMenu canCast onCast={(d) => void castTo(d)} onAirPlay={playerProps.cast.onAirPlay} />}
+                          </>
+                        }
+                      />
+                    </section>
+                  </div>
+                ) : (
+                  <>
+                {/* Nothing on: the library gets the whole height (For You and the shelves are the way in). */}
+                {station && (
+                <NowPlaying
+                    scale={playerScale}
+                    {...playerProps}
+                    volume={volume}
+                    muted={muted}
+                    liked={isLiked}
+                    onVolume={(v) => {
+                      setVolume(v);
+                      if (v > 0) setMuted(false);
+                    }}
+                    onMute={() => setMuted((m) => !m)}
+                    onLike={toggleLike}
+                    onRetry={() => station && player.play(station)}
+                    onShare={() => openShare()}
+                    quick={
+                      <QuickStrip
+                        favorites={favoriteStations}
+                        currentId={station?.id ?? null}
+                        onSelect={selectStation}
+                        onShowFavorites={() => {
+                          setFilter("favorites");
+                          setTab("stations");
+                        }}
+                      />
+                    }
+                    onStart={() => selectStation(STATIONS[0])}
+                  />
+                )}
+                  {station && <PanelSplitter scale={playerScale} onScale={setPlayerScale} />}
+                  <Library
+                    tab={tab}
+                    onTab={setTab}
+                    custom={
+                      filter === "podcasts" ? (
+                        <PodcastBrowser
+                          following={podcasts}
+                          onFollow={(pod, follow) => setPodcasts((prev) => (follow ? [pod, ...prev.filter((x) => x.feedUrl !== pod.feedUrl)] : prev.filter((x) => x.feedUrl !== pod.feedUrl)))}
+                          onPlay={playEpisode}
+                          currentGuid={station?.podcast?.guid ?? null}
+                          playing={player.status === "playing"}
+                        />
+                      ) : undefined
+                    }
+                    forYou={
+                      filter === "all" && !q && !countryId
+                        ? (() => {
+                            const fy = forYou(stats, allStations);
+                            return {
+                              title: i18n.t("forYou"),
+                              body: i18n.t(fy.usual.length ? "forYouBody" : "forYouNewBody").replace("{part}", i18n.t(`part_${fy.part}` as TKey)),
+                              usual: fy.usual,
+                              discover: fy.discover,
+                            };
+                          })()
+                        : undefined
+                    }
+                    browse={
+                      filter === "all" && !q
+                        ? {
+                            favorites: favoriteStations,
+                            onFilter: (f) => {
+                              setFilter(f);
+                              setTab("stations");
+                            },
+                          }
+                        : undefined
+                    }
+                    title={listTitle}
+                    stations={visibleStations}
+                    currentId={station?.id ?? null}
+                    playing={player.status === "playing"}
+                    favorites={favorites}
+                    history={history}
+                    next={np?.next}
+                    liked={liked}
+                    onSelect={selectStation}
+                    onRemove={setRemoving}
+                    onMoods={setStationMoods}
+                    countries={filter === "radio" && !q ? pinnedCountries : undefined}
+                    onOpenCountry={(id) => {
+                      setFilter(`country:${id}`);
+                      setTab("stations");
+                    }}
+                    view={countryId ? countryView : libraryView}
+                    onView={countryId ? setCountryView : setLibraryView}
+                    listStatus={countryId ? country.status : undefined}
+                    listNote={countryId ? i18n.t("fromDirectory") : undefined}
+                    onRetryList={country.retry}
+                    onToggleFavorite={(id) => {
+                      const s = visibleStations.find((x) => x.id === id);
+                      if (s) keepDirectoryStation(s);
+                      setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
+                    }}
+                    onClearHistory={() => setSeen([])}
+                    directory={directorySearch}
+                    onAllCountries={() => setCountriesOpen(true)}
+                    lyrics={<LyricsPanel status={lyrics.status} lyrics={lyrics.lyrics} elapsed={player.isActive ? progress?.elapsed : undefined} onShare={openShare} />}
+                    stats={
+                      <StatsPanel
+                        stats={stats}
+                        name={name}
+                        onShareRecap={(recap) =>
+                          setShareInput({
+                            title: "",
+                            artist: "",
+                            station: "",
+                            color: art?.color && isColorful(art.color) ? art.color : hexToRgb(station?.color ?? "#c4623f"),
+                            glyph: "",
+                            lines: [],
+                            label: name ? i18n.t("recapLabelNamed").replace("{n}", name) : i18n.t("recapLabel"),
+                            footer: name ? shareFooter(lang, name) : i18n.t("cardFooter"),
+                            recap,
+                          })
+                        }
+                      />
+                    }
+                    onUnlike={(t) => {
+                      lastfmLove(t, false);
+                      setLiked((prev) => prev.filter((l) => !(trackKey(l) === trackKey(t) && l.likedAt === t.likedAt)));
+                    }}
+                  />
+                  </>
+                )}
               </main>
             </>
           )}

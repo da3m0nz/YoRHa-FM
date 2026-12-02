@@ -21,6 +21,8 @@ interface Props {
   favorites: Channel[];
   onToggleFavorite: (ch: Channel) => void;
   recent: Channel[];
+  /** Narrow column (the Live TV layout): categories become a dropdown so the list gets the height. */
+  compact?: boolean;
 }
 
 type Source = "favorites" | "recent" | string;
@@ -58,14 +60,17 @@ function arrowNav(e: KeyboardEvent<HTMLElement>, selector: string) {
 }
 
 /** The country filter: a dropdown with flags and channel counts. */
-function CountryPicker({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { code: string; name: string; n: number }[] }) {
+function CountryPicker({ value, onChange, options, className }: { value: string; onChange: (v: string) => void; options: { code: string; name: string; n: number }[]; className?: string }) {
   const { t, num } = useI18n();
   const current = options.find((o) => o.code === value);
   return (
     <Select.Root value={value} onValueChange={(v) => onChange(v as string)}>
       <Select.Trigger
         aria-label={t("tvCountry")}
-        className="inline-flex h-8 max-w-48 min-w-0 shrink-0 items-center gap-2 rounded-lg bg-white/60 px-2.5 text-sm shadow-sm shadow-stone-900/5 hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/10 dark:hover:bg-white/15"
+        className={cn(
+          "inline-flex h-8 max-w-48 min-w-0 shrink-0 items-center gap-2 rounded-lg bg-white/60 px-2.5 text-sm shadow-sm shadow-stone-900/5 hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/10 dark:hover:bg-white/15",
+          className,
+        )}
       >
         {current && <Flag code={current.code} className="w-[18px]" />}
         <span className="truncate">{current?.name ?? t("allCountries")}</span>
@@ -85,6 +90,41 @@ function CountryPicker({ value, onChange, options }: { value: string; onChange: 
                 <Select.Item key={o.code} value={o.code} className={itemClass}>
                   <Flag code={o.code} className="w-[18px]" />
                   <Select.ItemText className="flex-1 truncate">{o.name}</Select.ItemText>
+                  <span className="text-xs tabular-nums opacity-60">{num(o.n)}</span>
+                  <Select.ItemIndicator className="flex w-4">
+                    <CheckIcon width={14} height={14} />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+}
+
+/** The category dropdown (compact layout). */
+function CategoryPicker({ value, onChange, options, allLabel, allCount }: { value: string; onChange: (v: string) => void; options: { value: string; label: string; n: number }[]; allLabel: string; allCount: number }) {
+  const { t, num } = useI18n();
+  const current = options.find((o) => o.value === value);
+  return (
+    <Select.Root value={value} onValueChange={(v) => onChange(v as string)}>
+      <Select.Trigger
+        aria-label={t("tvCategory")}
+        className="inline-flex h-8 min-w-0 flex-1 basis-0 items-center gap-2 rounded-lg bg-white/60 px-2.5 text-sm shadow-sm shadow-stone-900/5 hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/10 dark:hover:bg-white/15"
+      >
+        <span className="truncate">{current?.label ?? allLabel}</span>
+        <span className="ms-auto shrink-0 text-xs text-stone-500 tabular-nums dark:text-stone-400">{num(current?.n ?? allCount)}</span>
+        <SelectorIcon width={14} height={14} className="shrink-0 opacity-60" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner className="z-50 outline-none" sideOffset={6} alignItemWithTrigger={false}>
+          <Select.Popup className={popupClass}>
+            <Select.List>
+              {[{ value: "", label: allLabel, n: allCount }, ...options].map((o) => (
+                <Select.Item key={o.value || "all"} value={o.value} className={itemClass}>
+                  <Select.ItemText className="flex-1 truncate">{o.label}</Select.ItemText>
                   <span className="text-xs tabular-nums opacity-60">{num(o.n)}</span>
                   <Select.ItemIndicator className="flex w-4">
                     <CheckIcon width={14} height={14} />
@@ -223,7 +263,7 @@ export function TVBrowser(p: Props) {
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {/* Sources: favorites, recent, then each playlist, and the playlists manager. */}
-      <div className="-mx-1 flex shrink-0 items-center gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label={t("playlistsLabel")}>
+      <div className={cn("-mx-1 flex shrink-0 items-center gap-2 px-1 pb-1", p.compact ? "flex-wrap" : "overflow-x-auto")} role="tablist" aria-label={t("playlistsLabel")}>
         <button role="tab" aria-selected={source === "favorites"} className={cn(chip, source === "favorites" ? chipOn : chipOff)} onClick={() => setSource("favorites")}>
           <StarIcon width={14} height={14} filled={source === "favorites"} />
           {t("favorites")}
@@ -233,7 +273,7 @@ export function TVBrowser(p: Props) {
           <HistoryIcon width={14} height={14} />
           {t("tvRecent")}
         </button>
-        <span className="mx-1 h-5 w-px shrink-0 bg-stone-900/10 dark:bg-white/15" aria-hidden />
+        <span className={cn("mx-1 h-5 w-px shrink-0 bg-stone-900/10 dark:bg-white/15", p.compact && "hidden")} aria-hidden />
         {enabled.map((pl) => {
           const l = loads[pl.id];
           return (
@@ -244,15 +284,15 @@ export function TVBrowser(p: Props) {
             </button>
           );
         })}
-        <button className={cn(chip, chipOff, "ms-auto")} onClick={() => setManaging(true)}>
+        <button className={cn(chip, chipOff, "ms-auto", p.compact && "px-2.5")} onClick={() => setManaging(true)} aria-label={t("managePlaylists")} title={t("managePlaylists")}>
           <PlaylistAddIcon width={16} height={16} />
-          {t("managePlaylists")}
+          {!p.compact && t("managePlaylists")}
         </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(10rem,13rem)_1fr] gap-4 max-[760px]:grid-cols-[minmax(8.5rem,10rem)_1fr]">
+      <div className={p.compact ? "flex min-h-0 flex-1 flex-col" : "grid min-h-0 flex-1 grid-cols-[minmax(10rem,13rem)_1fr] gap-4 max-[760px]:grid-cols-[minmax(8.5rem,10rem)_1fr]"}>
         {/* Categories, as the playlist names them. */}
-        <nav className="flex min-h-0 flex-col" aria-label={t("tvCategory")}>
+        <nav className={cn("flex min-h-0 flex-col", p.compact && "hidden")} aria-label={t("tvCategory")}>
           <h3 className="px-2.5 pb-1.5 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("tvCategories")}</h3>
           <ul className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2" onKeyDown={(e) => arrowNav(e, "[data-cat]")}>
             {catButton("", t("allCategories"), base.length)}
@@ -263,7 +303,12 @@ export function TVBrowser(p: Props) {
         {/* Channels: search, country, and the list. */}
         <section className="flex min-h-0 min-w-0 flex-col rounded-xl bg-white/40 dark:bg-white/[0.04]" aria-label={sourceLabel}>
           <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-stone-900/5 p-2 dark:border-white/5">
-            <label className="flex h-8 min-w-36 flex-1 items-center gap-2 rounded-lg bg-white/70 px-2.5 shadow-sm shadow-stone-900/5 focus-within:outline-2 focus-within:outline-accent dark:bg-white/10">
+            <label
+              className={cn(
+                "flex h-8 min-w-36 flex-1 items-center gap-2 rounded-lg bg-white/70 px-2.5 shadow-sm shadow-stone-900/5 focus-within:outline-2 focus-within:outline-accent dark:bg-white/10",
+                p.compact && "basis-full",
+              )}
+            >
               <SearchIcon width={15} height={15} className="shrink-0 text-stone-500 dark:text-stone-400" />
               <input
                 value={query}
@@ -280,7 +325,25 @@ export function TVBrowser(p: Props) {
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400"
               />
             </label>
-            {countries.length > 1 && <CountryPicker value={country} onChange={setCountry} options={countries} />}
+            {p.compact ? (
+              // Compact: category and country side by side, half the width each.
+              (categories.length > 0 || countries.length > 1) && (
+                <div className="flex w-full min-w-0 gap-2">
+                  {categories.length > 0 && (
+                    <CategoryPicker
+                      value={category}
+                      onChange={setCategory}
+                      allLabel={t("allCategories")}
+                      allCount={base.length}
+                      options={categories.map(([g, n]) => ({ value: g, label: categoryName(g, lang), n }))}
+                    />
+                  )}
+                  {countries.length > 1 && <CountryPicker value={country} onChange={setCountry} options={countries} className="max-w-none flex-1 basis-0" />}
+                </div>
+              )
+            ) : (
+              countries.length > 1 && <CountryPicker value={country} onChange={setCountry} options={countries} />
+            )}
             {checking ? (
               <button
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-accent/12 px-2.5 text-xs font-semibold text-accent tabular-nums focus-visible:outline-2 focus-visible:outline-accent"

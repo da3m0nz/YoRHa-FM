@@ -61,11 +61,11 @@ interface Props {
 }
 
 /** "20:30" in the reader's clock and digits. */
-const clock = (unix: number, lang: string) =>
+export const clock = (unix: number, lang: string) =>
   new Intl.DateTimeFormat(lang === "fa" ? "fa-IR" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(unix * 1000));
 
 /** The channel's program guide: what's on now and the rest of the day. */
-function GuideMenu({ upcoming, now }: { upcoming: Programme[]; now: number }) {
+export function GuideMenu({ upcoming, now }: { upcoming: Programme[]; now: number }) {
   const { t, lang } = useI18n();
   return (
     <Menu.Root>
@@ -101,6 +101,42 @@ function GuideMenu({ upcoming, now }: { upcoming: Programme[]; now: number }) {
       </Menu.Portal>
     </Menu.Root>
   );
+}
+
+/** What's on now (with progress) and next, from the program guide. */
+export function EpgNow({ epg, className }: { epg: NonNullable<Props["epg"]>; className?: string }) {
+  const { t, lang } = useI18n();
+  if (!epg.current) return null;
+  return (
+                <div className={cn("flex max-w-lg flex-col gap-1 pt-1", className)}>
+                  <p className="flex min-w-0 items-baseline gap-2 text-sm">
+                    <span className="shrink-0 text-xs font-semibold text-accent uppercase">{t("epgNow")}</span>
+                    <span className="truncate font-medium" dir="auto" title={epg.current.desc || epg.current.title}>
+                      {epg.current.title}
+                    </span>
+                    <span className="shrink-0 text-xs text-stone-500 tabular-nums dark:text-stone-400" dir="ltr">
+                      {clock(epg.current.start, lang)}–{clock(epg.current.stop, lang)}
+                    </span>
+                  </p>
+                  <div className="h-1 overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/15" aria-hidden>
+                    <div
+                      className="h-full origin-left bg-accent rtl:origin-right"
+                      style={{ transform: `scaleX(${Math.min(1, Math.max(0, (epg.now - epg.current.start) / (epg.current.stop - epg.current.start)))})` }}
+                    />
+                  </div>
+                  {epg.next && (
+                    <p className="flex min-w-0 items-baseline gap-2 text-xs text-stone-500 dark:text-stone-400">
+                      <span className="shrink-0 font-semibold uppercase">{t("epgNext")}</span>
+                      <span className="truncate" dir="auto">
+                        {epg.next.title}
+                      </span>
+                      <span className="shrink-0 tabular-nums" dir="ltr">
+                        {clock(epg.next.start, lang)}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              );
 }
 
 export function NowPlaying(p: Props) {
@@ -190,36 +226,7 @@ export function NowPlaying(p: Props) {
                 </p>
               )}
               {s.podcast && p.podcast && <PodcastControls media={p.podcast.media} speed={p.podcast.speed} onSpeed={p.podcast.onSpeed} />}
-              {s.tv && p.epg?.current && (
-                <div className="flex max-w-lg flex-col gap-1 pt-1">
-                  <p className="flex min-w-0 items-baseline gap-2 text-sm">
-                    <span className="shrink-0 text-xs font-semibold text-accent uppercase">{t("epgNow")}</span>
-                    <span className="truncate font-medium" dir="auto" title={p.epg.current.desc || p.epg.current.title}>
-                      {p.epg.current.title}
-                    </span>
-                    <span className="shrink-0 text-xs text-stone-500 tabular-nums dark:text-stone-400" dir="ltr">
-                      {clock(p.epg.current.start, lang)}–{clock(p.epg.current.stop, lang)}
-                    </span>
-                  </p>
-                  <div className="h-1 overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/15" aria-hidden>
-                    <div
-                      className="h-full origin-left bg-accent rtl:origin-right"
-                      style={{ transform: `scaleX(${Math.min(1, Math.max(0, (p.epg.now - p.epg.current.start) / (p.epg.current.stop - p.epg.current.start)))})` }}
-                    />
-                  </div>
-                  {p.epg.next && (
-                    <p className="flex min-w-0 items-baseline gap-2 text-xs text-stone-500 dark:text-stone-400">
-                      <span className="shrink-0 font-semibold uppercase">{t("epgNext")}</span>
-                      <span className="truncate" dir="auto">
-                        {p.epg.next.title}
-                      </span>
-                      <span className="shrink-0 tabular-nums" dir="ltr">
-                        {clock(p.epg.next.start, lang)}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              )}
+              {s.tv && p.epg?.current && <EpgNow epg={p.epg} />}
               {track?.album && (
                 <p className="truncate text-sm text-stone-600 rtl:text-right dark:text-stone-400" dir="auto">
                   {track.album}
