@@ -3,10 +3,16 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { buttonPrimary, dialogBackdrop } from "./AddStationDialog";
-import { AmbientIcon, HeadphonesIcon, StarIcon, TimerIcon, TvIcon, WavesIcon } from "./Icons";
+import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon } from "./Icons";
 
 /** The headline features of each version, shown once after updating to it. */
 const NEWS: Record<string, { icon: ReactNode; title: TKey; body: TKey }[]> = {
+  "1.5": [
+    { icon: <TvIcon width={22} height={22} />, title: "new15_tv", body: "new15_tvBody" },
+    { icon: <HeadphonesIcon width={22} height={22} />, title: "new15_podcasts", body: "new15_podcastsBody" },
+    { icon: <GridIcon width={22} height={22} />, title: "new15_browse", body: "new15_browseBody" },
+    { icon: <SpotifyIcon width={22} height={22} />, title: "new15_spotify", body: "new15_spotifyBody" },
+  ],
   "1.4": [
     { icon: <TvIcon width={22} height={22} />, title: "new14_tv", body: "new14_tvBody" },
     { icon: <AmbientIcon width={22} height={22} />, title: "new14_theater", body: "new14_theaterBody" },

@@ -67,8 +67,8 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 **Listening**
 - **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
 - **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
-- **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
-- **Podcasts**: search, follow, and pick up where you left off, with skips and playback speed.
+- **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with the channel list beside a large player and today's guide, each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
+- **Podcasts**: popular English and Persian shows to start with, search, follow, and Continue Listening where you left off, with skips and playback speed.
 - **Sound**: equalizer presets or your own bands, even volume between stations, smooth fades and a visualizer (radio).
 - **Alarm and schedules**: wake up to a station that starts quietly, or start and stop the music at set times.
 - **For You and your recap**: picks for the time of day, and a shareable card of your week or year.
@@ -263,8 +263,8 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 - ‏ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زندهٔ یوتیوب
 - ‏رادیو آمریکا و رادیو فارسی، **همهٔ کشورها** و جست‌وجو در ده‌ها هزار ایستگاه دنیا
 - ‏انتخاب کیفیت پخش، وصل شدن دوبارهٔ خودکار و تایمر خواب
-- ‏تلویزیون زنده: هزاران کانال رایگان از لیست‌های عمومی Free-TV و iptv-org، با دسته‌بندی خود هر لیست، فیلتر کشور، جست‌وجو، کانال‌های محبوب و اخیر و امکان افزودن لیست M3U خودت؛ با حالت سینما (نور امبیانت) و تمام‌صفحه
-- ‏پادکست: جستجو، دنبال کردن و ادامه از همان‌جایی که ماندی، با پرش و سرعت پخش
+- ‏تلویزیون زنده: هزاران کانال رایگان از لیست‌های عمومی Free-TV و iptv-org، با لیست کانال‌ها کنار تصویر بزرگ و برنامه‌های امروز، دسته‌بندی خود هر لیست، فیلتر کشور، جست‌وجو، کانال‌های محبوب و اخیر و امکان افزودن لیست M3U خودت؛ با حالت سینما (نور امبیانت) و تمام‌صفحه
+- ‏پادکست: برنامه‌های محبوب فارسی و انگلیسی برای شروع، جستجو، دنبال کردن و ادامه از همان‌جایی که ماندی، با پرش و سرعت پخش
 - ‏صدا: اکولایزر، صدای هم‌اندازه بین ایستگاه‌ها، محوشدن نرم و ویژوالایزر (رادیو)
 - ‏زنگ هشدار و برنامه‌ی زمانی: بیدار شدن با یک ایستگاه که آرام شروع می‌شود، یا پخش و توقف در ساعت‌های مشخص
 - ‏برای تو و خلاصه‌ی تو: پیشنهاد برای همین ساعت روز و کارت هفته یا سال برای اشتراک‌گذاری
