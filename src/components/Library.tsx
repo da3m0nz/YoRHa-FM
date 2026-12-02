@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
-import type { Mood, Station } from "../stations";
-import { timeAgo, useI18n } from "../i18n";
+import { MOODS, type Mood, type Station } from "../stations";
+import { MOOD_ICONS } from "./Sidebar";
+import { moodKey, timeAgo, useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
 import { StationArt } from "./StationArt";
@@ -40,6 +41,8 @@ interface Props {
   tv?: ReactNode;
   /** Another view (podcasts) in place of the station list; it scrolls with the panel. */
   custom?: ReactNode;
+  /** All Stations without a search: show the library as shelves (by mood, video, radio) instead of one long grid. */
+  browse?: { favorites: Station[]; onFilter: (f: "radio" | "video" | "favorites" | Mood) => void };
   /** Picks for this time of day (on All Stations, without a search). */
   forYou?: { title: string; body: string; usual: Station[]; discover: Station[] };
   /** Country sections load live; show their state. */
@@ -135,6 +138,23 @@ function TrackRow({ track, sub, action }: { track: Track; sub?: string; action?:
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return <h3 className="mb-3 font-display text-xl font-medium">{children}</h3>;
+}
+
+/** A titled row of stations that scrolls sideways, with See All. */
+function Shelf({ title, icon, wide, onAll, children }: { title: string; icon?: ReactNode; wide?: boolean; onAll: () => void; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <section className="flex min-w-0 flex-col gap-2">
+      <div className="flex items-center gap-2">
+        {icon && <span className="text-accent [&_svg]:size-[18px]">{icon}</span>}
+        <h3 className="font-display text-xl font-medium">{title}</h3>
+        <button onClick={onAll} className="ms-auto rounded-md px-2 py-1 text-sm text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent">
+          {t("seeAll")}
+        </button>
+      </div>
+      <ul className={cn("-mx-2 flex snap-x scroll-px-2 gap-4 overflow-x-auto px-2 pt-1.5 pb-3 [&>li]:shrink-0 [&>li]:snap-start", wide ? "[&>li]:w-56" : "[&>li]:w-32")}>{children}</ul>
+    </section>
+  );
 }
 
 interface TileProps {
@@ -423,6 +443,54 @@ export function Library(p: Props) {
                 </ul>
               </section>
             )}
+            {p.browse && p.view === "grid" ? (
+              <>
+                <nav aria-label={t("moods")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                  {MOODS.filter((m) => p.stations.some((s) => s.moods.includes(m))).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => p.browse!.onFilter(m)}
+                      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white/60 px-3.5 text-sm font-medium shadow-sm shadow-stone-900/5 ring-1 ring-stone-900/5 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07] dark:ring-white/10 dark:hover:bg-white/[0.12] [&_svg]:size-4 [&_svg]:text-accent"
+                    >
+                      {MOOD_ICONS[m]}
+                      {t(moodKey(m))}
+                    </button>
+                  ))}
+                </nav>
+                {p.browse.favorites.length > 0 && (
+                  <Shelf title={t("favorites")} onAll={() => p.browse!.onFilter("favorites")}>
+                    {p.browse.favorites.slice(0, 14).map((s) => (
+                      <StationTile key={`fav-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                    ))}
+                  </Shelf>
+                )}
+                {video.length > 0 && (
+                  <Shelf title={t("sectionVideo")} wide onAll={() => p.browse!.onFilter("video")}>
+                    {video.slice(0, 12).map((s) => (
+                      <StationTile key={`v-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                    ))}
+                  </Shelf>
+                )}
+                {MOODS.map((m) => {
+                  const list = radio.filter((s) => s.moods.includes(m));
+                  return list.length ? (
+                    <Shelf key={m} title={t(moodKey(m))} icon={MOOD_ICONS[m]} onAll={() => p.browse!.onFilter(m)}>
+                      {list.slice(0, 14).map((s) => (
+                        <StationTile key={`${m}-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      ))}
+                    </Shelf>
+                  ) : null;
+                })}
+                {radio.some((s) => !s.moods.length) && (
+                  <Shelf title={t("sectionRadio")} onAll={() => p.browse!.onFilter("radio")}>
+                    {radio.filter((s) => !s.moods.length).slice(0, 14).map((s) => (
+                      <StationTile key={`r-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                    ))}
+                  </Shelf>
+                )}
+              </>
+            ) : (
+              <>
             {radio.length > 0 && (
               <section>
                 {video.length > 0 && <SectionTitle>{t("sectionRadio")}</SectionTitle>}
@@ -458,6 +526,8 @@ export function Library(p: Props) {
                   </ul>
                 )}
               </section>
+            )}
+              </>
             )}
             {p.directory && p.directory.status !== "idle" && (
               <section>
