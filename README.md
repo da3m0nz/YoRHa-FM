@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/brand/banner-dark.svg">
-    <img src=".github/brand/banner-light.svg" alt="YoRHa FM: A radio for coding and vibe coding" width="100%">
+    <img src=".github/brand/banner-light.svg" alt="YoRHa FM · Internet radio, live TV and podcasts" width="100%">
   </picture>
 </p>
 
@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="#screenshots"><b>Screenshots</b></a> &nbsp;·&nbsp;
   <a href="#download"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="#features"><b>Features</b></a> &nbsp;·&nbsp;
   <a href="#build-from-source"><b>Build from source</b></a> &nbsp;·&nbsp;
@@ -19,9 +20,13 @@
   <a href="#فارسی"><b>فارسی</b></a>
 </p>
 
-YoRHa FM is a radio for coding and vibe coding. It streams hand-picked internet radio and live YouTube music, shows what's playing, and stays out of your way in the menu bar. It runs on Windows, macOS and Linux, in English and Persian.
+**YoRHa FM** plays internet radio, podcasts and live video on Windows, macOS and Linux. Choose a station by mood, search by country or bring your own stream. The mini player keeps playback controls close while you work.
 
-<p align="center"><img src="docs/screenshot-en.png" alt="YoRHa FM" width="900"></p>
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/stations.webp" alt="English station library with mood filters and live channels" width="920"></p>
+
+The station library in English. Open the [Persian library in dark mode](docs/screenshots/persian.webp) or see the [compact player](docs/screenshots/mini.webp). These views come from the web interface on `main`.
 
 ## Download
 
@@ -64,7 +69,14 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 
 ## Features
 
-**Listening**
+- **Find a station.** Press `Ctrl+K` or `⌘K` and type a station name or mood. Use **Add Station** for a stream URL.
+- **Set up a focus session.** Choose a timer and mix rain or café sounds into the station. Press `Shift+M` to switch to the mini player.
+- **Find a song again.** Look through your listening history and save tracks you want to hear later.
+- **Watch or listen on demand.** Browse live TV by country, import an M3U playlist or open Podcasts to choose an episode.
+
+<details>
+<summary>Stations, podcasts, video and playback</summary>
+
 - **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
 - **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
 - **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with the channel list beside a large player and today's guide, each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
@@ -79,13 +91,21 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 - **Reconnects by itself** when a stream drops, the network comes back or your computer wakes from sleep.
 - **Sleep timer**: stop the music after 15 minutes to 2 hours, with a gentle fade-out.
 
-**What's playing**
+</details>
+
+<details>
+<summary>Track history, lyrics and search</summary>
+
 - **Live track info**: title, artist, album, cover art, progress and listener count where the station provides them, or the stream's own metadata.
 - **History** of every track you've heard, across stations, with one click to open it in Spotify or YouTube Music, or copy its name.
 - **Liked tracks**, kept in their own list.
 - **Generated cover art** for every station without artwork, with several designs per mood so neighbouring stations never look alike; each list can be shown as cards or as a compact text list.
 
-**Yours, personally**
+</details>
+
+<details>
+<summary>Listening stats and reminders</summary>
+
 - **Quick search** (`⌘K` / `Ctrl+K`): find and play any station, mood or country, or run an action.
 - **Lyrics** for the playing track (from [LRCLIB](https://lrclib.net)), following the music when the station reports its position. Select lines to copy them or share them.
 - **Share cards**: a picture of the track, or of a few lyric lines, in the track's colours, ready to post.
@@ -94,7 +114,11 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 - **Wellbeing reminders** to stand up and drink water, in a small popup.
 - **Track popup** in the screen corner when the track changes while YoRHa FM is in the background.
 
-**Around your desktop**
+</details>
+
+<details>
+<summary>Desktop controls and shortcuts</summary>
+
 - **Menu bar (macOS) / system tray (Windows, Linux)** with playback controls and the current track. Closing the window keeps the music playing.
 - **Media keys and Now Playing**: keyboard and headphone play/pause/next/previous, the macOS Control Center widget and the Windows media flyout.
 - **Mini player** (`Shift+M`): a compact, always-on-top strip that can fade out when you're not using it, with adjustable opacity.
@@ -102,31 +126,39 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 - **Shortcuts you can change** in Settings, each with a description. **Global shortcuts** work while the app is in the background: `⌘⌥P` / `Ctrl+Alt+P` play/pause, `⌘⌥→` / `Ctrl+Alt+→` next station, `⌘⌥←` / `Ctrl+Alt+←` previous station, `⌘⌥Y` / `Ctrl+Alt+Y` show the window.
 - **In-app shortcuts**: `Space` play/pause, `←/→` previous or next station, `↑/↓` volume, `M` mute, `Shift+M` mini player.
 
-**Focus**
+</details>
+
+<details>
+<summary>Focus timer and ambient sounds</summary>
+
 - **Focus timer (Pomodoro)** with adjustable focus and break lengths; music can be lowered or paused during breaks.
 - **Ambient sounds** mixed over the music: rain, ocean, fireplace, keyboard, café and brown noise. See [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md).
 
-**Connected**
+</details>
+
+<details>
+<summary>Discord and Last.fm</summary>
+
 - **Discord status** shows what you're listening to.
 - **Last.fm scrobbling** for radio tracks; liked tracks are loved on Last.fm too.
 
-**Yours**
+</details>
+
+<details>
+<summary>Appearance, backups and updates</summary>
+
 - **Light, dark or system theme**, and **English or Persian** with a full right-to-left layout and Persian digits.
 - **Backup**: export your stations, favorites, liked tracks, history and settings to a file, and restore them on another computer.
 - **Automatic updates** from GitHub Releases.
 
-| Dark mode | Persian UI |
-|---|---|
-| ![Dark](docs/screenshot-dark.png) | ![Persian](docs/screenshot-fa.png) |
-
-![Mini player](docs/screenshot-mini.png)
+</details>
 
 ## Build from source
 
 Requirements: [Node.js 22+](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
 ```bash
-npm install
+npm ci
 npm run tauri dev      # run the desktop app with hot reload
 npm run tauri build    # build an installer for the current OS
 ```
@@ -233,9 +265,9 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ## ‏فارسی
 
-<div dir="rtl">
+‏**YoRHa FM** برای شنیدن رادیو و پادکست و تماشای تلویزیون زنده در ویندوز، مک و لینوکس است. از بخش کشورها ایستگاه‌های ایران را پیدا کنید یا نشانی پخش دلخواهتان را اضافه کنید. با `Shift+M` پخش‌کنندهٔ کوچک را باز کنید.
 
-‏**YoRHa FM** رادیویی برای وقت کدنویسی است: ایستگاه‌های رادیویی و پخش زندهٔ یوتیوب را پخش می‌کند، اطلاعات آهنگ را نشان می‌دهد و در منوبار کنار شما می‌ماند. نسخهٔ ویندوز، مک و لینوکس دارد و رابطش کاملاً فارسی است.
+‏[نمای فارسی برنامه](docs/screenshots/persian.webp) · [پخش‌کنندهٔ کوچک](docs/screenshots/mini.webp)
 
 ### ‏دریافت
 
