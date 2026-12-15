@@ -1,6 +1,8 @@
 mod cast;
 mod discord;
 mod epg;
+mod playlist;
+mod podcast;
 mod files;
 mod icy;
 mod lastfm;
@@ -115,6 +117,12 @@ pub fn run() {
             stream_proxy::stream_proxy_port,
             taskbar::taskbar_update,
             epg::epg_programmes,
+            playlist::tv_playlist,
+            playlist::tv_parse,
+            playlist::tv_forget,
+            playlist::tv_check,
+            playlist::tv_check_cancel,
+            podcast::podcast_feed,
             cast::cast_discover,
             cast::cast_play,
             cast::cast_stop,

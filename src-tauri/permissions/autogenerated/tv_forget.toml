@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tv-forget"
+description = "Enables the tv_forget command without any pre-configured scope."
+commands.allow = ["tv_forget"]
+
+[[permission]]
+identifier = "deny-tv-forget"
+description = "Denies the tv_forget command without any pre-configured scope."
+commands.deny = ["tv_forget"]

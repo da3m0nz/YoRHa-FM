@@ -167,6 +167,14 @@ async function download(url: string): Promise<string> {
   return text;
 }
 
+/** In the app, playlists are downloaded, kept and read in Rust (playlist.rs), off the page. */
+async function parseInApp(cmd: "tv_playlist" | "tv_parse", args: Record<string, unknown>, source: string): Promise<Channel[]> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  const { channels, epg } = await invoke<{ channels: Omit<Channel, "source" | "epg">[]; epg: string[] }>(cmd, args);
+  const shared = epg.length ? epg : undefined;
+  return channels.map((c) => ({ ...c, source, epg: shared }));
+}
+
 /**
  * A playlist's channels. Kept for 12 hours (playlists are several MB), and the
  * last good copy is used when the network is down.
@@ -178,7 +186,20 @@ export async function loadPlaylist(p: Playlist, force = false): Promise<Channel[
   // Files the user opened live only in the cache.
   if (p.url.startsWith("local:")) {
     if (!cached) throw new Error("playlist file is missing");
-    return parseM3U(await cached.text(), p.id);
+    const text = await cached.text();
+    return isTauri ? parseInApp("tv_parse", { text }, p.id) : parseM3U(text, p.id);
+  }
+  if (isTauri) {
+    try {
+      const list = await parseInApp("tv_playlist", { url: p.url, force }, p.id);
+      // Rust keeps its own copy now; the page's copy from earlier versions isn't needed.
+      if (cached) void cache?.delete(key);
+      return list;
+    } catch (e) {
+      // A copy saved by an earlier version, if there is one.
+      if (cached) return parseInApp("tv_parse", { text: await cached.text() }, p.id);
+      throw e;
+    }
   }
   const age = cached ? Date.now() - Number(cached.headers.get("x-saved") ?? 0) : Infinity;
   if (cached && !force && age < MAX_AGE_MS) return parseM3U(await cached.text(), p.id);
@@ -204,6 +225,7 @@ export async function savePlaylistFile(id: string, text: string) {
 }
 
 export async function forgetPlaylist(p: Playlist) {
+  if (isTauri && !p.url.startsWith("local:")) void import("@tauri-apps/api/core").then(({ invoke }) => invoke("tv_forget", { url: p.url })).catch(() => {});
   const cache = typeof caches !== "undefined" ? await caches.open(CACHE).catch(() => null) : null;
   await cache?.delete(`https://yorha.local/tv/${encodeURIComponent(p.url)}`);
 }

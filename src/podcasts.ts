@@ -58,6 +58,11 @@ const plain = (html: string) => new DOMParser().parseFromString(html, "text/html
 
 /** A show's details and episodes, newest first, from its RSS feed. */
 export async function loadFeed(feedUrl: string): Promise<{ podcast: Podcast; episodes: Episode[] }> {
+  // In the app, the feed is downloaded and read in Rust (podcast.rs): long-running shows have feeds of many MB.
+  if (isTauri) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<{ podcast: Podcast; episodes: Episode[] }>("podcast_feed", { url: feedUrl });
+  }
   const res = await get(feedUrl);
   const doc = new DOMParser().parseFromString(await res.text(), "text/xml");
   const channel = doc.querySelector("channel");
