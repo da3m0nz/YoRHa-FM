@@ -12,7 +12,7 @@ const TTL = 12 * 3600 * 1000;
 const TIMEOUT = 8000;
 const CONCURRENCY = 6;
 
-let health: Health = (() => {
+const health: Health = (() => {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Health;
     const now = Date.now();
@@ -41,7 +41,7 @@ export const channelOk = (url: string): boolean | undefined => health[url]?.ok;
 /** Playback tells us too: a channel that plays works; one that fails doesn't. */
 export function markChannel(url: string, ok: boolean) {
   if (health[url]?.ok === ok) return;
-  health = { ...health, [url]: { ok, t: Date.now() } };
+  health[url] = { ok, t: Date.now() };
   changed();
 }
 
@@ -76,16 +76,35 @@ export async function checkChannels(
   onProgress: (done: number, total: number) => void,
   cancelled: () => boolean,
 ) {
-  let next = 0;
   let done = 0;
+  const record = (url: string, ok: boolean) => {
+    health[url] = { ok, t: Date.now() };
+    done++;
+    onProgress(done, list.length);
+    changed();
+  };
+  // In the app, the checks run in Rust (playlist.rs), a dozen at a time, off the page.
+  if (isTauri) {
+    const { invoke, Channel } = await import("@tauri-apps/api/core");
+    const results = new Channel<{ url: string; ok: boolean }>();
+    results.onmessage = (r) => !cancelled() && record(r.url, r.ok);
+    const watch = window.setInterval(() => {
+      if (!cancelled()) return;
+      window.clearInterval(watch);
+      void invoke("tv_check_cancel");
+    }, 250);
+    try {
+      await invoke("tv_check", { channels: list.map(({ url, userAgent, referrer }) => ({ url, userAgent, referrer })), onResult: results });
+    } finally {
+      window.clearInterval(watch);
+    }
+    return;
+  }
+  let next = 0;
   const worker = async () => {
     while (next < list.length && !cancelled()) {
       const ch = list[next++];
-      const ok = await check(ch.url, ch.userAgent, ch.referrer);
-      health = { ...health, [ch.url]: { ok, t: Date.now() } };
-      done++;
-      onProgress(done, list.length);
-      changed();
+      record(ch.url, await check(ch.url, ch.userAgent, ch.referrer));
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
