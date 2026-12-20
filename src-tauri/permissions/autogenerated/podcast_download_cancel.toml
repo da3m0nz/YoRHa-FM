@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-podcast-download-cancel"
+description = "Enables the podcast_download_cancel command without any pre-configured scope."
+commands.allow = ["podcast_download_cancel"]
+
+[[permission]]
+identifier = "deny-podcast-download-cancel"
+description = "Denies the podcast_download_cancel command without any pre-configured scope."
+commands.deny = ["podcast_download_cancel"]

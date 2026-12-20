@@ -12,6 +12,7 @@ import { isTauri } from "../platform";
 import { Menu } from "@base-ui/react/menu";
 import type { Programme } from "../useEpg";
 import { Visualizer } from "./Visualizer";
+import { RecordButton } from "./Recording";
 import { soundEngine } from "../sound";
 import { SubtitlesMenu, type SubtitleStyle } from "./Subtitles";
 import { fmtTime, useProgress } from "../useProgress";
@@ -56,6 +57,8 @@ interface Props {
   /** Player size from the splitter: 1 is the default. */
   scale?: number;
   onShare: () => void;
+  /** Radio: record the stream to a file. */
+  record?: { recording: boolean; onToggle: () => void };
   /** Rendered between the volume control and the like / more buttons. */
   quick?: React.ReactNode;
 }
@@ -274,6 +277,7 @@ export function NowPlaying(p: Props) {
               {num(p.np.listeners.toLocaleString(lang === "fa" ? "fa-IR" : "en-US"))} {t("listeners")}
             </span>
           )}
+          {p.record && <RecordButton recording={p.record.recording} onToggle={p.record.onToggle} />}
           {isTauri && p.cast && <CastMenu canCast={p.cast.canCast} onCast={p.cast.onCast} onAirPlay={p.cast.onAirPlay} />}
           {s.tv && p.epg && p.epg.upcoming.length > 0 && <GuideMenu upcoming={p.epg.upcoming} now={p.epg.now} />}
           {s.tv && p.showVideo && p.subtitleStyle && p.onSubtitleStyle && <SubtitlesMenu style={p.subtitleStyle} onStyle={p.onSubtitleStyle} className={iconButton} />}

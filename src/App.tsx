@@ -76,7 +76,9 @@ import { useProgress } from "./useProgress";
 import { checkForUpdate } from "./updater";
 import { isTauri } from "./platform";
 import { SleepTimer } from "./components/SleepTimer";
-import { prefetchQuality, type Quality } from "./quality";
+import { prefetchQuality, streamFor, type Quality } from "./quality";
+import { canRecord, useRecorder } from "./recorder";
+import { RecordingPill, SavedNotice } from "./components/Recording";
 
 type SeenTrack = Track & { station: string };
 
@@ -814,6 +816,11 @@ export default function App() {
     if (casting) stopCast();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [station?.id]);
+  const recorder = useRecorder(useCallback((e: string) => notify("YoRHa FM", `${i18n.t("recordFailed")} ${e}`), [i18n]));
+  const toggleRecord = () => {
+    if (recorder.rec) return void recorder.stop();
+    if (station && canRecord(station)) void streamFor(station, quality).then((url) => recorder.start(station, url));
+  };
   const playerProps = {
     station,
     np,
@@ -903,6 +910,7 @@ export default function App() {
           />
         )}
         <WhatsNew open={showNews && !mini} version={__APP_VERSION__} onClose={() => setSeenVersion(releaseLine(__APP_VERSION__))} />
+        {recorder.saved && <SavedNotice info={recorder.saved} onClose={recorder.dismiss} />}
         <ShareDialog input={shareInput} onClose={() => setShareInput(null)} />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
         <CountriesDialog
@@ -970,6 +978,7 @@ export default function App() {
                   onDark={(d) => setTheme(d ? "dark" : "light")}
                   onMini={toggleMini}
                   focus={<FocusPanel pomodoro={pomodoro} ambient={ambient} onAmbient={setAmbientLevel} />}
+                  recording={recorder.rec && <RecordingPill rec={recorder.rec} onStop={() => void recorder.stop()} />}
                   sleep={<SleepTimer left={sleep.left} onStart={sleep.start} onCancel={sleep.cancel} />}
                   settings={
                     <SettingsDialog
@@ -1067,6 +1076,7 @@ export default function App() {
                     onLike={toggleLike}
                     onRetry={() => station && player.play(station)}
                     onShare={() => openShare()}
+                    record={canRecord(station) || recorder.rec?.stationId === station?.id ? { recording: !!recorder.rec, onToggle: toggleRecord } : undefined}
                     quick={
                       <QuickStrip
                         favorites={favoriteStations}

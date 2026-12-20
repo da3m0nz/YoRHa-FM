@@ -28,6 +28,7 @@ import type { ReminderSetting } from "../useReminders";
 import type { Quality } from "../quality";
 import { checkForUpdate, getUpdateState, onUpdateState, type UpdateState } from "../updater";
 import { exportBackup, importBackup, resetAppData } from "../backup";
+import { reveal } from "../recorder";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { dialogBackdrop as alertBackdrop } from "./AddStationDialog";
 
@@ -661,6 +662,15 @@ export function SettingsDialog({
             <LastfmControls enabled={lastfm} onEnabled={onLastfm} />
             {isTauri && lastfm && <SwitchRow title={t("lastfmLove")} body={t("lastfmLoveBody")} checked={lastfmLove} onChange={onLastfmLove} />}
           </Section>
+          {isTauri && (
+            <Section title={t("savedFiles")} body={t("savedFilesHint")}>
+              <div className="flex flex-wrap gap-2">
+                <button className={buttonSecondary} onClick={() => void reveal()}>
+                  {t("openRecordings")}
+                </button>
+              </div>
+            </Section>
+          )}
           <BackupSettings />
           <UpdateSettings />
           <ResetSettings />

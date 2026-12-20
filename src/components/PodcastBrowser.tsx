@@ -1,6 +1,8 @@
+import { isTauri } from "../platform";
 import { useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { cn } from "../cn";
+import { DownloadButton } from "./DownloadButton";
 import { episodeProgress, loadFeed, markEpisodeDone, recentEpisodes, searchPodcasts, suggestedPodcasts, type Episode, type Podcast, type RecentEpisode } from "../podcasts";
 import { buttonPrimary, buttonSecondary } from "./AddStationDialog";
 import { CheckIcon, ChevronDownIcon, CloseIcon, PlayIcon, PlusIcon, PodcastIcon, SearchIcon, SpeakerWaveIcon } from "./Icons";
@@ -228,6 +230,7 @@ export function PodcastBrowser(p: Props) {
                       </span>
                     )}
                   </div>
+                  {isTauri && <DownloadButton pod={pod} episode={e} />}
                   <button
                     onClick={() => {
                       markEpisodeDone(e.guid, !prog?.done);

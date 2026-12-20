@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-podcast-download"
+description = "Enables the podcast_download command without any pre-configured scope."
+commands.allow = ["podcast_download"]
+
+[[permission]]
+identifier = "deny-podcast-download"
+description = "Denies the podcast_download command without any pre-configured scope."
+commands.deny = ["podcast_download"]

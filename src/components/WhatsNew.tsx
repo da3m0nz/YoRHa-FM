@@ -3,10 +3,16 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { buttonPrimary, dialogBackdrop } from "./AddStationDialog";
-import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon } from "./Icons";
+import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon, RecordIcon, DownloadIcon, PulseIcon, SparklesIcon } from "./Icons";
 
 /** The headline features of each version, shown once after updating to it. */
 const NEWS: Record<string, { icon: ReactNode; title: TKey; body: TKey }[]> = {
+  "1.6": [
+    { icon: <RecordIcon width={22} height={22} />, title: "new16_record", body: "new16_recordBody" },
+    { icon: <DownloadIcon width={22} height={22} />, title: "new16_download", body: "new16_downloadBody" },
+    { icon: <PulseIcon width={22} height={22} />, title: "new16_fast", body: "new16_fastBody" },
+    { icon: <SparklesIcon width={22} height={22} />, title: "new16_icon", body: "new16_iconBody" },
+  ],
   "1.5": [
     { icon: <TvIcon width={22} height={22} />, title: "new15_tv", body: "new15_tvBody" },
     { icon: <HeadphonesIcon width={22} height={22} />, title: "new15_podcasts", body: "new15_podcastsBody" },

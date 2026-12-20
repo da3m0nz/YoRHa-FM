@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tv-playlist"
+description = "Enables the tv_playlist command without any pre-configured scope."
+commands.allow = ["tv_playlist"]
+
+[[permission]]
+identifier = "deny-tv-playlist"
+description = "Denies the tv_playlist command without any pre-configured scope."
+commands.deny = ["tv_playlist"]

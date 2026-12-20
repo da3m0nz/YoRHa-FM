@@ -4,6 +4,7 @@ import { ytEngine } from "./youtube";
 import { tvEngine } from "./tv";
 import { streamFor, type Quality } from "./quality";
 import { episodeProgress, markEpisodeDone, setEpisodeProgress } from "./podcasts";
+import { episodeSrc } from "./downloads";
 import { DEFAULT_SOUND, needsProcessing, proxied, soundEngine, streamProxy, type SoundSettings } from "./sound";
 
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "retrying" | "error";
@@ -108,12 +109,14 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       audioRef.current = raw;
       (raw as HTMLAudioElement & { _fade?: number })._fade = 1;
       raw.volume = volumeRef.current;
-      if (raw.getAttribute("src") === station.stream) {
+      // A downloaded episode plays from the file.
+      const src = episodeSrc(station.podcast.guid, station.stream);
+      if (raw.getAttribute("src") === src) {
         void raw.play().catch(() => {});
         return;
       }
       const saved = episodeProgress(station.podcast.guid);
-      raw.src = station.stream;
+      raw.src = src;
       raw.preload = "auto";
       if (saved?.pos && !saved.done) raw.addEventListener("loadedmetadata", () => (raw.currentTime = saved.pos), { once: true });
       void raw.play().catch(() => {});

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tv-parse"
+description = "Enables the tv_parse command without any pre-configured scope."
+commands.allow = ["tv_parse"]
+
+[[permission]]
+identifier = "deny-tv-parse"
+description = "Denies the tv_parse command without any pre-configured scope."
+commands.deny = ["tv_parse"]

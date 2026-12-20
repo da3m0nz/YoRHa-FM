@@ -678,3 +678,22 @@ export const SleepIcon = (p: P) => (
     <path d="M19.5 9.5H22l-2.5 3H22" strokeWidth="1.4" />
   </svg>
 );
+
+export const RecordIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+    <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+export const StopIcon = (p: P) => (
+  <svg {...solid(p)}>
+    <path d="M17 4h-10a3 3 0 0 0 -3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3 -3v-10a3 3 0 0 0 -3 -3z" />
+  </svg>
+);
+
+export const FolderIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
+  </svg>
+);

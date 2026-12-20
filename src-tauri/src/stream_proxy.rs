@@ -58,6 +58,88 @@ fn target(request: &str) -> Option<String> {
     (url.starts_with("http://") || url.starts_with("https://")).then_some(url)
 }
 
+/// `GET /f?p=<url-encoded path>`: a file we saved (downloaded episodes).
+fn local_target(request: &str) -> Option<std::path::PathBuf> {
+    let line = request.lines().next()?;
+    let mut parts = line.split_whitespace();
+    let method = parts.next()?;
+    if method != "GET" && method != "HEAD" {
+        return None;
+    }
+    let query = parts.next()?.strip_prefix("/f?")?;
+    let encoded = query.split('&').find_map(|kv| kv.strip_prefix("p="))?;
+    let path = percent_encoding::percent_decode_str(encoded).decode_utf8().ok()?.into_owned();
+    let path = std::path::PathBuf::from(path);
+    crate::saved::is_ours(&path).then_some(path)
+}
+
+/// The requested byte range ("Range: bytes=a-b"), so the player can seek.
+fn range(request: &str, len: u64) -> Option<(u64, u64)> {
+    let value = request.lines().find_map(|l| {
+        let (k, v) = l.split_once(':')?;
+        k.trim().eq_ignore_ascii_case("range").then(|| v.trim().to_string())
+    })?;
+    let spec = value.strip_prefix("bytes=")?.split(',').next()?.trim().to_string();
+    let (a, b) = spec.split_once('-')?;
+    let (start, end) = if a.is_empty() {
+        let n: u64 = b.parse().ok()?;
+        (len.saturating_sub(n), len.checked_sub(1)?)
+    } else {
+        let start: u64 = a.parse().ok()?;
+        let end = if b.is_empty() { len.checked_sub(1)? } else { b.parse::<u64>().ok()?.min(len.checked_sub(1)?) };
+        (start, end)
+    };
+    (start <= end && end < len).then_some((start, end))
+}
+
+fn mime(path: &std::path::Path) -> &'static str {
+    match path.extension().and_then(|e| e.to_str()).map(|e| e.to_ascii_lowercase()).as_deref() {
+        Some("aac") => "audio/aac",
+        Some("ogg") | Some("opus") => "audio/ogg",
+        Some("flac") => "audio/flac",
+        Some("m4a") | Some("mp4") => "audio/mp4",
+        _ => "audio/mpeg",
+    }
+}
+
+async fn serve_file(mut socket: TcpStream, request: &str, path: &std::path::Path) -> std::io::Result<()> {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut file) = std::fs::File::open(path) else {
+        socket.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
+        return Ok(());
+    };
+    let len = file.metadata()?.len();
+    let partial = range(request, len);
+    let (start, end) = partial.unwrap_or((0, len.saturating_sub(1)));
+    let count = if len == 0 { 0 } else { end - start + 1 };
+    let status = if partial.is_some() { "206 Partial Content" } else { "200 OK" };
+    let mut header = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {}\r\nContent-Length: {count}\r\nAccept-Ranges: bytes\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n",
+        mime(path)
+    );
+    if partial.is_some() {
+        header.push_str(&format!("Content-Range: bytes {start}-{end}/{len}\r\n"));
+    }
+    header.push_str("\r\n");
+    socket.write_all(header.as_bytes()).await?;
+    if request.starts_with("HEAD") {
+        return Ok(());
+    }
+    file.seek(SeekFrom::Start(start))?;
+    let mut left = count;
+    let mut buf = vec![0u8; 256 * 1024];
+    while left > 0 {
+        let want = left.min(buf.len() as u64) as usize;
+        let n = file.read(&mut buf[..want])?;
+        if n == 0 {
+            break;
+        }
+        socket.write_all(&buf[..n]).await?;
+        left -= n as u64;
+    }
+    Ok(())
+}
+
 async fn serve(mut socket: TcpStream, client: reqwest::Client) -> std::io::Result<()> {
     // Read the request head (small; nothing else is accepted).
     let mut head = Vec::with_capacity(1024);
@@ -75,6 +157,9 @@ async fn serve(mut socket: TcpStream, client: reqwest::Client) -> std::io::Resul
             .write_all(b"HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: *\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
             .await?;
         return Ok(());
+    }
+    if let Some(path) = local_target(&request) {
+        return serve_file(socket, &request, &path).await;
     }
     let Some(url) = target(&request) else {
         socket.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await?;
@@ -116,7 +201,18 @@ async fn serve(mut socket: TcpStream, client: reqwest::Client) -> std::io::Resul
 
 #[cfg(test)]
 mod tests {
-    use super::{start, stream_proxy_port, target};
+    use super::{range, start, stream_proxy_port, target};
+
+    #[test]
+    fn reads_ranges() {
+        let r = |h: &str| range(&format!("GET /f HTTP/1.1\r\n{h}\r\n\r\n"), 1000);
+        assert_eq!(r("Range: bytes=0-"), Some((0, 999)));
+        assert_eq!(r("range: bytes=100-199"), Some((100, 199)));
+        assert_eq!(r("Range: bytes=-100"), Some((900, 999)));
+        assert_eq!(r("Range: bytes=990-5000"), Some((990, 999)));
+        assert_eq!(r("Range: bytes=2000-"), None);
+        assert_eq!(r("Accept: */*"), None);
+    }
     use std::io::{Read, Write};
 
     #[test]
