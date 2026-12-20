@@ -157,3 +157,6 @@ class SoundEngine {
 }
 
 export const soundEngine = new SoundEngine();
+
+/** The proxy's port if it's already known (for code that can't wait). */
+export const proxyPortNow = () => proxyPort ?? null;

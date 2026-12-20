@@ -14,6 +14,8 @@ interface Props {
   onMini: () => void;
   focus?: ReactNode;
   sleep?: ReactNode;
+  /** The recording in progress. */
+  recording?: ReactNode;
   settings?: ReactNode;
   /** A short personal hello, shown at the start of the bar. */
   greeting?: string;
@@ -22,7 +24,7 @@ interface Props {
 const winButton =
   "inline-flex h-8 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
 
-export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, settings, greeting }: Props) {
+export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, recording, settings, greeting }: Props) {
   const { t } = useI18n();
   const winAction = (fn: "minimize" | "toggleMaximize" | "close") => async () => {
     const w = await appWindow();
@@ -43,6 +45,7 @@ export function TopBar({ lang, onLang, dark, onDark, onMini, focus, sleep, setti
           {greeting}
         </span>
       )}
+      {recording}
       {sleep}
       {focus}
       <ThemeToggle dark={dark} onChange={onDark} />

@@ -3,6 +3,7 @@ mod discord;
 mod epg;
 mod playlist;
 mod podcast;
+mod saved;
 mod files;
 mod icy;
 mod lastfm;
@@ -123,6 +124,15 @@ pub fn run() {
             playlist::tv_check,
             playlist::tv_check_cancel,
             podcast::podcast_feed,
+            saved::record_start,
+            saved::record_stop,
+            saved::record_status,
+            saved::podcast_download,
+            saved::podcast_download_cancel,
+            saved::media_exists,
+            saved::media_delete,
+            saved::media_reveal,
+            saved::media_folder,
             cast::cast_discover,
             cast::cast_play,
             cast::cast_stop,
@@ -151,6 +161,7 @@ pub fn run() {
             app.manage(lastfm::load(app.handle()));
             startup::refresh_login_item(app.handle());
             volume_mixer::start();
+            saved::init(app.handle());
             stream_proxy::start();
             taskbar::install(app.handle());
             Ok(())
