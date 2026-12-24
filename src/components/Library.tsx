@@ -445,7 +445,7 @@ export function Library(p: Props) {
             )}
             {p.browse && p.view === "grid" ? (
               <>
-                <nav aria-label={t("moods")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                <nav aria-label={t("moods")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                   {MOODS.filter((m) => p.stations.some((s) => s.moods.includes(m))).map((m) => (
                     <button
                       key={m}
