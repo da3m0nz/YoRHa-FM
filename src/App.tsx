@@ -67,7 +67,7 @@ import type { CardInput } from "./shareCard";
 import { formatCombo } from "./shortcuts";
 import { MOOD_ICONS } from "./components/Sidebar";
 import { Flag } from "./components/Flag";
-import { CloseIcon, GearIcon, GlobeIcon, LanguagesIcon, MiniIcon, NextIcon, PlayIcon, PlusIcon, PrevIcon, SleepIcon, SunIcon } from "./components/Icons";
+import { CloseIcon, GearIcon, LanguagesIcon, MiniIcon, NextIcon, PlayIcon, PlusIcon, PrevIcon, SleepIcon, SunIcon } from "./components/Icons";
 import { useListeningStats } from "./useListeningStats";
 import { StatsPanel } from "./components/StatsPanel";
 import { useLyrics } from "./useLyrics";
@@ -744,7 +744,7 @@ export default function App() {
       { id: "a-theme", group: "action", label: t("actionTheme"), icon: <SunIcon width={16} height={16} />, run: () => transitionTheme(() => setTheme(dark ? "light" : "dark")) },
       { id: "a-lang", group: "action", label: t("actionLanguage"), keywords: "language زبان english فارسی", icon: <LanguagesIcon width={16} height={16} />, run: () => transitionLanguage(() => setLang(lang === "en" ? "fa" : "en")) },
       { id: "a-add", group: "action", label: t("addStation"), icon: <PlusIcon width={16} height={16} />, run: () => setAddOpen(true) },
-      { id: "a-countries", group: "action", label: t("allCountries"), icon: <GlobeIcon width={16} height={16} />, run: () => setCountriesOpen(true) },
+      { id: "a-countries", group: "action", label: t("allCountries"), icon: <Flag code="world" />, run: () => setCountriesOpen(true) },
       { id: "a-settings", group: "action", label: t("actionSettings"), icon: <GearIcon width={16} height={16} />, run: () => setSettingsOpen(true) },
       ...(station ? [{ id: "a-close", group: "action", label: t("closeStation"), icon: <CloseIcon width={14} height={14} />, run: closeStation }] : []),
     ];
@@ -754,7 +754,7 @@ export default function App() {
       group: "country",
       label: countryLabel(c, lang, t),
       keywords: `${c} ${countryDisplayName(c, "en")}`,
-      icon: <Flag code={c} className="w-[19px]" />,
+      icon: <Flag code={c} />,
       run: () => go(`country:${c}`),
     }));
     const stations: PaletteItem[] = allStations.map((st) => ({

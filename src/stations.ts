@@ -1,4 +1,6 @@
-export type Mood = "coding" | "focus" | "lofi" | "jazz" | "classical" | "instrumental" | "medieval" | "hiphop" | "synthwave" | "ambient" | "noise" | "eclectic";
+export type Mood =
+  | "coding" | "focus" | "lofi" | "jazz" | "classical" | "instrumental" | "medieval" | "hiphop" | "synthwave" | "ambient" | "noise" | "eclectic"
+  | "electronic" | "game" | "postrock" | "soul" | "rock" | "world" | "persian" | "fallout" | "interstellar" | "scenes";
 
 export type MetaSource =
   | { type: "azuracast"; url: string }
@@ -136,7 +138,7 @@ export const STATIONS: Station[] = [
   soma("groovesalad", "Groove Salad", "Ambient & downtempo beats and grooves", ["focus", "ambient"], "#2f8f62", "GS"),
   soma("defcon", "DEF CON Radio", "Music for hacking", ["coding", "focus", "synthwave"], "#c8423a", "DC"),
   soma("fluid", "Fluid", "Instrumental hip-hop & future soul", ["lofi", "focus"], "#3f74c9", "FL"),
-  soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient"], "#5458c0", "DS"),
+  soma("deepspaceone", "Deep Space One", "Deep ambient electronic & space music", ["ambient", "interstellar"], "#5458c0", "DS"),
   soma("dronezone", "Drone Zone", "Atmospheric textures with minimal beats", ["ambient", "focus"], "#33739a", "DZ"),
   soma("sonicuniverse", "Sonic Universe", "Eclectic, modern takes on jazz", ["jazz", "focus"], "#3d6fa8", "SU"),
   soma("bossa", "Bossa Beyond", "Laid-back bossa nova, samba and jazz", ["jazz", "lofi"], "#c08a3a", "BB"),
@@ -191,12 +193,62 @@ export const STATIONS: Station[] = [
   // Hip-hop
   directory("ilove-rap", "US Rap & Hip-Hop", "I Love Radio", "US-only rap and hip-hop, non-stop", ["hiphop"], "https://ilm.stream12.radiohost.de/ilm_iloveusonlyrapradio_mp3-192", "https://www.iloveradio.de/", "#b33a3a", "HH"),
   directory("ilove-chillhop", "I Love Chillhop", "I Love Radio", "Laid-back chillhop beats", ["hiphop", "lofi", "coding"], "https://ilm.stream12.radiohost.de/ilm_ilovechillhop_mp3-192", "https://www.iloveradio.de/", "#3a7bb3", "CH"),
-  directory("wefunk", "WEFUNK Radio", "WEFUNK", "Hip-hop and funk since 1996", ["hiphop", "eclectic"], "https://s-09.wefunkradio.com:8443/wefunk64.mp3", "https://www.wefunkradio.com/", "#c9772f", "WF"),
+  directory("wefunk", "WEFUNK Radio", "WEFUNK", "Hip-hop and funk since 1996", ["hiphop", "soul", "eclectic"], "https://s-09.wefunkradio.com:8443/wefunk64.mp3", "https://www.wefunkradio.com/", "#c9772f", "WF"),
   // Noise & nature
   directory("brown-noise", "Brown Noise Radio", "Internet Radio", "Steady brown noise for focus", ["noise", "focus"], "https://uk1.internet-radio.com/proxy/brownnoise?mp=/stream;", "https://www.internet-radio.com/", "#6b4f3a", "BN"),
   directory("mynoise-nature", "Pure Nature", "myNoise", "Natural soundscapes without music", ["noise", "ambient"], "https://purenature-mynoise.radioca.st/stream", "https://mynoise.net/", "#3f7a4f", "PN"),
   directory("mynoise-zen", "Zen Garden", "myNoise", "Water, wind and gentle chimes", ["noise", "ambient"], "https://zengarden-mynoise.radioca.st/stream", "https://mynoise.net/", "#4f7a6d", "ZG"),
   directory("nature-rain", "Rain", "Nature Radio", "Rainfall, all day", ["noise", "ambient"], "https://maggie.torontocast.com:2020/stream/natureradiorain", "https://natureradio.org/", "#3d5a80", "RN"),
+  // Electronic
+  soma("beatblender", "Beat Blender", "Late-night deep house and downtempo", ["electronic", "focus"], "#3b5fb0", "BB"),
+  soma("thetrip", "The Trip", "Progressive house and trance", ["electronic"], "#7a3fb0", "TT"),
+  soma("dubstep", "Dub Step Beyond", "Dubstep, dub and deep bass", ["electronic"], "#2f6b5a", "DB"),
+  // Video game music
+  youtube("gamechops-lounge", "h3AMUun9tHk", "Video Game Study Lounge", "GameChops · YouTube", "Lofi and game music for study", ["game", "lofi", "coding"], "#5b4fc4", "GC"),
+  youtube("radio-cutman", "HHNtPX5HMvk", "Radio Cutman", "Dj Cutman · YouTube", "Video game lofi and chill beats", ["game", "lofi"], "#3f8a6b", "RC"),
+  youtube("vivivgm", "3Me11mlM7W4", "Video Game Music Radio", "ViviVGM · YouTube", "Game soundtracks for study and work", ["game"], "#c04f6b", "VG"),
+  directory("zelerk-chiptune", "24/7 Chiptune Radio", "Zelerk", "Chiptune around the clock", ["game", "electronic"], "https://radio.zelerk.com/listen/chiptune/stream.mp3", "https://radio.zelerk.com/", "#2f9a8a", "8B"),
+  directory("chiptune-adventures", "Chiptune Adventures", "PixelNatureWave", "Retro lofi chiptune and 16-bit", ["game", "lofi"], "https://a5.asurahosting.com:8150/radio.mp3", "https://a5.asurahosting.com/public/pixelnaturewave__chiptune_adventures_radio", "#4f7ac4", "CA"),
+  directory("shmup-radio", "Shoot 'em Up Radio", "shmupradio.com", "Arcade shooter soundtracks (320k)", ["game"], "https://stream.shmupradio.com/320", "https://shmupradio.com/", "#b0472f", "SU"),
+  directory("gameoverse", "Gameoverse Radio", "Gameoverse", "Game and anime soundtracks (320k)", ["game"], "https://radio.gameoverse.com/listen/gameoverse_radio/radio.mp3", "https://www.gameoverse.com/radio/", "#6b4fa8", "GV"),
+  // Post-rock
+  soma("n5md", "n5MD Radio", "Ambient, modern composition and post-rock", ["postrock", "ambient", "focus"], "#4a5a6b", "N5"),
+  soma("digitalis", "Digitalis", "Digitally touched analog rock, calm", ["postrock", "rock"], "#5a6f8a", "DG"),
+  // Soul & funk
+  soma("7soul", "Seven Inch Soul", "Vintage soul from original 45s", ["soul"], "#b0602f", "7S"),
+  // Rock & metal
+  soma("metal", "Metal Detector", "From doom to prog, thrash to post", ["rock"], "#3a3a3a", "MD"),
+  soma("seventies", "Left Coast 70s", "Mellow album rock from the Seventies", ["rock"], "#c0802f", "70"),
+  soma("u80s", "Underground 80s", "Early 80s UK synthpop and new wave", ["rock", "synthwave"], "#a0408a", "80"),
+  soma("indiepop", "Indie Pop Rocks!", "New and classic indie pop", ["rock"], "#d0583f", "IP"),
+  // World
+  soma("thistle", "ThistleRadio", "Celtic roots and branches", ["world", "medieval"], "#3f7a4a", "TR"),
+  soma("suburbsofgoa", "Suburbs of Goa", "Desi-influenced Asian world beats", ["world"], "#c0603a", "SG"),
+  soma("reggae", "Heavyweight Reggae", "Reggae, ska and rocksteady", ["world"], "#3f8a3f", "HR"),
+  soma("tikitime", "Tiki Time", "Classic tiki and vintage island rhythms", ["world", "fallout"], "#2f8a8a", "TK"),
+  // Persian
+  youtube("persian-instrumental", "ApOp8Rt_u-I", "Persian Instrumental", "Persian Focus Temple · YouTube", "Persian instrumental music for deep work", ["persian", "focus"], "#2f6b8a", "PI"),
+  youtube("persian-trance", "I7wtna_yK78", "Persian Sufi Trance", "Persian Focus Temple · YouTube", "Slow Persian sounds for focus and calm", ["persian"], "#8a5a2f", "PT"),
+  // Fallout: 1930s–60s American radio
+  youtube("old-world-radio", "-e0ckCDh2sE", "Old World Radio", "Old World Radio 2 · YouTube", "Wasteland radio: 1940s and 50s classics", ["fallout"], "#6b7a2f", "OW"),
+  youtube("oldies-another-room", "qrZL7xdgQvk", "Oldies in Another Room", "Nemo's Dreamscapes · YouTube", "Old records in the next room, and rain", ["fallout", "scenes"], "#7a6a4a", "OR"),
+  youtube("vintage-evening-jazz", "AZRWixZJr-Y", "Vintage Evening Radio", "The Vintage Dreamers · YouTube", "1930s and 40s swing on vinyl", ["fallout", "jazz"], "#8a5a3a", "VE"),
+  youtube("vintage-noir-jazz", "X6uPtUNOrPs", "Vintage Noir Jazz", "The Sunday Parlor · YouTube", "Slow 1940s jazz and vinyl crackle", ["fallout", "jazz"], "#4a3a2f", "VN"),
+  soma("illstreet", "Illinois Street Lounge", "Bachelor pad, exotica and vintage music of tomorrow", ["fallout", "jazz"], "#a07a3a", "IL"),
+  // Interstellar
+  soma("spacestation", "Space Station Soma", "Spaced-out ambient and mid-tempo electronica", ["interstellar", "electronic"], "#3a4a8a", "SS"),
+  soma("missioncontrol", "Mission Control", "Ambient music with real NASA mission audio", ["interstellar", "ambient"], "#2f3f6b", "MC"),
+  soma("synphaera", "Synphaera Radio", "Modern space and ambient electronic", ["interstellar", "ambient", "focus"], "#4a3f7a", "SY"),
+  youtube("interstellar-suite", "TGysUwc_LEc", "Interstellar Suite", "View Escape · YouTube", "Deep-space ambient from a quiet cabin", ["interstellar", "scenes"], "#1f2f4a", "IS"),
+  youtube("lost-in-deep-space", "Qtb20K6noho", "Lost in Deep Space", "View Escape · YouTube", "A slow journey through outer space", ["interstellar"], "#2a2f5a", "DS"),
+  youtube("deep-space-suite", "ztIFFJnV0Lg", "Deep Space Suite", "View Escape · YouTube", "The hum of a starship in flight", ["interstellar", "scenes", "noise"], "#3a3f4f", "SH"),
+  // Scenes: immersive places
+  youtube("apocalypse-blizzard", "xkp2AOvxZ5c", "Apocalypse Blizzard", "Fantasy Ambience · YouTube", "Locked inside in a blizzard, emergency radio on", ["scenes", "fallout"], "#4a5560", "AB"),
+  youtube("blizzard-fireplace", "orGNLuCHNtQ", "Blizzard & Fireplace", "Rainy Guy · YouTube", "Howling wind outside, a fire inside", ["scenes", "noise"], "#8a4f2f", "BF"),
+  youtube("cyberpunk-rain", "WckzeouU2zY", "Neon City Rain", "Lofi Ambient · YouTube", "Heavy rain on a cyberpunk balcony", ["scenes", "lofi"], "#5a2f8a", "NC"),
+  youtube("tokyo-rain-90s", "J6G-B1DoDAU", "Tokyo, 1990s, Raining", "The Last Cassette · YouTube", "Midnight rain and quiet lofi", ["scenes", "lofi"], "#2f5a7a", "TY"),
+  youtube("polar-station", "BNjSqI8FKTk", "Dark Station: Polar Rift", "Ambient Outpost · YouTube", "A winter sci-fi outpost at night", ["scenes", "interstellar"], "#3a5a6b", "PR"),
+  youtube("containment", "2T0bV1E6zxA", "Containment", "Ambient Outpost · YouTube", "Dark winter ambient", ["scenes", "ambient"], "#2f3a3f", "CT"),
   youtube("claude-fm", "tRsQsTMvPNg", "Claude FM", "YouTube", "Music for coding with Claude", ["coding", "focus", "lofi"], "#c4623f", "C"),
   youtube("lofi-girl", "rFZHOHl-L8A", "Lofi Girl", "YouTube", "lofi hip hop radio, beats to relax/study to", ["lofi", "focus"], "#a0663c", "LG"),
   youtube("lofi-girl-synth", "4xDzrJKXOOY", "Synthwave Radio", "Lofi Girl · YouTube", "Synthwave beats to chill/game to", ["synthwave"], "#7b4fb8", "SR"),
@@ -214,7 +266,10 @@ export const STATIONS: Station[] = [
   youtube("classical-piano", "y6TZHLAzg5o", "Classical Piano & Fireplace", "Odd Eagle · YouTube", "Mozart, Chopin, Beethoven, Bach", ["classical", "focus"], "#7a5a2e", "CP"),
 ];
 
-export const MOODS: Mood[] = ["coding", "focus", "lofi", "jazz", "classical", "instrumental", "medieval", "hiphop", "synthwave", "ambient", "noise", "eclectic"];
+export const MOODS: Mood[] = [
+  "coding", "focus", "lofi", "jazz", "classical", "instrumental", "medieval", "hiphop", "synthwave", "ambient", "noise", "eclectic",
+  "electronic", "game", "postrock", "soul", "rock", "world", "persian", "fallout", "interstellar", "scenes",
+];
 
 const YT_PATTERNS = [
   /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,

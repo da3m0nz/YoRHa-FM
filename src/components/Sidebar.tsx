@@ -7,7 +7,7 @@ import { AppName } from "./AppName";
 import { moodKey, useI18n } from "../i18n";
 import { cn } from "../cn";
 import { isMac } from "../platform";
-import { CastleIcon, CloseIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, TvIcon, PodcastIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
+import { BoltIcon, DiscIcon, GamepadIcon, MountainIcon, PickIcon, PlanetIcon, RadioactiveIcon, SetarIcon, WindowIcon, CastleIcon, CloseIcon, CodeIcon, GlobeIcon, GuitarIcon, ViolinIcon, HeadphonesIcon, LeafIcon, SaxIcon, CloudIcon, CoffeeIcon, VideoIcon, TvIcon, PodcastIcon, AntennaIcon, FocusIcon, PlusIcon, RadioIcon, SearchIcon, ShuffleIcon, StarIcon, SunsetIcon } from "./Icons";
 
 export type Filter = "all" | "radio" | "video" | "tv" | "podcasts" | "favorites" | Mood | `country:${string}`;
 
@@ -24,6 +24,16 @@ export const MOOD_ICONS: Record<Mood, ReactNode> = {
   synthwave: <SunsetIcon />,
   ambient: <CloudIcon />,
   eclectic: <ShuffleIcon />,
+  electronic: <BoltIcon />,
+  game: <GamepadIcon />,
+  postrock: <MountainIcon />,
+  soul: <DiscIcon />,
+  rock: <PickIcon />,
+  world: <GlobeIcon />,
+  persian: <SetarIcon />,
+  fallout: <RadioactiveIcon />,
+  interstellar: <PlanetIcon />,
+  scenes: <WindowIcon />,
 };
 
 interface Props {
@@ -129,7 +139,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
                     : "text-stone-700 hover:bg-white/45 dark:text-stone-300 dark:hover:bg-white/5",
                 )}
               >
-                <Flag code={c} className="w-[19px]" />
+                <Flag code={c} />
                 <span className="truncate">{countryLabel(c, lang, t)}</span>
               </button>
               <button
@@ -145,7 +155,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
               </button>
             </li>
           ))}
-          <Item active={false} icon={<GlobeIcon width={19} height={19} />} label={t("allCountries")} onClick={onAllCountries} />
+          <Item active={false} icon={<Flag code="world" />} label={t("allCountries")} onClick={onAllCountries} />
         </ul>
         <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("moods")}</h2>
         <ul className="flex flex-col gap-0.5">

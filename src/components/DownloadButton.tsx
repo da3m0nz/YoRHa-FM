@@ -1,7 +1,8 @@
 import { Menu } from "@base-ui/react/menu";
 import { useI18n } from "../i18n";
 import { cn } from "../cn";
-import { cancelDownload, download, downloadState, removeDownload, useDownloads } from "../downloads";
+import { useEffect } from "react";
+import { cancelDownload, download, downloadState, rememberEpisode, removeDownload, useDownloads } from "../downloads";
 import { reveal } from "../recorder";
 import type { Episode, Podcast } from "../podcasts";
 import { DownloadIcon, FolderIcon, TrashIcon } from "./Icons";
@@ -29,6 +30,10 @@ export function DownloadButton({ pod, episode }: { pod: Podcast; episode: Episod
   const { t, num } = useI18n();
   useDownloads();
   const state = downloadState(episode.guid);
+  const done = state.kind === "done";
+  useEffect(() => {
+    if (done) rememberEpisode(pod, episode);
+  }, [done, pod, episode]);
 
   if (state.kind === "active") {
     const { received, total } = state.progress;

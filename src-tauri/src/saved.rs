@@ -28,7 +28,24 @@ pub fn init(app: &AppHandle) {
         .audio_dir()
         .or_else(|_| app.path().home_dir().map(|h| h.join("Music")))
         .unwrap_or_else(|_| std::env::temp_dir());
-    let _ = ROOT.set(music.join("YoRHa FM"));
+    let root = music.join("YoRHa FM");
+    // Downloads cut off when the app last closed leave a .part file: nothing is downloading yet, so clear them.
+    let podcasts = root.join("Podcasts");
+    std::thread::spawn(move || remove_parts(&podcasts));
+    let _ = ROOT.set(root);
+}
+
+fn remove_parts(dir: &Path) {
+    let Ok(entries) = fs::read_dir(dir) else { return };
+    for e in entries.flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            remove_parts(&p);
+            let _ = fs::remove_dir(&p); // only when it's now empty
+        } else if p.extension().is_some_and(|x| x == "part") {
+            let _ = fs::remove_file(&p);
+        }
+    }
 }
 
 fn root() -> Result<PathBuf, String> {
@@ -92,6 +109,80 @@ fn client(timeout: Option<Duration>) -> Result<reqwest::Client, String> {
         b = b.timeout(t);
     }
     b.build().map_err(|e| e.to_string())
+}
+
+/// The length of an MP3 or AAC (ADTS) file in seconds, by counting its frames.
+/// A station sends a few seconds it had buffered when you connect, so a
+/// recording is often longer than the time you pressed record for.
+fn audio_seconds(path: &Path) -> Option<f64> {
+    use std::io::Read;
+    const MP3_RATES: [u32; 3] = [44_100, 48_000, 32_000];
+    const AAC_RATES: [u32; 13] = [96_000, 88_200, 64_000, 48_000, 44_100, 32_000, 24_000, 22_050, 16_000, 12_000, 11_025, 8_000, 7_350];
+    const V1_L3: [u32; 15] = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+    const V1_L2: [u32; 15] = [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384];
+    const V2: [u32; 15] = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+
+    // (frame length, samples, sample rate) of a frame starting at b, if it is one.
+    let frame = |b: &[u8]| -> Option<(usize, u32, u32)> {
+        if b[0] != 0xFF {
+            return None;
+        }
+        if b[1] & 0xF6 == 0xF0 {
+            // AAC in ADTS
+            let rate = *AAC_RATES.get(((b[2] >> 2) & 0x0F) as usize)?;
+            let len = ((b[3] as usize & 3) << 11) | ((b[4] as usize) << 3) | (b[5] as usize >> 5);
+            let blocks = (b[6] & 3) as u32 + 1;
+            return (len >= 7).then_some((len, 1024 * blocks, rate));
+        }
+        if b[1] & 0xE0 != 0xE0 {
+            return None;
+        }
+        let version = (b[1] >> 3) & 3; // 3 = MPEG-1, 2 = MPEG-2, 0 = MPEG-2.5
+        let layer = (b[1] >> 1) & 3; // 1 = Layer III, 2 = Layer II
+        let (bi, si, pad) = ((b[2] >> 4) as usize, ((b[2] >> 2) & 3) as usize, ((b[2] >> 1) & 1) as usize);
+        if version == 1 || !(layer == 1 || layer == 2) || bi == 0 || bi == 15 || si == 3 {
+            return None;
+        }
+        let rate = MP3_RATES[si] >> match version { 3 => 0, 2 => 1, _ => 2 };
+        let kbps = match (version, layer) {
+            (3, 1) => V1_L3[bi],
+            (3, _) => V1_L2[bi],
+            _ => V2[bi],
+        };
+        let (coef, samples) = if layer == 1 && version != 3 { (72, 576) } else { (144, 1152) };
+        let len = (coef * kbps * 1000 / rate) as usize + pad;
+        Some((len, samples, rate))
+    };
+
+    let mut file = File::open(path).ok()?;
+    let mut buf = vec![0u8; 1 << 20];
+    let (mut start, mut end) = (0usize, 0usize);
+    let mut seconds = 0f64;
+    let mut eof = false;
+    loop {
+        if end - start < 7 || (!eof && end - start < 8192) {
+            if eof {
+                break;
+            }
+            buf.copy_within(start..end, 0);
+            end -= start;
+            start = 0;
+            let n = file.read(&mut buf[end..]).ok()?;
+            if n == 0 {
+                eof = true;
+            }
+            end += n;
+            continue;
+        }
+        match frame(&buf[start..start + 7]) {
+            Some((len, samples, rate)) if start + len <= end || eof => {
+                seconds += samples as f64 / rate as f64;
+                start = (start + len).min(end);
+            }
+            _ => start += 1, // not a frame here (a tag, or the stream began mid-frame): look further
+        }
+    }
+    (seconds > 0.0).then_some(seconds)
 }
 
 // ---------- Recording ----------
@@ -220,8 +311,9 @@ pub async fn record_start(app: AppHandle, url: String, station: String, stamp: S
         let _ = tx.send(());
         // Ended on its own (the station went away or the disk is full): tell the app.
         if !stopped {
-            if let Some(info) = RECORDING.lock().unwrap().take().map(|r| r.info()) {
-                let _ = app.emit("recording-ended", info);
+            let info = RECORDING.lock().unwrap().take().map(|r| r.info());
+            if let Some(info) = info {
+                let _ = app.emit("recording-ended", finished(info));
             }
         }
     });
@@ -241,8 +333,15 @@ pub async fn record_stop() -> Result<Option<RecordInfo>, String> {
         let _ = tokio::time::timeout(Duration::from_secs(5), done).await;
     }
     RECORDING.lock().unwrap().take();
-    let bytes = fs::metadata(&info.path).map(|m| m.len()).unwrap_or(info.bytes);
-    Ok(Some(RecordInfo { bytes, ..info }))
+    Ok(Some(finished(info)))
+}
+
+/// The size and real length of a finished recording.
+fn finished(info: RecordInfo) -> RecordInfo {
+    let path = Path::new(&info.path);
+    let bytes = fs::metadata(path).map(|m| m.len()).unwrap_or(info.bytes);
+    let seconds = audio_seconds(path).map(|s| s.round() as u64).unwrap_or(info.seconds);
+    RecordInfo { bytes, seconds, ..info }
 }
 
 /// The recording in progress, if any.
@@ -400,6 +499,36 @@ mod tests {
         assert_eq!(safe_name("  ...  ", 80), "YoRHa FM");
         assert_eq!(safe_name("رادیو جوان", 80), "رادیو جوان");
         assert_eq!(safe_name("abcdef", 3), "abc");
+    }
+
+    #[test]
+    fn lengths() {
+        // One second of silent 128 kbps MPEG-1 Layer III at 44.1 kHz: 38.28 frames of 417/418 bytes.
+        let dir = std::env::temp_dir().join(format!("yorha-len-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mp3 = dir.join("a.mp3");
+        let mut data = b"junk".to_vec(); // the stream can start mid-frame
+        for _ in 0..383 {
+            let mut f = vec![0u8; 417];
+            f[..4].copy_from_slice(&[0xFF, 0xFB, 0x90, 0x00]);
+            data.extend(f);
+        }
+        fs::write(&mp3, &data).unwrap();
+        let s = audio_seconds(&mp3).unwrap();
+        assert!((s - 10.0).abs() < 0.1, "{s}");
+        // AAC (ADTS) at 44.1 kHz: 1024 samples per frame.
+        let aac = dir.join("a.aac");
+        let mut data = Vec::new();
+        for _ in 0..431 {
+            let len = 200usize;
+            let mut f = vec![0u8; len];
+            f[..7].copy_from_slice(&[0xFF, 0xF1, 0x50, 0x80 | ((len >> 11) as u8 & 3), (len >> 3) as u8, ((len & 7) << 5) as u8 | 0x1F, 0xFC]);
+            data.extend(f);
+        }
+        fs::write(&aac, &data).unwrap();
+        let s = audio_seconds(&aac).unwrap();
+        assert!((s - 10.0).abs() < 0.1, "{s}");
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

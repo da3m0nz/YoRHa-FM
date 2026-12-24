@@ -8,6 +8,9 @@ export interface Download {
   path: string;
   title: string;
   show: string;
+  /** Kept so the episode can be listed and played without its feed (1.6.1 and later). */
+  podcast?: Podcast;
+  episode?: Episode;
 }
 export interface Progress {
   received: number;
@@ -78,7 +81,11 @@ export function episodeSrc(guid: string, stream: string): string {
   return d && port ? `http://127.0.0.1:${port}/f?p=${encodeURIComponent(d.path)}` : stream;
 }
 
-export const downloadedGuids = () => new Set(Object.keys(saved));
+/** Downloaded episodes that can be played from the list, newest download first. */
+export const downloadedEpisodes = () =>
+  Object.values(saved)
+    .filter((d): d is Download & { podcast: Podcast; episode: Episode } => !!d.podcast && !!d.episode)
+    .reverse();
 
 export async function download(pod: Podcast, e: Episode) {
   if (!isTauri || active.has(e.guid) || saved[e.guid]) return;
@@ -95,7 +102,7 @@ export async function download(pod: Podcast, e: Episode) {
   try {
     const path = await invoke<string>("podcast_download", { id: e.guid, url: e.url, show: pod.title, title: e.title, onProgress });
     active.delete(e.guid);
-    saved = { ...saved, [e.guid]: { path, title: e.title, show: pod.title } };
+    saved = { ...saved, [e.guid]: { path, title: e.title, show: pod.title, podcast: pod, episode: e } };
     persist();
   } catch (err) {
     active.delete(e.guid);
@@ -116,5 +123,13 @@ export async function removeDownload(guid: string) {
   await invoke("media_delete", { path: d.path }).catch(() => {});
   const { [guid]: _, ...rest } = saved;
   saved = rest;
+  persist();
+}
+
+/** Downloads from 1.6.0 didn't keep the episode: add it once its show is open. */
+export function rememberEpisode(pod: Podcast, e: Episode) {
+  const d = saved[e.guid];
+  if (!d || d.episode) return;
+  saved = { ...saved, [e.guid]: { ...d, podcast: pod, episode: e } };
   persist();
 }

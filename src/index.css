@@ -75,6 +75,7 @@
   }
   ::-webkit-scrollbar {
     width: 10px;
+    height: 10px;
   }
   ::-webkit-scrollbar-thumb {
     @apply rounded-full border-2 border-solid border-transparent bg-stone-400/40 bg-clip-padding;
@@ -248,4 +249,12 @@ video::cue {
   color: var(--cue-color, #fff);
   background: var(--cue-bg, rgb(0 0 0 / 0.6));
   text-shadow: var(--cue-shadow, none);
+}
+
+/* A row that scrolls sideways without a visible bar (chips you swipe or wheel through). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

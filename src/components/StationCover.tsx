@@ -434,6 +434,42 @@ const soundBars: Motif = (r, ink, soft) => (
   </>
 );
 
+const planetRing: Motif = (r, ink, soft) => (
+  <>
+    {Array.from({ length: 18 }, (_, i) => (
+      <circle key={i} cx={r() * 100} cy={r() * 100} r={0.4 + r() * 0.9} fill={ink} opacity={0.35 + r() * 0.5} />
+    ))}
+    <circle cx={50 + r() * 6} cy={44} r="17" fill={ink} opacity="0.92" />
+    <ellipse cx={50 + r() * 2} cy={46} rx="32" ry="7" fill="none" stroke={soft} strokeWidth="2.2" transform={`rotate(${-14 - r() * 8} 50 46)`} />
+    <circle cx={22 + r() * 8} cy={76} r="4" fill={soft} opacity="0.8" />
+  </>
+);
+const atomic: Motif = (r, ink, soft) => (
+  <>
+    <circle cx="50" cy="48" r="5" fill={ink} />
+    {[0, 60, 120].map((a) => (
+      <ellipse key={a} cx="50" cy="48" rx="30" ry="10" fill="none" stroke={ink} strokeWidth="1.8" opacity="0.85" transform={`rotate(${a + r() * 6} 50 48)`} />
+    ))}
+    {[0, 1, 2].map((i) => (
+      <circle key={i} cx={20 + r() * 60} cy={20 + r() * 56} r="2.4" fill={soft} />
+    ))}
+  </>
+);
+const pixels: Motif = (r, ink, soft) => (
+  <>
+    {Array.from({ length: 7 }, (_, row) =>
+      Array.from({ length: 7 }, (_, col) => {
+        // A little invader, mirrored down the middle.
+        const shape = ["0010100", "0111110", "1101011", "1111111", "1011101", "1000001", "0100010"];
+        return shape[row][col] === "1" ? <rect key={`${row}-${col}`} x={22 + col * 8} y={20 + row * 8} width="7.4" height="7.4" fill={row === 2 && (col === 2 || col === 4) ? soft : ink} opacity="0.9" /> : null;
+      }),
+    )}
+    {Array.from({ length: 6 }, (_, i) => (
+      <rect key={`d${i}`} x={8 + r() * 84} y={82 + r() * 10} width="3" height="3" fill={soft} opacity="0.8" />
+    ))}
+  </>
+);
+
 const MOTIFS: Record<Mood | "default", Motif[]> = {
   medieval: [castle, heraldry, lute],
   instrumental: [guitarHole, soundBars, pianoKeys],
@@ -447,6 +483,16 @@ const MOTIFS: Record<Mood | "default", Motif[]> = {
   coding: [brackets, terminal, circuit],
   focus: [target, horizon, squares],
   eclectic: [bubbles, confetti, split],
+  electronic: [soundBars, neonTriangles, circuit],
+  game: [pixels, squares, neonTriangles],
+  postrock: [mountains, horizon, waves],
+  soul: [vinyl, halftone, stripes],
+  rock: [guitarHole, stripes, halftone],
+  world: [ripples, bubbles, arches],
+  persian: [arches, columns, ripples],
+  fallout: [atomic, vinyl, halftone],
+  interstellar: [planetRing, moonNight, horizon],
+  scenes: [rainyWindow, mountains, moonNight],
   default: [bubbles, confetti, split],
 };
 

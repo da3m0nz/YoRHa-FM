@@ -697,3 +697,77 @@ export const FolderIcon = (p: P) => (
     <path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2" />
   </svg>
 );
+
+export const BoltIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />
+  </svg>
+);
+
+export const GamepadIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M2 10a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v4a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4z" />
+    <path d="M6 12h4" />
+    <path d="M8 10v4" />
+    <path d="M15 11l0 .01" />
+    <path d="M18 13l0 .01" />
+  </svg>
+);
+
+export const MountainIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 20h18l-6.921 -14.612a2.3 2.3 0 0 0 -4.158 0l-6.921 14.612z" />
+    <path d="M7.5 11l2 2.5l2.5 -2.5l2 3l2.5 -2" />
+  </svg>
+);
+
+export const DiscIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+    <path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+    <path d="M7 12a5 5 0 0 1 5 -5" />
+    <path d="M12 17a5 5 0 0 0 5 -5" />
+  </svg>
+);
+
+/** A guitar pick. */
+export const PickIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 21c-3.5 -2.5 -7 -7.5 -7 -11.5c0 -3 3 -5.5 7 -5.5s7 2.5 7 5.5c0 4 -3.5 9 -7 11.5z" />
+  </svg>
+);
+
+/** A setar: round body, long neck. */
+export const SetarIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8.5 16.5a3.5 4 0 1 0 7 0a3.5 4 0 1 0 -7 0" />
+    <path d="M12 12.5v-9.5" />
+    <path d="M10.5 5h3" />
+    <path d="M10.5 8h3" />
+    <path d="M12 16.5l0 .01" />
+  </svg>
+);
+
+export const RadioactiveIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M13.5 14.6l3 5.19a9 9 0 0 0 4.5 -7.79h-6a3 3 0 0 1 -1.5 2.6" />
+    <path d="M13.5 9.4l3 -5.19a9 9 0 0 0 -9 0l3 5.19a3 3 0 0 1 3 0" />
+    <path d="M10.5 14.6l-3 5.19a9 9 0 0 1 -4.5 -7.79h6a3 3 0 0 0 1.5 2.6" />
+  </svg>
+);
+
+export const PlanetIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805" />
+    <path d="M5 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+  </svg>
+);
+
+/** A window: the view out of somewhere else. */
+export const WindowIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 3c-3.866 0 -7 3.272 -7 7v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1 -1v-10c0 -3.728 -3.134 -7 -7 -7z" />
+    <path d="M5 13l14 0" />
+    <path d="M12 3l0 18" />
+  </svg>
+);

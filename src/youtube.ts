@@ -121,7 +121,14 @@ class YouTubeEngine {
                   this.listener("playing");
                 } else if (e.data === S.BUFFERING) this.listener("buffering");
                 else if (e.data === S.PAUSED) this.listener("paused");
-                else if (e.data === S.ENDED) this.listener("ended");
+                else if (e.data === S.ENDED) {
+                  // A long video (an ambience, a mix) starts over like a station; a live stream that ends went offline.
+                  const live = this.player?.getVideoData?.()?.isLive;
+                  if (live === false) {
+                    this.player.seekTo(0, true);
+                    this.player.playVideo();
+                  } else this.listener("ended");
+                }
               },
               onError: (e: any) => this.handleError(Number(e?.data)),
             },

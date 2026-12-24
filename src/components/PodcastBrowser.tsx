@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n";
 import { cn } from "../cn";
 import { DownloadButton } from "./DownloadButton";
+import { downloadedEpisodes, useDownloads } from "../downloads";
 import { episodeProgress, loadFeed, markEpisodeDone, recentEpisodes, searchPodcasts, suggestedPodcasts, type Episode, type Podcast, type RecentEpisode } from "../podcasts";
 import { buttonPrimary, buttonSecondary } from "./AddStationDialog";
 import { CheckIcon, ChevronDownIcon, CloseIcon, PlayIcon, PlusIcon, PodcastIcon, SearchIcon, SpeakerWaveIcon } from "./Icons";
@@ -43,6 +44,7 @@ const dur = (s: number | undefined, t: (k: "podMin" | "podHourMin") => string) =
  */
 export function PodcastBrowser(p: Props) {
   const { t, lang, num } = useI18n();
+  useDownloads();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ status: "idle" | "loading" | "ready" | "error"; list: Podcast[] }>({ status: "idle", list: [] });
   const [open, setOpen] = useState<Podcast | null>(null);
@@ -250,6 +252,7 @@ export function PodcastBrowser(p: Props) {
   }
 
   const searching = query.trim().length >= 2;
+  const downloads = isTauri ? downloadedEpisodes() : [];
   const continueList = recent.filter((r) => !episodeProgress(r.episode.guid)?.done).slice(0, 8);
   const popular = lang === "fa" ? [suggested?.fa, suggested?.en] : [suggested?.en, suggested?.fa];
   const popularTitles = lang === "fa" ? [t("podPopularFa"), t("podPopularEn")] : [t("podPopularEn"), t("podPopularFa")];
@@ -323,6 +326,40 @@ export function PodcastBrowser(p: Props) {
             </Shelf>
           )}
 
+          {downloads.length > 0 && (
+            <Shelf title={t("downloadedOnly")}>
+              {downloads.map(({ podcast, episode }) => {
+                const current = episode.guid === p.currentGuid;
+                return (
+                  <li key={episode.guid} className="w-72 shrink-0 snap-start">
+                    <div className={cn("group flex items-center gap-3 rounded-2xl p-2.5 ring-1 transition-colors", current ? "bg-accent/10 ring-accent/30" : "bg-white/50 ring-stone-900/5 hover:bg-white/80 dark:bg-white/[0.05] dark:ring-white/10 dark:hover:bg-white/[0.08]")}>
+                      <button onClick={() => setOpen(podcast)} className="shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-accent" aria-label={podcast.title}>
+                        <Art p={{ ...podcast, art: episode.art ?? podcast.art }} className="w-16 rounded-lg" />
+                      </button>
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate text-xs text-stone-500 dark:text-stone-400" dir="auto">
+                          {podcast.title}
+                        </span>
+                        <span className="line-clamp-2 text-sm leading-snug font-medium" dir="auto">
+                          {episode.title}
+                        </span>
+                        {episode.duration ? <span className="text-[11px] text-stone-500 tabular-nums dark:text-stone-400">{num(dur(episode.duration, t))}</span> : null}
+                      </div>
+                      <DownloadButton pod={podcast} episode={episode} />
+                      <button
+                        onClick={() => p.onPlay(podcast, episode)}
+                        aria-label={`${t("play")}: ${episode.title}`}
+                        className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent", current ? "bg-accent text-white" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-white dark:bg-white/10 dark:text-stone-200")}
+                      >
+                        {current && p.playing ? <SpeakerWaveIcon width={15} height={15} /> : <PlayIcon width={14} height={14} />}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </Shelf>
+          )}
+
           {p.following.length > 0 && <Shelf title={t("podFollowingTitle")}>{p.following.map(card)}</Shelf>}
 
           {suggested === undefined ? (
@@ -337,7 +374,7 @@ export function PodcastBrowser(p: Props) {
             </Shelf>
           ) : suggested ? (
             popular.map((list, i) => list?.length ? <Shelf key={i} title={popularTitles[i]} note={i === 0 && !p.following.length ? t("podSuggestNote") : undefined}>{list.map(card)}</Shelf> : null)
-          ) : !p.following.length && !continueList.length ? (
+          ) : !p.following.length && !continueList.length && !downloads.length ? (
             <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
               <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-stone-900/5 text-stone-500 dark:bg-white/10 dark:text-stone-400">
                 <PodcastIcon width={22} height={22} />

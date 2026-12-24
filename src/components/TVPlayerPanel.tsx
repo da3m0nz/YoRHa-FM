@@ -76,7 +76,7 @@ export function TVPlayerPanel(p: Props) {
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2 text-sm text-stone-600 dark:text-stone-400">
             <span className={cn("inline-flex h-5 items-center rounded px-1.5 text-xs font-semibold", playing ? "bg-red-600 text-white" : "bg-stone-900/10 dark:bg-white/15")}>{t("live")}</span>
-            {s.tv.country && <Flag code={s.tv.country} className="w-[18px]" />}
+            {s.tv.country && <Flag code={s.tv.country} />}
             <span className="truncate" dir="auto">
               {where || s.network}
             </span>

@@ -3,10 +3,16 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { buttonPrimary, dialogBackdrop } from "./AddStationDialog";
-import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon, RecordIcon, DownloadIcon, PulseIcon, SparklesIcon } from "./Icons";
+import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon, RecordIcon, DownloadIcon, PulseIcon, SparklesIcon, RadioactiveIcon, PlanetIcon, WindowIcon } from "./Icons";
 
 /** The headline features of each version, shown once after updating to it. */
 const NEWS: Record<string, { icon: ReactNode; title: TKey; body: TKey }[]> = {
+  "1.7": [
+    { icon: <SparklesIcon width={22} height={22} />, title: "new17_moods", body: "new17_moodsBody" },
+    { icon: <RadioactiveIcon width={22} height={22} />, title: "new17_fallout", body: "new17_falloutBody" },
+    { icon: <PlanetIcon width={22} height={22} />, title: "new17_interstellar", body: "new17_interstellarBody" },
+    { icon: <WindowIcon width={22} height={22} />, title: "new17_scenes", body: "new17_scenesBody" },
+  ],
   "1.6": [
     { icon: <RecordIcon width={22} height={22} />, title: "new16_record", body: "new16_recordBody" },
     { icon: <DownloadIcon width={22} height={22} />, title: "new16_download", body: "new16_downloadBody" },
