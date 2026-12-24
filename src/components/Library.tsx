@@ -185,21 +185,24 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
         aria-current={current ? "true" : undefined}
       >
         {s.youtube ? (
-          <div className={cn(artClass, "relative aspect-video overflow-hidden bg-stone-900")}>
+          <div className={cn(artClass, "relative aspect-square overflow-hidden bg-stone-900")}>
             {/* Generated cover underneath: shows if the video has no thumbnail. */}
             <StationCover station={s} variant={variant} />
             <img
-              src={`https://i.ytimg.com/vi/${s.youtube}/mqdefault.jpg`}
+              src={`https://i.ytimg.com/vi/${s.youtube}/hqdefault.jpg`}
               alt=""
               draggable={false}
               referrerPolicy="no-referrer"
-              className="relative size-full object-cover"
+              // hqdefault is 4:3 with black bars above and below the 16:9 picture: zoom past them.
+              className="relative size-full scale-[1.34] object-cover"
               onError={(e) => (e.currentTarget.style.visibility = "hidden")}
               onLoad={(e) => {
                 // YouTube answers missing thumbnails with a 120×90 grey placeholder.
                 if (e.currentTarget.naturalWidth <= 120) e.currentTarget.style.visibility = "hidden";
               }}
             />
+            {/* Square like every cover, with a YouTube-red edge so videos stand out. */}
+            <span className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-[#FF0033] ring-inset" aria-hidden />
             <span className="absolute start-2 bottom-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">
               <span className="size-1.5 rounded-full bg-white" aria-hidden />
               {t("live")}
@@ -415,7 +418,7 @@ export function Library(p: Props) {
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          <Flag code={c} className="w-8 rounded-[4px]" />
+                          <Flag code={c} size="lg" />
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-semibold">{countryLabel(c, lang, t)}</span>
@@ -465,7 +468,7 @@ export function Library(p: Props) {
                   </Shelf>
                 )}
                 {video.length > 0 && (
-                  <Shelf title={t("sectionVideo")} wide onAll={() => p.browse!.onFilter("video")}>
+                  <Shelf title={t("sectionVideo")} onAll={() => p.browse!.onFilter("video")}>
                     {video.slice(0, 12).map((s) => (
                       <StationTile key={`v-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
                     ))}
@@ -519,7 +522,7 @@ export function Library(p: Props) {
                     ))}
                   </ul>
                 ) : (
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-5">
+                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
                     {video.map((s) => (
                       <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps} />
                     ))}

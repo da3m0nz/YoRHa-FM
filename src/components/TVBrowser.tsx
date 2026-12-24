@@ -72,7 +72,7 @@ function CountryPicker({ value, onChange, options, className }: { value: string;
           className,
         )}
       >
-        {current && <Flag code={current.code} className="w-[18px]" />}
+        {current && <Flag code={current.code} />}
         <span className="truncate">{current?.name ?? t("allCountries")}</span>
         <SelectorIcon width={14} height={14} className="ms-auto shrink-0 opacity-60" />
       </Select.Trigger>
@@ -88,7 +88,7 @@ function CountryPicker({ value, onChange, options, className }: { value: string;
               </Select.Item>
               {options.map((o) => (
                 <Select.Item key={o.code} value={o.code} className={itemClass}>
-                  <Flag code={o.code} className="w-[18px]" />
+                  <Flag code={o.code} />
                   <Select.ItemText className="flex-1 truncate">{o.name}</Select.ItemText>
                   <span className="text-xs tabular-nums opacity-60">{num(o.n)}</span>
                   <Select.ItemIndicator className="flex w-4">

@@ -754,7 +754,7 @@ export default function App() {
       group: "country",
       label: countryLabel(c, lang, t),
       keywords: `${c} ${countryDisplayName(c, "en")}`,
-      icon: <Flag code={c} className="w-[19px]" />,
+      icon: <Flag code={c} />,
       run: () => go(`country:${c}`),
     }));
     const stations: PaletteItem[] = allStations.map((st) => ({

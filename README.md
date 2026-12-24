@@ -77,7 +77,7 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 <details>
 <summary>Stations, podcasts, video and playback</summary>
 
-- **Hand-picked stations** for coding, focus, lo-fi, jazz, classical, hip-hop, synthwave, ambient and noise & nature: Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus nine YouTube live streams (Claude FM, Lofi Girl's lofi, synthwave, jazz and dark ambient radios, Chillhop, Coffee Shop Radio, Relaxing Jazz Piano and Classical Piano & Fireplace).
+- **Hand-picked stations in 22 moods**: coding, focus, lo-fi, jazz, classical, instrumental, medieval, hip-hop, synthwave, ambient, noise & nature, electronic, game music, post-rock, soul & funk, rock & metal, world, Persian, **Fallout** (1930s–60s American radio), **Interstellar** (space ambient) and **Scenes** (immersive places like a blizzard or neon rain). From Code Radio (freeCodeCamp), SomaFM, Nightride FM, Nightwave Plaza, Radio Paradise and more, plus YouTube live streams such as Claude FM, Lofi Girl and Chillhop.
 - **Radio from anywhere**: **USA Radio** and **Persian Radio** are pinned (every country gets its flag; Iran's is the Lion and Sun), **All countries** lists every country in the [Radio Browser](https://www.radio-browser.info) directory, and search looks through tens of thousands of stations worldwide.
 - **Live TV**: thousands of free TV channels from the public [Free-TV](https://github.com/Free-TV/IPTV) and [iptv-org](https://github.com/iptv-org/iptv) playlists, with the channel list beside a large player and today's guide, each playlist's own categories, a country filter, search, favorite and recent channels. Add your own M3U playlist from a link or a file. Live video and TV have a theater mode with an ambient glow, and full screen.
 - **Podcasts**: popular English and Persian shows to start with, search, follow, and Continue Listening where you left off, with skips and playback speed. Download episodes to listen offline.
@@ -293,7 +293,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 
 ### ‏امکانات
 
-- ‏ایستگاه‌های منتخب برای کدنویسی، تمرکز، لوفای، جاز، کلاسیک، هیپ‌هاپ و…، به‌همراه پخش زندهٔ یوتیوب
+- ‏ایستگاه‌های منتخب در ۲۲ حال‌وهوا: کدنویسی، تمرکز، لوفای، جاز، کلاسیک، الکترونیک، موسیقی بازی، پست‌راک، سول و فانک، راک و متال، موسیقی ملل، ایرانی، **فال‌آوت** (رادیوی آمریکا در دهه‌های ۳۰ تا ۶۰)، **میان‌ستاره‌ای** (امبینت فضایی)، **فضاسازی** (مکان‌هایی مثل کولاک یا باران نئونی) و…، به‌همراه پخش زندهٔ یوتیوب
 - ‏رادیو آمریکا و رادیو فارسی، **همهٔ کشورها** و جست‌وجو در ده‌ها هزار ایستگاه دنیا
 - ‏انتخاب کیفیت پخش، وصل شدن دوبارهٔ خودکار و تایمر خواب
 - ‏تلویزیون زنده: هزاران کانال رایگان از لیست‌های عمومی Free-TV و iptv-org، با لیست کانال‌ها کنار تصویر بزرگ و برنامه‌های امروز، دسته‌بندی خود هر لیست، فیلتر کشور، جست‌وجو، کانال‌های محبوب و اخیر و امکان افزودن لیست M3U خودت؛ با حالت سینما (نور امبیانت) و تمام‌صفحه
