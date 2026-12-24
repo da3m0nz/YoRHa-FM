@@ -155,7 +155,7 @@ export function Sidebar({ filter, query, onFilter, onQuery, onAddStation, onAllC
               </button>
             </li>
           ))}
-          <Item active={false} icon={<GlobeIcon width={19} height={19} />} label={t("allCountries")} onClick={onAllCountries} />
+          <Item active={false} icon={<Flag code="world" />} label={t("allCountries")} onClick={onAllCountries} />
         </ul>
         <h2 className="px-3 pt-6 pb-1 text-xs font-semibold text-stone-500 dark:text-stone-400">{t("moods")}</h2>
         <ul className="flex flex-col gap-0.5">

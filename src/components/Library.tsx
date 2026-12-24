@@ -11,7 +11,7 @@ import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
 import { StationCover, assignCoverVariants } from "./StationCover";
 import { searchLinks } from "./MoreMenu";
-import { CheckIcon, GlobeIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SparklesIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
+import { CheckIcon, CloseIcon, CopyIcon, SpotifyIcon, YoutubeIcon, GridIcon, HeartIcon, ListIcon, SearchIcon, SparklesIcon, SpeakerWaveIcon, TagIcon, StarIcon } from "./Icons";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { StationMoodsMenu } from "./StationMoodsMenu";
@@ -434,7 +434,7 @@ export function Library(p: Props) {
                         className="group flex w-full items-center gap-3 rounded-xl bg-white/60 p-3 text-start shadow-sm transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.07]"
                       >
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                          <GlobeIcon width={26} height={26} />
+                          <Flag code="world" size="lg" />
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate text-sm font-semibold">{t("allCountries")}</span>

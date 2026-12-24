@@ -1,9 +1,10 @@
 import { cn } from "../cn";
 import lionAndSun from "../assets/flags/ir-lion-and-sun.svg";
+import world from "../assets/flags/world.svg";
 
 /** Flag files from the flag-icons pack; only the ones shown are loaded. */
 const FLAGS = import.meta.glob<string>("/node_modules/flag-icons/flags/4x3/*.svg", { query: "?url", import: "default", eager: true });
-const urlOf = (code: string) => (code === "IR" ? lionAndSun : FLAGS[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`]);
+const urlOf = (code: string) => (code === "IR" ? lionAndSun : code === "WORLD" ? world : FLAGS[`/node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`]);
 
 const SIZES = {
   /** 24 × 18: lists, menus, the sidebar. Smaller than this, the Lion and Sun and the stars blur away. */
