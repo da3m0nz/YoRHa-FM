@@ -17,8 +17,11 @@ export function Flag({ code, size = "md", className }: { code: string; size?: ke
   const c = code.toUpperCase();
   const src = urlOf(c);
   return (
-    <span className={cn("inline-block shrink-0 overflow-hidden bg-stone-900/10 shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.15)] dark:bg-white/10", SIZES[size], className)} aria-hidden>
-      {src && <img src={src} alt="" draggable={false} className="size-full object-cover" />}
-    </span>
+    // The flag is the box's own background: an <img> clipped inside a tinted box left a light rim at the edges.
+    <span
+      className={cn("inline-block shrink-0 bg-cover bg-center bg-no-repeat", SIZES[size], className)}
+      style={src ? { backgroundImage: `url("${src}")` } : undefined}
+      aria-hidden
+    />
   );
 }

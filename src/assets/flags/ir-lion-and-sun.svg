@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" id="flag_of_iran" width="1050" height="600" data-name="Flag of Iran" version="1.1" viewBox="0 0 1050 600">
-  <path id="green_band" d="M0 0h1050v600H0z" style="fill:#319b42;fill-opacity:1;stroke-width:1"/>
-  <path id="white_band" d="M0 200h1050v400H0z" style="fill:#fff;stroke-width:1"/>
+  <path id="green_band" d="M0 0h1050v200H0z" style="fill:#319b42;fill-opacity:1;stroke-width:1"/>
+  <path id="white_band" d="M0 200h1050v200H0z" style="fill:#fff;stroke-width:1"/>
   <path id="red_band" d="M0 400h1050v200H0z" style="fill:#da291c;fill-opacity:1;stroke-width:1"/>
   <g id="lion_and_sun" fill="#ffbb26" stroke="#000" stroke-width="1.7" style="fill:none;fill-opacity:1;stroke:none;stroke-width:1.70249;stroke-dasharray:none" transform="matrix(1.027893 0 0 1.0279177 295.95498894 170.97724316)">
     <g id="base" style="fill:none;fill-opacity:1;stroke:none;stroke-width:1.70249;stroke-dasharray:none">
