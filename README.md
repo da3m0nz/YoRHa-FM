@@ -37,7 +37,7 @@ The station library in English. Open the [Persian library in dark mode](docs/scr
 | Ubuntu, Debian and derivatives (64-bit) | [`YoRHa-FM-Linux-amd64.deb`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-amd64.deb) | `/opt/yorha-software/yorha-fm` |
 | Any Linux (64-bit) | [`YoRHa-FM-Linux-x86_64.AppImage`](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-x86_64.AppImage) | Runs without installing |
 
-On Windows, the installer asks for administrator rights and installs YoRHa FM for every user of the computer. Uninstalling (Settings → Apps) removes the app together with its settings and data. After the first install, YoRHa FM updates itself on Windows and macOS (Settings → Updates); on Linux it tells you when a new version is out.
+On Windows, the installer asks for administrator rights and installs YoRHa FM for every user of the computer. To remove it, use **Settings → Remove YoRHa FM** in the app, or Settings → Apps on Windows: the uninstaller asks whether to delete your settings and data too (they are kept unless you choose). Updating closes an open copy and keeps your settings. After the first install, YoRHa FM updates itself on Windows and macOS (Settings → Updates); on Linux it tells you when a new version is out.
 
 All versions are on the [Releases](https://github.com/da3m0nz/YoRHa-FM/releases) page, each with a `SHA256SUMS.txt` file.
 
@@ -279,7 +279,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 | اوبونتو و دبیان | [YoRHa-FM-Linux-amd64.deb](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-amd64.deb) | `/opt/yorha-software/yorha-fm` |
 | هر لینوکسی | [YoRHa-FM-Linux-x86_64.AppImage](https://github.com/da3m0nz/YoRHa-FM/releases/latest/download/YoRHa-FM-Linux-x86_64.AppImage) | بدون نصب اجرا می‌شود |
 
-‏همهٔ برنامه‌های YoRHa Software در پوشهٔ **YoRHa Software** نصب می‌شوند. در ویندوز، فایل نصب دسترسی مدیر (Administrator) می‌گیرد و برنامه را برای همهٔ کاربران نصب می‌کند؛ با حذف برنامه، تنظیمات و داده‌هایش هم پاک می‌شوند. برنامه در ویندوز و مک خودش به‌روز می‌شود (تنظیمات ← به‌روزرسانی).
+‏همهٔ برنامه‌های YoRHa Software در پوشهٔ **YoRHa Software** نصب می‌شوند. در ویندوز، فایل نصب دسترسی مدیر (Administrator) می‌گیرد و برنامه را برای همهٔ کاربران نصب می‌کند. برای حذف، از **تنظیمات ← حذف YoRHa FM** در خود برنامه یا Settings ← Apps ویندوز استفاده کنید؛ حذف‌کننده می‌پرسد تنظیمات و داده‌ها هم پاک شوند یا نه (پیش‌فرض: می‌مانند). به‌روزرسانی، برنامهٔ باز را می‌بندد و تنظیمات را نگه می‌دارد. برنامه در ویندوز و مک خودش به‌روز می‌شود (تنظیمات ← به‌روزرسانی).
 
 ### ‏نکتهٔ نصب
 
