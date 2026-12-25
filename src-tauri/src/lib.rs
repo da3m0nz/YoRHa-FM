@@ -2,6 +2,7 @@ mod cast;
 mod discord;
 mod epg;
 mod playlist;
+mod remove;
 mod podcast;
 mod saved;
 mod files;
@@ -101,6 +102,7 @@ pub fn run() {
 
     let app = builder
         .invoke_handler(tauri::generate_handler![
+            remove::remove_app,
             icy::icy_title,
             tray::update_tray,
             discord::discord_update,

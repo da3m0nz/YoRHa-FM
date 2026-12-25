@@ -2,6 +2,7 @@
 /// http://localhost (a "remote" origin to Tauri), every one of these must be
 /// listed here and allowed in capabilities/default.json, or calls are rejected.
 const COMMANDS: &[&str] = &[
+    "remove_app",
     "icy_title",
     "update_tray",
     "discord_update",

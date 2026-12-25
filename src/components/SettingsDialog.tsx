@@ -425,6 +425,80 @@ function ResetSettings() {
   );
 }
 
+/** "Remove YoRHa FM", as in every YoRHa Software app: Windows opens the uninstaller (it asks
+ * about settings), macOS removes the app after asking for the password, Linux shows the command. */
+function RemoveApp() {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [deleteData, setDeleteData] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const os = /Windows/i.test(ua) ? "windows" : /Mac/i.test(ua) ? "mac" : "linux";
+  const body = os === "windows" ? t("removeAppBodyWindows") : os === "mac" ? t("removeAppBodyMac") : t("removeAppBodyLinux");
+  const command = "sudo apt remove yorha-fm";
+  return (
+    <Section
+      title={t("removeApp")}
+      body={body}
+      action={
+        <AlertDialog.Root onOpenChange={() => setFailed(false)}>
+          <AlertDialog.Trigger className={buttonSecondary + " shrink-0 whitespace-nowrap text-red-600 dark:text-red-400"}>{t("removeAppButton")}</AlertDialog.Trigger>
+          <AlertDialog.Portal>
+            <AlertDialog.Backdrop className={cn(alertBackdrop, "z-60")} />
+            <AlertDialog.Popup className={cn(dialogPopup, "z-61")}>
+              <div className="flex flex-col gap-1">
+                <AlertDialog.Title className="font-display text-2xl font-medium">{t("removeAppConfirm")}</AlertDialog.Title>
+                <AlertDialog.Description className="text-sm text-pretty text-stone-600 dark:text-stone-400">
+                  {os === "linux" ? t("removeAppLinuxBody") : t("removeAppConfirmBody")}
+                </AlertDialog.Description>
+              </div>
+              {os === "linux" && (
+                <Ltr>
+                  <code className="block rounded-lg bg-black/5 px-3 py-2 text-sm select-all dark:bg-white/10">{command}</code>
+                </Ltr>
+              )}
+              {os === "mac" && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" className="mt-0.5" checked={deleteData} onChange={(e) => setDeleteData(e.target.checked)} />
+                  <span>{t("removeAppData")}</span>
+                </label>
+              )}
+              {failed && <p className="text-sm text-red-700 dark:text-red-400">{t("removeAppFailed")}</p>}
+              <div className="flex justify-end gap-2 pt-2">
+                <AlertDialog.Close className={buttonSecondary}>{t("cancel")}</AlertDialog.Close>
+                {os === "linux" ? (
+                  <button className={buttonPrimary} onClick={() => void navigator.clipboard.writeText(command)}>
+                    {t("copy")}
+                  </button>
+                ) : (
+                  <button
+                    disabled={busy}
+                    className={buttonDanger}
+                    onClick={async () => {
+                      setBusy(true);
+                      setFailed(false);
+                      try {
+                        const { invoke } = await import("@tauri-apps/api/core");
+                        await invoke("remove_app", { deleteData });
+                      } catch (e) {
+                        if (String(e) !== "cancelled") setFailed(true);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {t("removeAppButton")}
+                  </button>
+                )}
+              </div>
+            </AlertDialog.Popup>
+          </AlertDialog.Portal>
+        </AlertDialog.Root>
+      }
+    />
+  );
+}
+
 const REMINDER_MINUTES = [20, 30, 45, 50, 60, 90, 120];
 
 function ReminderRow({ title, body, value, onChange }: { title: string; body: string; value: ReminderSetting; onChange: (v: ReminderSetting) => void }) {
@@ -674,6 +748,7 @@ export function SettingsDialog({
           <BackupSettings />
           <UpdateSettings />
           <ResetSettings />
+          {isTauri && <RemoveApp />}
           <ShortcutSettings map={shortcutMap} onChange={onShortcuts} />
           <div className="flex items-end justify-between gap-4 border-t border-stone-900/10 pt-4 dark:border-white/10">
             <div className="flex min-w-0 flex-col gap-1 text-xs text-stone-500 dark:text-stone-400">

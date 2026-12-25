@@ -7,11 +7,12 @@ A radio for coding and vibe coding: hand-picked internet radio and live YouTube 
 - Run: `npm install`, then `npm run tauri dev`. Check types with `npx tsc --noEmit`; check Rust with `cargo check` in `src-tauri`.
 - Interface text lives in `src/i18n.ts`, in English and Persian; add every new string in both.
 - Installers:
-  - Windows: Tauri's NSIS template in `src-tauri/windows/installer.nsi` (installMode `perMachine`: `C:\Program Files\YoRHa Software\YoRHa FM`, asks for administrator rights), with each change from the upstream template marked `YoRHa FM:`. It removes a per-user copy from 1.3.0 and earlier. Keep it in step with the Tauri CLI version in `package.json`.
+  - Windows: Tauri's NSIS template in `src-tauri/windows/installer.nsi` (installMode `perMachine`: `C:\Program Files\YoRHa Software\YoRHa FM`, asks for administrator rights), with each change from the upstream template marked `YoRHa FM:`. It removes a per-user copy from 1.3.0 and earlier, closes an open copy, removes the installed copy with its own uninstaller (`/S /UPDATE`, so settings stay) and has the shared uninstaller pages (change 6). Keep it in step with the Tauri CLI version in `package.json`.
   - macOS: `scripts/macos-pkg.sh` (shared with every YoRHa Software app).
   - Linux: `scripts/linux-deb.sh` (`.deb`) and Tauri's AppImage.
   - Installer artwork: `src-tauri/windows/installer-*.bmp` and `src-tauri/macos/installer-background*.png`, from the brand kit.
-- CI: `.github/workflows/build.yml` builds, installs and uninstalls on every pull request and on `main`.
+- Removing: Settings → **Remove YoRHa FM** (`src-tauri/src/remove.rs`): Windows opens `uninstall.exe`, macOS removes the app itself after the password prompt (settings only if ticked), Linux shows `sudo apt remove yorha-fm`.
+- CI: `.github/workflows/build.yml` builds, installs and uninstalls on every pull request and on `main`, including installing over the last release and checking that settings survive the upgrade and a silent uninstall.
 - Release:
   1. Bump `version` in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `yorha-fm` entry in `src-tauri/Cargo.lock`.
   2. Write the notes in a new file, `docs/releases/vX.Y.Z.md` (start with `## YoRHa FM X.Y.Z`), and merge. `scripts/release_notes.sh` puts them in the shared template; to fix a published version's notes, edit its file and `.github/workflows/release-notes.yml` updates the release page.
@@ -45,6 +46,8 @@ Keep this order and these blocks (they come from `brand-kit/readme_parts.py`, so
   - macOS: `/Applications/YoRHa Software/<App>.app`, built as a `.pkg` with `macos-pkg.sh` (shared, keep it identical in every project).
   - Linux: `/opt/yorha-software/<app>`, with a link in `/usr/bin`.
 - Installers are in **English**, short and plain: Welcome → Folder → Install → Finish. Publisher is always **YoRHa Software**. Use the installer artwork from the brand kit. Don't add extra pages, options or bundled software.
+- Updating: if the app is open, the installer says it will close it (Cancel stops) and closes it; on macOS `macos-pkg.sh` closes it. An installed copy, of any version, is removed with its own uninstaller before the new one is copied, and the welcome page says which version is installed. Settings and data always stay (a new major version may start with fresh settings only if the owner asks for it), and "open at sign-in" keeps working.
+- Uninstalling (Windows): the uninstaller has the installer's look: Welcome → what to remove → Uninstall → Finish ("<App> is no longer on this computer." then, on its own line, "Thank you for using it."). Deleting the person's settings and data is an option, off unless chosen, and never done in a silent uninstall (updates use one). macOS has no uninstaller: the app offers a «Remove» button in its settings. The Windows template is `brand-kit/shared/installer.nsi`.
 - Release file names don't change, because download links and in-app updates depend on them: `<App>-Windows-Setup.exe`, `<App>-macOS.pkg`, `<App>-Linux-amd64.deb`, `<App>-Linux-x86_64.AppImage`. Every release also has `SHA256SUMS.txt`.
 - The apps are **not code-signed with paid certificates** (the project is free). macOS apps are signed ad hoc (free) so they run on Apple Silicon. Never add a step that needs a paid certificate, and keep the README's Installation notice in line with what the installers really do.
 - If an app's install location ever changes, migrate existing installs (remove the old copy, keep settings, shortcuts and "open at login" working), as the current installers do for the old per-user installs. CI installs the previous release first and checks the move.

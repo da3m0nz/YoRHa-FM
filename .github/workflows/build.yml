@@ -145,6 +145,33 @@ jobs:
           if (Test-Path $exe.FullName) { throw "The uninstaller left $($exe.Name) behind" }
           if (Test-Path "$env:ProgramFiles\YoRHa Software") { throw "The uninstaller left the empty YoRHa Software folder behind" }
 
+      - name: Install over the last release, keep settings, and uninstall silently (Windows)
+        if: matrix.os == 'windows'
+        shell: pwsh
+        run: |
+          # The last release is removed with its own uninstaller first; settings and data stay.
+          $tag = (Invoke-RestMethod https://api.github.com/repos/${{ github.repository }}/releases/latest).tag_name
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/download/$tag/YoRHa-FM-Windows-Setup.exe" -OutFile last-setup.exe
+          Start-Process last-setup.exe -ArgumentList '/S' -Wait
+          $data = "$env:APPDATA\com.da3m0nz.yorhafm"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\ci-marker.txt" "kept"
+          Start-Process "release-files/$env:APP-Windows-Setup.exe" -ArgumentList '/S' -Wait
+          $dir = "$env:ProgramFiles\YoRHa Software\YoRHa FM"
+          $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          if (-not $exe) { throw "The installer did not install the app over $tag" }
+          if (-not (Test-Path "$dir\uninstall.exe")) { throw "No uninstaller" }
+          if (-not (Test-Path "$data\ci-marker.txt")) { throw "Installing over $tag deleted the settings" }
+          $entry = Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\YoRHa FM'
+          if ($entry.DisplayVersion -ne (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version) { throw "Apps entry shows $($entry.DisplayVersion)" }
+          # A silent uninstall (as updates use) never deletes settings or data.
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 3
+          if (Test-Path $exe.FullName) { throw "The uninstaller left $($exe.Name) behind" }
+          if (-not (Test-Path "$data\ci-marker.txt")) { throw "A silent uninstall deleted the settings" }
+          if (Test-Path "$env:ProgramFiles\YoRHa Software") { throw "The uninstaller left the empty YoRHa Software folder behind" }
+          Remove-Item -Recurse -Force $data
+
       - name: Install and uninstall (Linux)
         if: matrix.os == 'linux'
         run: |

@@ -2,12 +2,17 @@
 ; each marked "YoRHa FM:" below. Installs for all users (installMode perMachine), so
 ; Windows asks for administrator rights before anything is copied.
 ;   1. Default install folder: C:\Program Files\YoRHa Software\YoRHa FM
-;   2. Uninstalling always removes settings and app data (no checkbox), except during updates
+;   2. (Replaced by change 6: settings and data are no longer always removed)
 ;   3. The empty "YoRHa Software" folder is removed with the app
 ;   4. The Start menu shortcut always goes in the "YoRHa Software" folder (no folder page),
 ;      and a shortcut left at the top of the Start menu by 1.2.x and earlier is moved there
 ;   5. A per-user copy installed by 1.3.0 and earlier (<system drive>\YoRHa Software\YoRHa FM)
 ;      is removed, keeping its settings, and its shortcuts are recreated for the new copy
+;   6. Shared YoRHa Software installer behaviour (brand-kit/shared/installer.nsi): the welcome
+;      page names the installed version; an open copy is closed after saying so (Cancel stops);
+;      an installed copy is removed first with its own uninstaller (settings stay); no
+;      reinstall page. The uninstaller: Welcome → what to remove → Uninstall → Finish, and the
+;      person's settings and data are deleted only if chosen (never when silent or updating).
 ; Keep in step with the Tauri CLI version in package.json when upgrading it.
 
 Unicode true
@@ -89,6 +94,7 @@ Var NoShortcutMode
 Var WixMode
 Var OldMainBinaryName
 Var MigratedFrom ; YoRHa FM: change 5
+Var Welcome      ; YoRHa FM: change 6, the welcome page's text
 Var MigratedDesktop
 
 Name "${PRODUCTNAME}"
@@ -181,7 +187,10 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 
 ; Installer pages, must be ordered as they appear
 ; 1. Welcome Page
+; YoRHa FM: the text names an installed version, and leaving it closes an open copy (change 6)
+!define MUI_WELCOMEPAGE_TEXT "$Welcome"
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipIfPassive
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE AskToClose
 !insertmacro MUI_PAGE_WELCOME
 
 ; 2. License Page (if defined)
@@ -231,6 +240,13 @@ Function FindWixInstall
 FunctionEnd
 
 Function PageReinstall
+  ; YoRHa FM: no reinstall page; Setup removes an installed copy itself (change 6). Only an
+  ; old WiX (.msi) install still goes through the page below.
+  Call FindWixInstall
+  ${If} $R6 == ""
+    Abort
+  ${EndIf}
+
   ; Uninstall previous WiX installation if exists.
   Call FindWixInstall
   ${If} $R6 != ""
@@ -462,13 +478,20 @@ Function RunMainBinary
 FunctionEnd
 
 ; Uninstaller Pages
-; 1. Confirm uninstall page
-; YoRHa FM: no "Delete app data" checkbox; app data is always removed on uninstall.
+; YoRHa FM: Welcome → what to remove → Uninstall → Finish, as every YoRHa Software app (change 6)
+!define MUI_WELCOMEPAGE_TITLE "Remove ${PRODUCTNAME}"
+!define MUI_WELCOMEPAGE_TEXT "This will remove ${PRODUCTNAME} from this computer.$\r$\n$\r$\nYour settings are kept unless you choose to delete them on the next page.$\r$\n$\r$\nClick Next to continue."
 !define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
-!insertmacro MUI_UNPAGE_CONFIRM
-
-; 2. Uninstalling Page
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.AskToClose
+!insertmacro MUI_UNPAGE_WELCOME
+!define MUI_COMPONENTSPAGE_TEXT_TOP "Choose what to remove."
+!define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
+!insertmacro MUI_UNPAGE_COMPONENTS
 !insertmacro MUI_UNPAGE_INSTFILES
+!define MUI_FINISHPAGE_TITLE "${PRODUCTNAME} has been removed"
+!define MUI_FINISHPAGE_TEXT "${PRODUCTNAME} is no longer on this computer.$\r$\n$\r$\nThank you for using it."
+!define MUI_PAGE_CUSTOMFUNCTION_PRE un.SkipIfPassive
+!insertmacro MUI_UNPAGE_FINISH
 
 ;Languages
 ; PageReinstall reads the misspelled `choowHowToInstall` as a fallback, and makensis warns
@@ -517,6 +540,14 @@ Function .onInit
     ${EndIf}
 
     Call RestorePreviousInstallLocation
+  ${EndIf}
+
+  ; YoRHa FM: the welcome page names an installed version (change 6)
+  ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
+  ${If} $R0 != ""
+    StrCpy $Welcome "${PRODUCTNAME} $R0 is installed on this computer. Setup will remove it first, then install ${PRODUCTNAME} ${VERSION}.$\r$\n$\r$\nYour settings are kept.$\r$\n$\r$\nClick Next to continue."
+  ${Else}
+    StrCpy $Welcome "Setup will install ${PRODUCTNAME} ${VERSION} on this computer.$\r$\n$\r$\nClick Next to continue."
   ${EndIf}
 
 
@@ -652,6 +683,18 @@ SectionEnd
 Section Install
   ; YoRHa FM: remove a per-user copy from 1.3.0 and earlier first (change 5)
   Call MigrateUserInstall
+
+  ; YoRHa FM: close an open copy, then remove the installed copy with its own uninstaller
+  ; (change 6). /UPDATE keeps settings, data, shortcuts and "open at login" with every
+  ; earlier uninstaller; _?= keeps it in place so Setup waits for it.
+  nsExec::Exec 'taskkill /IM "${MAINBINARYNAME}.exe" /F'
+  Sleep 800
+  ${If} ${FileExists} "$INSTDIR\uninstall.exe"
+    ReadRegStr $R0 SHCTX "${UNINSTKEY}" "DisplayVersion"
+    DetailPrint "Removing ${PRODUCTNAME} $R0"
+    ExecWait '"$INSTDIR\uninstall.exe" /S /UPDATE _?=$INSTDIR'
+    Delete "$INSTDIR\uninstall.exe"
+  ${EndIf}
 
   SetOutPath $INSTDIR
 
@@ -802,7 +845,8 @@ Function un.onInit
   ${EndIf}
 FunctionEnd
 
-Section Uninstall
+; YoRHa FM: hidden from the "what to remove" page (change 6)
+Section "-un.${PRODUCTNAME}"
 
   !ifmacrodef NSIS_HOOK_PREUNINSTALL
     !insertmacro NSIS_HOOK_PREUNINSTALL
@@ -896,9 +940,8 @@ Section Uninstall
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${PRODUCTNAME}"
   ${EndIf}
 
-  ; Delete app data if the checkbox is selected
-  ; and if not updating
-  ; YoRHa FM: always remove settings and app data, except when updating
+  ; YoRHa FM: registry keys of the installer itself; the person's settings and data go only
+  ; with the "My settings and data" choice below (change 6)
   ${If} $UpdateMode <> 1
     ; Clear the install location $INSTDIR from registry
     DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
@@ -909,9 +952,6 @@ Section Uninstall
     DeleteRegKey /ifempty HKCU "${MANUPRODUCTKEY}"
     DeleteRegKey /ifempty HKCU "${MANUKEY}"
 
-    SetShellVarContext current
-    RmDir /r "$APPDATA\${BUNDLEID}"
-    RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
   ${EndIf}
 
   !ifmacrodef NSIS_HOOK_POSTUNINSTALL
@@ -924,6 +964,39 @@ Section Uninstall
     SetAutoClose true
   ${EndIf}
 SectionEnd
+
+; YoRHa FM: the person's settings and data, off unless chosen; never in a silent uninstall,
+; which updates use (change 6)
+Section /o "un.My settings and data" UnData
+  ${If} $UpdateMode <> 1
+    SetShellVarContext current
+    RmDir /r "$APPDATA\${BUNDLEID}"
+    RmDir /r "$LOCALAPPDATA\${BUNDLEID}"
+    !insertmacro SetContext
+  ${EndIf}
+SectionEnd
+
+!insertmacro MUI_UNFUNCTION_DESCRIPTION_BEGIN
+  !insertmacro MUI_DESCRIPTION_TEXT ${UnData} "Also delete your settings and everything ${PRODUCTNAME} saved on this computer."
+!insertmacro MUI_UNFUNCTION_DESCRIPTION_END
+
+; YoRHa FM: leaving a welcome page: if the app is open, say it will be closed (Cancel stops)
+; (change 6)
+!macro YorhaAskToClose UN
+Function ${UN}AskToClose
+  nsExec::ExecToStack 'cmd /c tasklist /FI "IMAGENAME eq ${MAINBINARYNAME}.exe" /NH | find /I "${MAINBINARYNAME}.exe"'
+  Pop $0
+  Pop $1
+  ${If} $0 == 0
+    MessageBox MB_OKCANCEL|MB_ICONINFORMATION "${PRODUCTNAME} is open. Setup will close it to continue." /SD IDOK IDOK +2
+    Abort
+    nsExec::Exec 'taskkill /IM "${MAINBINARYNAME}.exe" /F'
+    Sleep 800
+  ${EndIf}
+FunctionEnd
+!macroend
+!insertmacro YorhaAskToClose ""
+!insertmacro YorhaAskToClose "un."
 
 ; YoRHa FM: 1.3.0 and earlier installed per user, in <system drive>\YoRHa Software\YoRHa FM.
 ; Run that copy's uninstaller in update mode (which keeps settings and app data), then
