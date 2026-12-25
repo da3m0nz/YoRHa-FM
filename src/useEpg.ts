@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Station } from "./stations";
-import { isTauri } from "./platform";
+import { httpFetch, isTauri } from "./platform";
 
 export interface Programme {
   /** Unix seconds. */
@@ -26,7 +26,7 @@ async function guideInBrowser(urls: string[], channel: string): Promise<Programm
   const now = Date.now() / 1000;
   for (const url of urls.slice(0, 2)) {
     try {
-      const res = await fetch(url);
+      const res = await httpFetch(url);
       if (!res.ok || !res.body) continue;
       const stream = /\.gz(\?|$)/i.test(url) ? res.body.pipeThrough(new DecompressionStream("gzip")) : res.body;
       const text = await new Response(stream).text();

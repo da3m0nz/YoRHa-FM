@@ -6,7 +6,9 @@ import pkg from "./package.json" with { type: "json" };
 const host = process.env.TAURI_DEV_HOST;
 
 // https://v2.tauri.app/start/frontend/vite/
-export default defineConfig({
+// `--mode plugin` builds YoRHa FM to run inside Yorify (see src/embed.ts and scripts/plugin-pack.sh).
+export default defineConfig(({ mode }) => ({
+  base: mode === "plugin" ? "./" : "/",
   plugins: [react(), tailwindcss()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
@@ -25,5 +27,6 @@ export default defineConfig({
     target: "es2021",
     chunkSizeWarningLimit: 1000,
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
+    outDir: mode === "plugin" ? "dist-plugin" : "dist",
   },
-});
+}));

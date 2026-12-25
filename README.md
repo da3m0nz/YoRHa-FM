@@ -141,6 +141,9 @@ Each release includes a `SHA256SUMS.txt` file. Compare it with:
 <summary>Discord and Last.fm</summary>
 
 - **Discord status** shows what you're listening to.
+
+**Inside Yorify**
+- **Also a Yorify plugin**: if you use [Yorify](https://github.com/da3m0nz/Yorify), the music player from YoRHa Software, you can run YoRHa FM inside it without installing this app. In Yorify, open Settings → Plugins → Install. Each release includes `YoRHa-FM-Plugin.zip` for this, signed with the same key as the app's updates. Yorify checks that signature before installing.
 - **Last.fm scrobbling** for radio tracks; liked tracks are loved on Last.fm too.
 
 </details>
@@ -309,6 +312,7 @@ YoRHa FM is an independent fan-made project. It is not affiliated with or endors
 - ‏پخش‌کنندهٔ کوچک، منوبار / System Tray و اجرا هنگام روشن شدن سیستم (حتی به‌صورت مینیمایز)
 - ‏تایمر تمرکز (پومودورو) و صداهای محیطی
 - ‏وضعیت دیسکورد و اسکراب Last.fm
+- ‏افزونهٔ Yorify: اگر از Yorify (پخش‌کنندهٔ موسیقی YoRHa Software) استفاده می‌کنی، YoRHa FM را بدون نصب این برنامه داخل همان اجرا کن: در Yorify از Settings ← Plugins ← Install
 - ‏تم روشن و تیره، فارسی و انگلیسی، پشتیبان‌گیری و به‌روزرسانی خودکار
 
 ### ‏میانبرها

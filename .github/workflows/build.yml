@@ -5,6 +5,7 @@ name: Build
 #   YoRHa-FM-macOS.pkg               installs to /Applications/YoRHa Software/YoRHa FM.app
 #   YoRHa-FM-Linux-amd64.deb         installs to /opt/yorha-software/yorha-fm
 #   YoRHa-FM-Linux-x86_64.AppImage   runs without installing
+#   YoRHa-FM-Plugin.zip              YoRHa FM as a plugin for Yorify (signed: YoRHa-FM-Plugin.zip.sig)
 #   SHA256SUMS.txt                   checksums of all of the above
 # plus the signed update packages and latest.json used by in-app updates.
 
@@ -111,6 +112,22 @@ jobs:
               cp src-tauri/target/release/bundle/appimage/*.AppImage "release-files/$APP-Linux-x86_64.AppImage"
               scripts/linux-deb.sh "$version" "release-files/$APP-Linux-amd64.deb" ;;
           esac
+          ls -la release-files
+
+      - name: Plugin for Yorify
+        if: matrix.os == 'linux'
+        env:
+          # The same key as in-app updates: Yorify checks this signature before it installs the plugin.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: |
+          npm run build:plugin
+          test -f dist-plugin/index.html && test -f dist-plugin/plugin.json
+          cp "$APP-Plugin.zip" release-files/
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            npx tauri signer sign "$APP-Plugin.zip"
+            cp "$APP-Plugin.zip.sig" release-files/
+          fi
           ls -la release-files
 
       - name: Install and uninstall (macOS)
@@ -223,8 +240,9 @@ jobs:
                  "windows-x86_64":{signature:$win,url:$winurl}, "windows-x86_64-nsis":{signature:$win,url:$winurl},
                  "darwin-aarch64":{signature:$mac,url:$macurl}, "darwin-aarch64-app":{signature:$mac,url:$macurl},
                  "darwin-x86_64":{signature:$mac,url:$macurl}, "darwin-x86_64-app":{signature:$mac,url:$macurl}}}' > latest.json
-            rm ./*.sig
+            rm "$APP-Windows-Setup.exe.sig" "$APP-macOS-update.app.tar.gz.sig"
           fi
+          # The plugin keeps its signature: Yorify downloads it with the zip.
           ls -la
 
       - name: Create the release

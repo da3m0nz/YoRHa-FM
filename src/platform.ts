@@ -1,6 +1,8 @@
 import type { Window as TauriWindow } from "@tauri-apps/api/window";
+import { hostCall, hostFetch, isEmbedded } from "./embed";
 
-export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** Running as the desktop app itself (not in a browser, and not as a plugin inside another app). */
+export const isTauri = !isEmbedded && typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.userAgent);
 
 let cachedWindow: TauriWindow | null = null;
@@ -13,16 +15,26 @@ export async function appWindow(): Promise<TauriWindow | null> {
   return cachedWindow;
 }
 
+/**
+ * A GET request without the browser's CORS limits: through Rust in the app,
+ * through the host app in plugin mode, and a plain fetch in a browser.
+ */
+export async function httpFetch(url: string, init?: RequestInit): Promise<Response> {
+  if (isTauri) return (await import("@tauri-apps/plugin-http")).fetch(url, init);
+  if (isEmbedded) return hostFetch(url, init);
+  return window.fetch(url, init);
+}
+
 /** Fetch JSON. Inside the app this goes through Rust (no CORS limits). */
 export async function fetchJson<T = unknown>(url: string): Promise<T> {
-  const doFetch = isTauri ? (await import("@tauri-apps/plugin-http")).fetch : window.fetch.bind(window);
-  const res = await doFetch(url, { method: "GET", headers: { Accept: "application/json" } });
+  const res = await httpFetch(url, { method: "GET", headers: { Accept: "application/json" } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
 
 /** Read the in-stream ICY title (app only; returns null in a plain browser). */
 export async function icyTitle(url: string): Promise<string | null> {
+  if (isEmbedded) return hostCall<string | null>("icy", { url }).catch(() => null);
   if (!isTauri) return null;
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke<string | null>("icy_title", { url });

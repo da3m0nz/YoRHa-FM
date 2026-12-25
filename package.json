@@ -1,12 +1,13 @@
 {
   "name": "yorha-fm",
   "private": true,
-  "version": "1.7.1",
+  "version": "1.8.0",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:plugin": "tsc --noEmit && vite build --mode plugin && bash scripts/plugin-pack.sh",
     "preview": "vite preview",
     "tauri": "tauri"
   },

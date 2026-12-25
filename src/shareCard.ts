@@ -292,7 +292,7 @@ export async function renderShareCard(input: CardInput): Promise<Blob> {
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   const fy = H - PAD;
-  const icon = await loadImage("/icon.svg");
+  const icon = await loadImage(import.meta.env.BASE_URL + "icon.svg");
   if (icon) ctx.drawImage(icon, PAD - 8, fy - 58, 72, 72);
   ctx.fillStyle = white(1);
   ctx.font = `500 38px ${SERIF}`;

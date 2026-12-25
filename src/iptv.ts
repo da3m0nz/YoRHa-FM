@@ -1,4 +1,4 @@
-import { isTauri } from "./platform";
+import { httpFetch, isTauri } from "./platform";
 
 /**
  * Live TV (IPTV): channels from public M3U playlists.
@@ -159,8 +159,7 @@ const CACHE = "yorha-tv-v1";
 const MAX_AGE_MS = 12 * 3600 * 1000;
 
 async function download(url: string): Promise<string> {
-  const doFetch = isTauri ? (await import("@tauri-apps/plugin-http")).fetch : window.fetch.bind(window);
-  const res = await doFetch(url, { method: "GET" });
+  const res = await httpFetch(url, { method: "GET" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const text = await res.text();
   if (!text.includes("#EXTINF")) throw new Error("not a playlist");
