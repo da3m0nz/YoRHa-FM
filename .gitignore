@@ -6,3 +6,5 @@ src-tauri/gen/schemas
 .DS_Store
 
 .shots/
+dist-plugin
+YoRHa-FM-Plugin.zip*

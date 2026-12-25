@@ -11,12 +11,12 @@ export type AmbientId = "rain" | "waves" | "fire" | "keyboard" | "cafe" | "brown
 export const AMBIENT_IDS: AmbientId[] = ["rain", "waves", "fire", "keyboard", "cafe", "brown"];
 
 const FILES: Record<AmbientId, string> = {
-  rain: "/sounds/rain.mp3",
-  waves: "/sounds/waves.mp3",
-  fire: "/sounds/fire.mp3",
-  keyboard: "/sounds/keyboard.mp3",
-  cafe: "/sounds/cafe.mp3",
-  brown: "/sounds/brown.mp3",
+  rain: import.meta.env.BASE_URL + "sounds/rain.mp3",
+  waves: import.meta.env.BASE_URL + "sounds/waves.mp3",
+  fire: import.meta.env.BASE_URL + "sounds/fire.mp3",
+  keyboard: import.meta.env.BASE_URL + "sounds/keyboard.mp3",
+  cafe: import.meta.env.BASE_URL + "sounds/cafe.mp3",
+  brown: import.meta.env.BASE_URL + "sounds/brown.mp3",
 };
 
 /** Seconds of overlap between the end of one pass and the start of the next. */
@@ -118,7 +118,7 @@ class AmbientEngine {
 
   /** A soft two-note chime for focus-timer transitions. */
   chime(volume = 0.6) {
-    const a = new Audio("/sounds/chime.mp3");
+    const a = new Audio(import.meta.env.BASE_URL + "sounds/chime.mp3");
     a.volume = volume;
     a.play().catch(() => {});
   }

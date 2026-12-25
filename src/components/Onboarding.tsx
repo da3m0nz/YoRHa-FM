@@ -57,7 +57,7 @@ export function Onboarding(p: Props) {
         <div key={step} className="animate-[onboard-in_420ms_cubic-bezier(0.2,0.8,0.2,1)] overflow-y-auto px-10 pt-10 pb-6">
           {step === 0 ? (
             <div className="flex flex-col items-center text-center">
-              <img src="/icon.svg" alt="" className="size-24 drop-shadow-xl" draggable={false} />
+              <img src={import.meta.env.BASE_URL + "icon.svg"} alt="" className="size-24 drop-shadow-xl" draggable={false} />
               <h1 id="onboarding-title" className="mt-5 font-display text-4xl font-medium text-balance">
                 {t("welcomeTitle")}
               </h1>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Station } from "./stations";
 import type { Track } from "./metadata";
 import { isMac, isTauri } from "./platform";
+import { isEmbedded } from "./embed";
 
 type Action = "toggle" | "play" | "pause" | "next" | "prev";
 
@@ -18,7 +19,8 @@ export function useSystemMedia(station: Station | null, track: Track | null, act
 
   // Media Session (Windows, and the browser build).
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
+    // As a plugin, the host app owns the media keys and Now Playing.
+    if (isEmbedded || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
     ms.metadata = station
       ? new MediaMetadata({
@@ -32,7 +34,8 @@ export function useSystemMedia(station: Station | null, track: Track | null, act
   }, [station, track, active]);
 
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
+    // As a plugin, the host app owns the media keys and Now Playing.
+    if (isEmbedded || !("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
     const map: [MediaSessionAction, Action][] = [
       ["play", "play"],

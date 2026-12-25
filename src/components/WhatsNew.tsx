@@ -53,7 +53,7 @@ export function WhatsNew({ open, version, onClose }: { open: boolean; version: s
         <Dialog.Popup className="glass-thin fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-3rem)] w-[34rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl text-ink shadow-2xl transition-[scale,opacity] duration-200 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
           <div className="overflow-y-auto px-9 pt-9 pb-4">
             <div className="flex flex-col items-center text-center">
-              <img src="/icon.svg" alt="" className="size-16 drop-shadow-lg" draggable={false} />
+              <img src={import.meta.env.BASE_URL + "icon.svg"} alt="" className="size-16 drop-shadow-lg" draggable={false} />
               <Dialog.Title className="mt-4 font-display text-3xl font-medium text-balance">{t("whatsNewTitle")}</Dialog.Title>
               <Dialog.Description className="mt-1 text-sm text-stone-600 tabular-nums dark:text-stone-400">
                 {t("whatsNewVersion").replace("{v}", num(version))}

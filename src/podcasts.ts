@@ -1,4 +1,4 @@
-import { isTauri } from "./platform";
+import { httpFetch, isTauri } from "./platform";
 import type { Station } from "./stations";
 
 /**
@@ -28,8 +28,7 @@ export interface Episode {
 }
 
 async function get(url: string) {
-  const doFetch = isTauri ? ((await import("@tauri-apps/plugin-http")).fetch as unknown as typeof fetch) : window.fetch.bind(window);
-  const res = await doFetch(url, { method: "GET" });
+  const res = await httpFetch(url, { method: "GET" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res;
 }

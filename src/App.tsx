@@ -75,6 +75,8 @@ import { LyricsPanel } from "./components/LyricsPanel";
 import { useProgress } from "./useProgress";
 import { checkForUpdate } from "./updater";
 import { isTauri } from "./platform";
+import { isEmbedded, onHost, toHost } from "./embed";
+import { EmbedNav } from "./components/EmbedNav";
 import { SleepTimer } from "./components/SleepTimer";
 import { prefetchQuality, streamFor, type Quality } from "./quality";
 import { canRecord, useRecorder } from "./recorder";
@@ -105,10 +107,12 @@ export default function App() {
   const [pinnedCountries, setPinnedCountries] = useLocalState<string[]>("yorha.countries", DEFAULT_COUNTRIES);
   const pinCountry = (code: string) => setPinnedCountries((list) => (list.includes(code) ? list : [...list, code]));
   // First launch after install: welcome + initial setup.
-  const [onboarded, setOnboarded] = useLocalState("yorha.onboarded", false);
+  const [onboardedStored, setOnboarded] = useLocalState("yorha.onboarded", false);
+  // As a plugin, the host app already welcomed the user: no setup screens.
+  const onboarded = onboardedStored || isEmbedded;
   // What's New: once per release line (1.4, 1.5…), for people who updated (not on a first install).
   const [seenVersion, setSeenVersion] = useLocalState<string | null>("yorha.seenVersion", null);
-  const showNews = onboarded && seenVersion !== releaseLine(__APP_VERSION__) && hasNews(__APP_VERSION__);
+  const showNews = !isEmbedded && onboarded && seenVersion !== releaseLine(__APP_VERSION__) && hasNews(__APP_VERSION__);
   // Personal touches: your name in greetings, stats and share cards.
   const [userName, setUserName] = useLocalState("yorha.userName", "");
   const name = userName.trim();
@@ -537,7 +541,8 @@ export default function App() {
   const miniVideo = !!station?.tv;
   const miniLayout = useRef(miniVideo);
   const toggleMini = useCallback(async () => {
-    if (switchingRef.current) return;
+    // The mini player is a window of its own: not available inside another app.
+    if (isEmbedded || switchingRef.current) return;
     switchingRef.current = true;
     const next = !mini;
     setSwitching(true);
@@ -646,6 +651,55 @@ export default function App() {
       if (station && !player.isActive) player.play(station);
     } else player.stop();
   });
+
+  // Plugin mode: tell the host what's playing, and take its commands and theme.
+  const bridge = useRef({ toggle, step, station, player, setVolume, setMuted, setTheme });
+  bridge.current = { toggle, step, station, player, setVolume, setMuted, setTheme };
+  useEffect(() => {
+    if (!isEmbedded) return;
+    const offs = [
+      onHost("theme", (m) => bridge.current.setTheme(m.dark ? "dark" : "light")),
+      onHost("command", (m) => {
+        const b = bridge.current;
+        switch (m.command) {
+          case "toggle":
+            b.toggle();
+            break;
+          case "play":
+            if (b.station && !b.player.isActive) b.player.play(b.station);
+            break;
+          case "pause":
+          case "stop":
+            if (b.player.isActive) b.player.stop();
+            break;
+          case "next":
+          case "prev":
+            b.step(m.command === "next" ? 1 : -1);
+            break;
+          case "volume":
+            if (typeof m.value === "number") {
+              b.setVolume(Math.max(0, Math.min(1, m.value)));
+              b.setMuted(false);
+            }
+            break;
+        }
+      }),
+    ];
+    toHost("ready", { version: __APP_VERSION__ });
+    return () => offs.forEach((off) => off());
+  }, []);
+  useEffect(() => {
+    if (!isEmbedded) return;
+    toHost("state", {
+      status: player.status,
+      active: player.isActive,
+      station: station ? { id: station.id, name: station.name, network: station.network, color: station.color, glyph: station.glyph, tv: !!station.tv, podcast: !!station.podcast } : null,
+      title: track?.title ?? "",
+      artist: track?.artist ?? "",
+      art: track?.art || station?.podcast?.art || station?.tv?.logo || "",
+      volume: muted ? 0 : volume,
+    });
+  }, [player.status, player.isActive, station, track?.title, track?.artist, track?.art, volume, muted]);
 
   // Keyboard shortcuts (editable in Settings).
   const [storedShortcuts, setShortcuts] = useLocalState<Partial<ShortcutMap>>("yorha.shortcuts", {});
@@ -859,7 +913,8 @@ export default function App() {
     <I18nContext.Provider value={i18n}>
       <DirectionProvider direction={dir}>
         <div className={cn("transition-opacity ease-out", switching ? "opacity-0 duration-150" : "opacity-100 duration-300")}>
-          {!mini && <Backdrop station={station} artSrc={art?.src} />}
+          {/* As a plugin, the host app's own background shows through. */}
+          {!mini && !isEmbedded && <Backdrop station={station} artSrc={art?.src} />}
         </div>
         {theater && station && !mini && (
           <VideoStage
@@ -953,7 +1008,7 @@ export default function App() {
             </div>
           ) : (
             <>
-              <Sidebar
+              {!isEmbedded && <Sidebar
                 filter={filter}
                 query={query}
                 onFilter={(f) => {
@@ -968,9 +1023,28 @@ export default function App() {
                 onAllCountries={() => setCountriesOpen(true)}
                 countries={pinnedCountries}
                 onCountries={setPinnedCountries}
-              />
+              />}
               <main className="flex min-w-0 flex-1 flex-col">
                 <TopBar
+                  nav={
+                    isEmbedded ? (
+                      <EmbedNav
+                        filter={filter}
+                        query={query}
+                        onFilter={(f) => {
+                          setFilter(f);
+                          setTab("stations");
+                        }}
+                        onQuery={(v) => {
+                          setQuery(v);
+                          setTab("stations");
+                        }}
+                        onAddStation={() => setAddOpen(true)}
+                        onAllCountries={() => setCountriesOpen(true)}
+                        countries={pinnedCountries}
+                      />
+                    ) : undefined
+                  }
                   greeting={greetingOn && name ? makeGreeting(lang, name, greetSeed) : ""}
                   lang={lang}
                   onLang={setLang}
