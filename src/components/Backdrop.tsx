@@ -22,12 +22,17 @@ export function Backdrop({ station, artSrc }: Props) {
             className="absolute -inset-[15%] size-[130%] max-w-none object-cover opacity-45 blur-[90px] saturate-150 dark:opacity-35"
           />
         ) : (
+          // Soft color fields drawn as gradients: the same look as blurred circles, without a
+          // full-window blur filter to repaint.
           <>
             <div
-              className="absolute -top-1/4 -left-1/6 size-[70vmax] rounded-full opacity-30 blur-[100px] dark:opacity-25"
-              style={{ backgroundColor: station?.color ?? "var(--accent)" }}
+              className="absolute -top-1/4 -left-1/6 size-[70vmax] opacity-30 dark:opacity-25"
+              style={{ background: `radial-gradient(closest-side, ${station?.color ?? "var(--accent)"}, transparent)` }}
             />
-            <div className="absolute -right-1/5 -bottom-1/3 size-[60vmax] rounded-full bg-accent opacity-20 blur-[110px] dark:opacity-15" />
+            <div
+              className="absolute -right-1/5 -bottom-1/3 size-[60vmax] opacity-20 dark:opacity-15"
+              style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }}
+            />
           </>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import type { Track } from "../metadata";
 import { MOODS, type Mood, type Station } from "../stations";
@@ -144,7 +144,8 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 function Shelf({ title, icon, wide, onAll, children }: { title: string; icon?: ReactNode; wide?: boolean; onAll: () => void; children: ReactNode }) {
   const { t } = useI18n();
   return (
-    <section className="flex min-w-0 flex-col gap-2">
+    // Shelves off screen are skipped until they scroll into view (content-visibility): All Stations has hundreds of covers.
+    <section className="flex min-w-0 flex-col gap-2 [contain-intrinsic-size:auto_15rem] [content-visibility:auto]">
       <div className="flex items-center gap-2">
         {icon && <span className="text-accent [&_svg]:size-[18px]">{icon}</span>}
         <h3 className="font-display text-xl font-medium">{title}</h3>
@@ -160,25 +161,26 @@ function Shelf({ title, icon, wide, onAll, children }: { title: string; icon?: R
 interface TileProps {
   s: Station;
   variant?: number;
-  current: string | null;
+  /** This station is the one loaded in the player. */
+  current: boolean;
+  /** It is playing (only true for the current station). */
   playing: boolean;
-  favorites: string[];
+  fav: boolean;
   onSelect: (s: Station) => void;
   onToggleFavorite: (id: string) => void;
   onRemove: (s: Station) => void;
   onMoods: (s: Station, moods: Mood[] | null) => void;
 }
 
-function StationTile({ s, variant, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
+// Memoized: a library has hundreds of these, and the app above re-renders for every clock tick and track change.
+const StationTile = memo(function StationTile({ s, variant, current, playing, fav, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
-  const current = s.id === currentId;
-  const fav = favorites.includes(s.id);
   const artClass = cn(
     "sheen w-full rounded-xl shadow-md shadow-stone-900/15 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-accent",
     current && "outline-2 outline-offset-2 outline-accent",
   );
   return (
-    <li className="group relative">
+    <li className="group relative [contain-intrinsic-size:auto_11rem] [content-visibility:auto]">
       <button
         onClick={() => onSelect(s)}
         className="flex w-full flex-col gap-2 text-start focus-visible:outline-none"
@@ -225,7 +227,7 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
         title={fav ? t("unfavorite") : t("favorite")}
         aria-pressed={fav}
         className={cn(
-          "absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white",
+          "absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/45 text-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white",
           fav ? "opacity-100" : "opacity-0 group-hover:opacity-100",
         )}
       >
@@ -234,7 +236,7 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
       <StationMoodsMenu
         station={s}
         onMoods={onMoods}
-        className="absolute end-11 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white data-popup-open:opacity-100"
+        className="absolute end-11 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white data-popup-open:opacity-100"
       >
         <TagIcon width={15} height={15} />
       </StationMoodsMenu>
@@ -242,19 +244,17 @@ function StationTile({ s, variant, current: currentId, playing, favorites, onSel
         onClick={() => onRemove(s)}
         aria-label={`${t("remove")} ${s.name}`}
         title={t("removeStation")}
-        className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white opacity-0 backdrop-blur-sm group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+        className="absolute start-2 top-2 inline-flex size-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
       >
         <CloseIcon width={14} height={14} />
       </button>
     </li>
   );
-}
+});
 
 /** Compact text row: name, where it's from, tags. No artwork, so long lists stay light. */
-function StationRow({ s, current: currentId, playing, favorites, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
+const StationRow = memo(function StationRow({ s, current, playing, fav, onSelect, onToggleFavorite, onRemove, onMoods }: TileProps) {
   const { t } = useI18n();
-  const current = s.id === currentId;
-  const fav = favorites.includes(s.id);
   const small =
     "inline-flex size-8 shrink-0 items-center justify-center rounded-full text-stone-500 opacity-0 transition-opacity hover:bg-stone-900/5 hover:text-stone-900 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white";
   return (
@@ -292,7 +292,7 @@ function StationRow({ s, current: currentId, playing, favorites, onSelect, onTog
       </button>
     </li>
   );
-}
+});
 
 export function Library(p: Props) {
   const { t, lang, num } = useI18n();
@@ -300,14 +300,21 @@ export function Library(p: Props) {
   const video = p.stations.filter((s) => s.youtube);
   // Neighbouring cards get different cover designs.
   const variants = assignCoverVariants([...radio, ...video]);
-  const tileProps = {
-    current: p.currentId,
-    playing: p.playing,
-    favorites: p.favorites,
-    onSelect: p.onSelect,
-    onToggleFavorite: p.onToggleFavorite,
-    onRemove: p.onRemove,
-    onMoods: p.onMoods,
+  // Callbacks that never change identity, so memoized tiles skip re-rendering.
+  const latest = useRef(p);
+  latest.current = p;
+  const handlers = useMemo(
+    () => ({
+      onSelect: (s: Station) => latest.current.onSelect(s),
+      onToggleFavorite: (id: string) => latest.current.onToggleFavorite(id),
+      onRemove: (s: Station) => latest.current.onRemove(s),
+      onMoods: (s: Station, moods: Mood[] | null) => latest.current.onMoods(s, moods),
+    }),
+    [],
+  );
+  const tileProps = (s: Station) => {
+    const current = s.id === p.currentId;
+    return { current, playing: current && p.playing, fav: p.favorites.includes(s.id), ...handlers };
   };
   return (
     <Tabs.Root value={p.tab} onValueChange={(v) => p.onTab(v as LibraryTab)} className="glass m-4 mt-3 flex min-h-0 flex-1 flex-col rounded-3xl pt-3">
@@ -402,7 +409,7 @@ export function Library(p: Props) {
                 </div>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
                   {[...p.forYou.usual.slice(0, 2), ...p.forYou.discover].slice(0, 6).map((s) => (
-                    <StationTile key={`fy-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                    <StationTile key={`fy-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                   ))}
                 </ul>
               </section>
@@ -463,14 +470,14 @@ export function Library(p: Props) {
                 {p.browse.favorites.length > 0 && (
                   <Shelf title={t("favorites")} onAll={() => p.browse!.onFilter("favorites")}>
                     {p.browse.favorites.slice(0, 14).map((s) => (
-                      <StationTile key={`fav-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      <StationTile key={`fav-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                     ))}
                   </Shelf>
                 )}
                 {video.length > 0 && (
                   <Shelf title={t("sectionVideo")} onAll={() => p.browse!.onFilter("video")}>
                     {video.slice(0, 12).map((s) => (
-                      <StationTile key={`v-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      <StationTile key={`v-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                     ))}
                   </Shelf>
                 )}
@@ -479,7 +486,7 @@ export function Library(p: Props) {
                   return list.length ? (
                     <Shelf key={m} title={t(moodKey(m))} icon={MOOD_ICONS[m]} onAll={() => p.browse!.onFilter(m)}>
                       {list.slice(0, 14).map((s) => (
-                        <StationTile key={`${m}-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                        <StationTile key={`${m}-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                       ))}
                     </Shelf>
                   ) : null;
@@ -487,7 +494,7 @@ export function Library(p: Props) {
                 {radio.some((s) => !s.moods.length) && (
                   <Shelf title={t("sectionRadio")} onAll={() => p.browse!.onFilter("radio")}>
                     {radio.filter((s) => !s.moods.length).slice(0, 14).map((s) => (
-                      <StationTile key={`r-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      <StationTile key={`r-${s.id}`} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                     ))}
                   </Shelf>
                 )}
@@ -500,13 +507,13 @@ export function Library(p: Props) {
                 {p.view === "list" ? (
                   <ul className="flex flex-col gap-0.5">
                     {radio.map((s) => (
-                      <StationRow key={s.id} s={s} {...tileProps} />
+                      <StationRow key={s.id} s={s} {...tileProps(s)} />
                     ))}
                   </ul>
                 ) : (
                   <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
                     {radio.map((s) => (
-                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                     ))}
                   </ul>
                 )}
@@ -518,13 +525,13 @@ export function Library(p: Props) {
                 {p.view === "list" ? (
                   <ul className="flex flex-col gap-0.5">
                     {video.map((s) => (
-                      <StationRow key={s.id} s={s} {...tileProps} />
+                      <StationRow key={s.id} s={s} {...tileProps(s)} />
                     ))}
                   </ul>
                 ) : (
                   <ul className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-x-4 gap-y-5">
                     {video.map((s) => (
-                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps} />
+                      <StationTile key={s.id} s={s} variant={variants.get(s.id)} {...tileProps(s)} />
                     ))}
                   </ul>
                 )}
@@ -546,7 +553,7 @@ export function Library(p: Props) {
                 ) : (
                   <ul className="flex flex-col gap-0.5">
                     {p.directory.stations.map((s) => (
-                      <StationRow key={s.id} s={s} {...tileProps} />
+                      <StationRow key={s.id} s={s} {...tileProps(s)} />
                     ))}
                   </ul>
                 )}
