@@ -22,7 +22,7 @@ export const buttonDanger =
 export const buttonTinted =
   "h-9 rounded-full bg-accent/12 px-5 text-sm font-semibold text-accent transition-[background-color,scale] duration-150 ease-out hover:bg-accent/20 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 export const buttonSecondary =
-  "h-9 rounded-full px-4 text-sm font-medium text-stone-700 hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10";
+  "h-9 rounded-full bg-stone-900/[0.06] px-4 text-sm font-medium text-stone-700 transition-colors duration-150 hover:bg-stone-900/10 active:bg-stone-900/15 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.08] dark:text-stone-300 dark:hover:bg-white/[0.14] dark:active:bg-white/20";
 const input =
   "h-10 w-full rounded-lg bg-white/70 px-3 text-sm text-ink shadow-inner shadow-stone-900/5 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:outline-2 focus:outline-accent dark:bg-white/10";
 

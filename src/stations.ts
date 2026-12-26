@@ -119,6 +119,10 @@ const youtube = (
   glyph,
 });
 
+/** Ogg streams (Fallout.fm) play on Windows and Linux; on systems that can't play them they're left out. */
+const oggPlays = typeof Audio === "undefined" || new Audio().canPlayType('audio/ogg; codecs="vorbis"') !== "";
+export const canPlay = (s: Station) => oggPlays || !/\.ogg(\?|$)/i.test(s.stream);
+
 export const STATIONS: Station[] = [
   {
     id: "coderadio",
@@ -225,7 +229,7 @@ export const STATIONS: Station[] = [
   soma("thistle", "ThistleRadio", "Celtic roots and branches", ["world", "medieval"], "#3f7a4a", "TR"),
   soma("suburbsofgoa", "Suburbs of Goa", "Desi-influenced Asian world beats", ["world"], "#c0603a", "SG"),
   soma("reggae", "Heavyweight Reggae", "Reggae, ska and rocksteady", ["world"], "#3f8a3f", "HR"),
-  soma("tikitime", "Tiki Time", "Classic tiki and vintage island rhythms", ["world", "fallout"], "#2f8a8a", "TK"),
+  soma("tikitime", "Tiki Time", "Classic tiki and vintage island rhythms", ["world"], "#2f8a8a", "TK"),
   // Persian
   youtube("persian-instrumental", "ApOp8Rt_u-I", "Persian Instrumental", "Persian Focus Temple · YouTube", "Persian instrumental music for deep work", ["persian", "focus"], "#2f6b8a", "PI"),
   youtube("persian-trance", "I7wtna_yK78", "Persian Sufi Trance", "Persian Focus Temple · YouTube", "Slow Persian sounds for focus and calm", ["persian"], "#8a5a2f", "PT"),
@@ -234,7 +238,14 @@ export const STATIONS: Station[] = [
   youtube("oldies-another-room", "qrZL7xdgQvk", "Oldies in Another Room", "Nemo's Dreamscapes · YouTube", "Old records in the next room, and rain", ["fallout", "scenes"], "#7a6a4a", "OR"),
   youtube("vintage-evening-jazz", "AZRWixZJr-Y", "Vintage Evening Radio", "The Vintage Dreamers · YouTube", "1930s and 40s swing on vinyl", ["fallout", "jazz"], "#8a5a3a", "VE"),
   youtube("vintage-noir-jazz", "X6uPtUNOrPs", "Vintage Noir Jazz", "The Sunday Parlor · YouTube", "Slow 1940s jazz and vinyl crackle", ["fallout", "jazz"], "#4a3a2f", "VN"),
-  soma("illstreet", "Illinois Street Lounge", "Bachelor pad, exotica and vintage music of tomorrow", ["fallout", "jazz"], "#a07a3a", "IL"),
+  soma("illstreet", "Illinois Street Lounge", "Bachelor pad, exotica and vintage music of tomorrow", ["jazz"], "#a07a3a", "IL"),
+  // Wasteland radio: the songs the Fallout games play on their in-game stations, and 1930s–50s swing.
+  directory("megaton-cafe", "Megaton Cafe Radio", "Megaton Cafe", "A wasteland jukebox: 1920s to 50s swing and big band", ["fallout", "jazz"], "http://us2.internet-radio.com:8443/stream", "https://www.megatoncaferadio.com/", "#5a6b2f", "MG"),
+  directory("falloutfm-gnr", "Galaxy News Radio", "Fallout.fm", "The songs from Fallout 3's radio", ["fallout", "game"], "http://fallout.fm:8000/falloutfm2.ogg", "http://fallout.fm/", "#3f5a3a", "GN"),
+  directory("falloutfm-rnv", "Radio New Vegas", "Fallout.fm", "The songs from Fallout: New Vegas's radio", ["fallout", "game"], "http://fallout.fm:8000/falloutfm3.ogg", "http://fallout.fm/", "#8a5a2a", "NV"),
+  directory("falloutfm-dcr", "Diamond City Radio", "Fallout.fm", "The songs from Fallout 4's radio", ["fallout", "game"], "http://fallout.fm:8000/falloutfm6.ogg", "http://fallout.fm/", "#2f4a5a", "DC"),
+  directory("pumpkin-1940s", "1940s Radio", "Pumpkin FM", "Big band, swing and old-time radio from the 1940s", ["fallout", "jazz"], "https://cast2.asurahosting.com/proxy/1940sradio/stream", "https://pumpkinfm.com/", "#7a4a3a", "40"),
+  directory("walm-classic-vinyl", "Classic Vinyl HD", "WALM", "Big bands and crooners, 1930s to 60s (320k)", ["fallout", "jazz"], "https://icecast.walmradio.com:8443/classic", "https://walmradio.com/classic", "#6b5a3a", "CV"),
   // Interstellar
   soma("spacestation", "Space Station Soma", "Spaced-out ambient and mid-tempo electronica", ["interstellar", "electronic"], "#3a4a8a", "SS"),
   soma("missioncontrol", "Mission Control", "Ambient music with real NASA mission audio", ["interstellar", "ambient"], "#2f3f6b", "MC"),
@@ -249,6 +260,20 @@ export const STATIONS: Station[] = [
   youtube("tokyo-rain-90s", "J6G-B1DoDAU", "Tokyo, 1990s, Raining", "The Last Cassette · YouTube", "Midnight rain and quiet lofi", ["scenes", "lofi"], "#2f5a7a", "TY"),
   youtube("polar-station", "BNjSqI8FKTk", "Dark Station: Polar Rift", "Ambient Outpost · YouTube", "A winter sci-fi outpost at night", ["scenes", "interstellar"], "#3a5a6b", "PR"),
   youtube("containment", "2T0bV1E6zxA", "Containment", "Ambient Outpost · YouTube", "Dark winter ambient", ["scenes", "ambient"], "#2f3a3f", "CT"),
+  // Game worlds: quiet moments from The Last of Us, Life is Strange, GTA VI, NieR:Automata and Resident Evil.
+  youtube("sr-tlou-sunset", "fFQaFiWEqAU", "Golden Sunset with Ellie", "Soft Respawn · YouTube", "The Last of Us: a soft breeze and Ellie's guitar", ["scenes", "game"], "#a0702f", "TL"),
+  youtube("sr-tlou-rain", "yAv_7rUrq_4", "Quiet Rain, Warm Fire", "Soft Respawn · YouTube", "The Last of Us: rain, a fire and Ellie's walkman", ["scenes", "game"], "#5a4a3a", "EW"),
+  youtube("sr-lis-truck", "9t6EhOEzeAo", "Inside Chloe's Truck", "Soft Respawn · YouTube", "Life is Strange: rain and old memories", ["scenes", "game"], "#4a5a6b", "LS"),
+  youtube("sr-lis-dorm", "n7GQ0IdlVcY", "Max's Dorm Room", "Soft Respawn · YouTube", "Life is Strange: rain and a cup of coffee", ["scenes", "game"], "#6b5a7a", "MD"),
+  youtube("sr-lis-arcadia", "Z1WUZbyJjHI", "Autumn Morning at Arcadia Bay", "Soft Respawn · YouTube", "Life is Strange: a cozy morning with Max", ["scenes", "game"], "#a05a3a", "AR"),
+  youtube("sr-gta6-sunset", "hWiSeoundnQ", "A Quiet Sunset in Leonida", "Soft Respawn · YouTube", "GTA VI: gentle waves, no music", ["scenes", "game", "noise"], "#c06a4a", "LE"),
+  youtube("gta6-rainy-vice", "HQvJ-AIxOz4", "Rainy Night in Vice City", "DayDream Gaming · YouTube", "GTA VI: a quiet walk in the rain", ["scenes", "game", "noise"], "#4a3a6b", "VC"),
+  youtube("gta6-pause", "5PFvGeLAwRk", "GTA VI Pause Music", "Alien Worlds · YouTube", "An hour of the pause-menu soundscape", ["scenes", "game", "ambient"], "#8a3a6b", "G6"),
+  youtube("nier-yorha-ambience", "tQ-31hv3N5s", "YoRHa Ambience", "Ambient Fantasy · YouTube", "NieR:Automata music to relax and study", ["scenes", "game", "focus"], "#6b6a5a", "2B"),
+  youtube("nier-peaceful", "5fXpDS2u-Ek", "Peaceful NieR", "Sleepy Game Ambience · YouTube", "NieR:Automata and Replicant music and ambience", ["scenes", "game"], "#5a5a4a", "NR"),
+  youtube("nier-chill-mix", "nPACM1xmAqg", "NieR Chill Mix", "Square Enix Music · YouTube", "An hour of NieR, mixed by DJ KRO", ["game", "scenes"], "#3a3a3a", "NX"),
+  youtube("nier-piano-rain", "2hCLfuwGB-4", "NieR Piano in the Rain", "Square Enix Music · YouTube", "NieR piano collections on a rainy night", ["game", "scenes", "instrumental"], "#2f3f4f", "NP"),
+  youtube("sr-re9-rainy", "a4FbpcC51S4", "Working Late on a Rainy Night", "Soft Respawn · YouTube", "Resident Evil: Grace's desk and the rain", ["scenes", "game"], "#3a2f2f", "RE"),
   youtube("claude-fm", "tRsQsTMvPNg", "Claude FM", "YouTube", "Music for coding with Claude", ["coding", "focus", "lofi"], "#c4623f", "C"),
   youtube("lofi-girl", "rFZHOHl-L8A", "Lofi Girl", "YouTube", "lofi hip hop radio, beats to relax/study to", ["lofi", "focus"], "#a0663c", "LG"),
   youtube("lofi-girl-synth", "4xDzrJKXOOY", "Synthwave Radio", "Lofi Girl · YouTube", "Synthwave beats to chill/game to", ["synthwave"], "#7b4fb8", "SR"),
@@ -264,6 +289,17 @@ export const STATIONS: Station[] = [
   youtube("ambient-rock", "uxKzgThH9Ms", "Ambient Guitar Rock", "Velvet Guitar Sky · YouTube", "Guitar-driven instrumental rock", ["instrumental"], "#4a4f8a", "GR"),
   youtube("slow-blues", "HzQnvF6smik", "Instrumental Blues", "Chicago Blues Radio · YouTube", "Slow blues for focus & night work", ["instrumental", "jazz"], "#2f4f7a", "IB"),
   youtube("classical-piano", "y6TZHLAzg5o", "Classical Piano & Fireplace", "Odd Eagle · YouTube", "Mozart, Chopin, Beethoven, Bach", ["classical", "focus"], "#7a5a2e", "CP"),
+  // Essential Classics: long, calm classical mixes.
+  youtube("ec-classical-focus", "LwTv8S5co5Q", "Classical Focus", "Essential Classics · YouTube", "Classical music for studying", ["classical", "focus"], "#6b4a2e", "CF"),
+  youtube("ec-deep-focus", "uqtFjrDwL1E", "Deep Focus", "Essential Classics · YouTube", "Classical music for thinking", ["classical", "focus", "coding"], "#3a4a6b", "DF"),
+  youtube("ec-morning-study", "usQvdsTRVgE", "Morning Study Session", "Essential Classics · YouTube", "Chopin, Grieg and Debussy for focus", ["classical", "focus"], "#8a6a3a", "MS"),
+  youtube("ec-quiet-mornings", "ZBHTd3WU2To", "Quiet Mornings", "Essential Classics · YouTube", "Grieg, Bach, Schubert and Mozart", ["classical"], "#7a7a4a", "QM"),
+  youtube("ec-writing", "q5ZEaPY98p8", "Classical Music for Writing", "Essential Classics · YouTube", "Rachmaninoff, Mozart and Tchaikovsky", ["classical", "focus"], "#5a3a4a", "CW"),
+  youtube("ec-tchaikovsky", "js6zXgxk0cQ", "Best of Tchaikovsky", "Essential Classics · YouTube", "Swan Lake, the Nutcracker and more", ["classical"], "#6b2f3a", "TC"),
+  youtube("ec-bach", "rU90XOXo7WA", "Best of Bach", "Essential Classics · YouTube", "Fifteen essential pieces", ["classical"], "#4a3a2a", "BA"),
+  youtube("ec-chopin", "fFPLd2m51Hk", "Chopin: The Best Piano Pieces", "Essential Classics · YouTube", "Nocturnes, études, preludes and ballades", ["classical", "instrumental"], "#2f3a4a", "CH"),
+  youtube("ec-chopin-focus", "OYifjZ8jLQs", "Chopin for Study and Focus", "Essential Classics · YouTube", "Three hours of calm piano", ["classical", "focus"], "#3a4f5a", "CS"),
+  youtube("ec-mozart", "il6RqTSw0tY", "4 Hours of Mozart", "Essential Classics · YouTube", "Mozart's greatest works", ["classical"], "#8a5a2a", "MZ"),
 ];
 
 export const MOODS: Mood[] = [

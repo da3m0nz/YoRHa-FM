@@ -238,7 +238,7 @@ export function PodcastBrowser(p: Props) {
                       markEpisodeDone(e.guid, !prog?.done);
                       bump((n) => n + 1);
                     }}
-                    className="mt-1 shrink-0 rounded-full px-2.5 py-1 text-xs text-stone-500 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-stone-900/5 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-400 dark:hover:bg-white/10"
+                    className="mt-1 shrink-0 rounded-full bg-stone-900/[0.06] px-2.5 py-1 text-xs text-stone-600 transition-colors hover:bg-stone-900/10 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.08] dark:text-stone-300 dark:hover:bg-white/[0.14]"
                   >
                     {prog?.done ? t("podMarkUnplayed") : t("podMarkPlayed")}
                   </button>

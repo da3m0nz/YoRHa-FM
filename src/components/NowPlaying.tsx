@@ -213,7 +213,19 @@ export function NowPlaying(p: Props) {
             </div>
           ) : (
             <>
-              <h1 className="line-clamp-2 font-display text-[calc(2.25rem*(0.55+0.45*var(--np)))] leading-tight font-medium text-balance select-text rtl:text-right" dir="auto" title={track?.title}>
+              <h1
+                className={cn(
+                  "line-clamp-2 font-display font-medium text-balance select-text rtl:text-right",
+                  // Persian and Arabic letters reach higher and lower: tight lines would overlap.
+                  /[\u0600-\u06FF]/.test(track?.title ?? "") ? "leading-normal" : "leading-tight",
+                  // Episode names and long titles get a smaller size, so two lines hold them.
+                  s.podcast || (track?.title?.length ?? 0) > 48
+                    ? "text-[calc(1.625rem*(0.6+0.4*var(--np)))]"
+                    : "text-[calc(2.25rem*(0.55+0.45*var(--np)))]",
+                )}
+                dir="auto"
+                title={track?.title}
+              >
                 {track?.title || t("unknownTrack")}
               </h1>
               <p className="truncate text-xl text-accent select-text rtl:text-right" dir="auto">
