@@ -20,7 +20,7 @@ export function transitionTheme(apply: () => void, x?: number, y?: number, opts:
   }
   // Without snapshots: colours cross-fade in place. Used while a dialog is open, because
   // WebKit snapshots glass (backdrop-filter) layers badly and the page flashes "glassy".
-  if (!doc.startViewTransition || opts.snapshot === false) {
+  if (!doc.startViewTransition || opts.snapshot === false || document.hidden) {
     root.classList.add("theme-fade");
     flushSync(apply);
     window.setTimeout(() => root.classList.remove("theme-fade"), 600);
@@ -39,7 +39,8 @@ export function transitionTheme(apply: () => void, x?: number, y?: number, opts:
       ),
     )
     .catch(() => {});
-  vt.finished.finally(() => root.classList.remove("vt-theme"));
+  // A skipped transition (window hidden, another one started) rejects these: not an error.
+  vt.finished.finally(() => root.classList.remove("vt-theme")).catch(() => {});
 }
 
 /** Switch language with a soft cross-fade (the layout may flip between LTR and RTL). */
@@ -50,7 +51,7 @@ export function transitionLanguage(apply: () => void, opts: { snapshot?: boolean
     flushSync(apply);
     return;
   }
-  if (!doc.startViewTransition || opts.snapshot === false) {
+  if (!doc.startViewTransition || opts.snapshot === false || document.hidden) {
     // Fade the page (not dialogs) back in after the switch.
     flushSync(apply);
     root.classList.remove("lang-fade");
@@ -61,5 +62,6 @@ export function transitionLanguage(apply: () => void, opts: { snapshot?: boolean
   }
   root.classList.add("vt-lang");
   const vt = doc.startViewTransition(() => flushSync(apply));
-  vt.finished.finally(() => root.classList.remove("vt-lang"));
+  vt.ready.catch(() => {});
+  vt.finished.finally(() => root.classList.remove("vt-lang")).catch(() => {});
 }

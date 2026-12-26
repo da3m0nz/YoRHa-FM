@@ -97,6 +97,8 @@ export default function App() {
   // Every track heard, across stations and sessions (newest first).
   const [seen, setSeen] = useLocalState<SeenTrack[]>("yorha.history", []);
   const [filter, setFilter] = useState<Filter>("all");
+  // Clicking the page you're on again takes you back to its start (for example from a podcast to the podcast home).
+  const [navTick, setNavTick] = useState(0);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<LibraryTab>("stations");
   const [customStations, setCustomStations] = useLocalState<Station[]>("yorha.customStations", []);
@@ -761,7 +763,7 @@ export default function App() {
   shortcutsRef.current = shortcuts;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
+      const el = e.target instanceof Element ? e.target : null;
       const typing = !!el?.closest("input, textarea, [contenteditable], [data-recording]");
       let combo = comboFromEvent(e);
       if (!combo) return;
@@ -1012,6 +1014,7 @@ export default function App() {
                 filter={filter}
                 query={query}
                 onFilter={(f) => {
+                  if (f === filter) setNavTick((n) => n + 1);
                   setFilter(f);
                   setTab("stations");
                 }}
@@ -1032,6 +1035,7 @@ export default function App() {
                         filter={filter}
                         query={query}
                         onFilter={(f) => {
+                          if (f === filter) setNavTick((n) => n + 1);
                           setFilter(f);
                           setTab("stations");
                         }}
@@ -1172,6 +1176,7 @@ export default function App() {
                     custom={
                       filter === "podcasts" ? (
                         <PodcastBrowser
+                          key={navTick}
                           following={podcasts}
                           onFollow={(pod, follow) => setPodcasts((prev) => (follow ? [pod, ...prev.filter((x) => x.feedUrl !== pod.feedUrl)] : prev.filter((x) => x.feedUrl !== pod.feedUrl)))}
                           onPlay={playEpisode}

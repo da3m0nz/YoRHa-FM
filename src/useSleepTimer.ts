@@ -15,12 +15,21 @@ export function useSleepTimer(onExpire: () => void) {
 
   useEffect(() => {
     if (until === null) return;
+    let shown = -1;
     const id = window.setInterval(() => {
       const t = Date.now();
-      setNow(t);
       if (t >= until) {
         setUntil(null);
         expire.current();
+        return;
+      }
+      // Re-render only when the shown second changes, or smoothly during the final fade-out:
+      // the whole app sits under this hook.
+      const left = until - t;
+      const sec = Math.ceil(left / 1000);
+      if (sec !== shown || left <= FADE_MS) {
+        shown = sec;
+        setNow(t);
       }
     }, 250);
     return () => window.clearInterval(id);

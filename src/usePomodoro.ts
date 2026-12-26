@@ -56,11 +56,22 @@ export function usePomodoro(onPhaseEnd: (finished: Phase, next: Phase) => void) 
   const running = state.endsAt !== null;
   const left = running ? Math.max(0, Math.ceil((state.endsAt! - now) / 1000)) : state.remaining;
 
+  // Check often so the clock turns over on time, but only re-render when the shown second changes:
+  // the whole app sits under this hook, and redrawing it four times a second kept the CPU busy.
   useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setNow(Date.now()), 250);
+    const ends = state.endsAt;
+    if (ends === null) return;
+    let shown = Math.ceil((ends - Date.now()) / 1000);
+    const id = window.setInterval(() => {
+      const t = Date.now();
+      const sec = Math.ceil((ends - t) / 1000);
+      if (sec !== shown) {
+        shown = sec;
+        setNow(t);
+      }
+    }, 250);
     return () => window.clearInterval(id);
-  }, [running]);
+  }, [state.endsAt]);
 
   const advance = useCallback(
     (s: TimerState, auto: boolean): TimerState => {
