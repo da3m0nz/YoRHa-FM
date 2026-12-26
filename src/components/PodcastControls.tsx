@@ -71,7 +71,7 @@ export function PodcastControls({ media, speed, onSpeed }: { media: () => HTMLMe
             <ForwardIcon width={18} height={18} />
           </button>
           <Menu.Root>
-            <Menu.Trigger className="h-7 min-w-11 rounded-full px-2 text-xs font-semibold text-stone-600 tabular-nums hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10" aria-label={t("podSpeed")} title={t("podSpeed")}>
+            <Menu.Trigger className="h-7 min-w-11 rounded-full bg-stone-900/[0.06] px-2 text-xs font-semibold text-stone-600 tabular-nums transition-colors hover:bg-stone-900/10 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.08] dark:text-stone-300 dark:hover:bg-white/[0.14]" aria-label={t("podSpeed")} title={t("podSpeed")}>
               {num(speed)}×
             </Menu.Trigger>
             <Menu.Portal>

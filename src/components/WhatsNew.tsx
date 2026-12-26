@@ -3,10 +3,16 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useI18n, type TKey } from "../i18n";
 import { openExternal } from "../platform";
 import { buttonPrimary, dialogBackdrop } from "./AddStationDialog";
-import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon, RecordIcon, DownloadIcon, PulseIcon, SparklesIcon, RadioactiveIcon, PlanetIcon, WindowIcon } from "./Icons";
+import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon, TvIcon, WavesIcon, RecordIcon, DownloadIcon, PulseIcon, SparklesIcon, RadioactiveIcon, PlanetIcon, WindowIcon, ViolinIcon, GamepadIcon } from "./Icons";
 
 /** The headline features of each version, shown once after updating to it. */
 const NEWS: Record<string, { icon: ReactNode; title: TKey; body: TKey }[]> = {
+  "1.9": [
+    { icon: <PulseIcon width={22} height={22} />, title: "new19_fast", body: "new19_fastBody" },
+    { icon: <RadioactiveIcon width={22} height={22} />, title: "new19_fallout", body: "new19_falloutBody" },
+    { icon: <ViolinIcon width={22} height={22} />, title: "new19_classical", body: "new19_classicalBody" },
+    { icon: <GamepadIcon width={22} height={22} />, title: "new19_scenes", body: "new19_scenesBody" },
+  ],
   "1.7": [
     { icon: <SparklesIcon width={22} height={22} />, title: "new17_moods", body: "new17_moodsBody" },
     { icon: <RadioactiveIcon width={22} height={22} />, title: "new17_fallout", body: "new17_falloutBody" },

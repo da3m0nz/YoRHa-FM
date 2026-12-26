@@ -7,9 +7,9 @@ const SELECTOR = ".glass, .sheen";
  * surface under the cursor, so their CSS light can follow the mouse.
  * One document-level listener, throttled to one update per frame.
  */
-export function useSpotlight() {
+export function useSpotlight(enabled = true) {
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (!enabled || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     let last: PointerEvent | null = null;
 
@@ -35,5 +35,5 @@ export function useSpotlight() {
       document.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [enabled]);
 }

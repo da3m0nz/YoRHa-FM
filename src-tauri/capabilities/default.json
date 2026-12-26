@@ -59,6 +59,7 @@
     "allow-remove-app",
     "allow-media-update",
     "allow-get-start-minimized",
+    "allow-install-stamp",
     "allow-set-start-minimized",
     "allow-write-text-file",
     "allow-read-text-file",

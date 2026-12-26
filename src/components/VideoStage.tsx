@@ -82,7 +82,7 @@ export function VideoStage(p: Props) {
 
   const hidden = idle && p.fullscreen;
   const button =
-    "inline-flex size-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-[background-color,scale,color] duration-150 ease-out hover:bg-white/20 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+    "inline-flex size-10 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/10 transition-[background-color,scale,color] duration-150 ease-out hover:bg-black/65 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
   const bars = cn("z-50 flex items-center gap-2 transition-opacity duration-300 ease-out", hidden && "pointer-events-none opacity-0");
 
   return (

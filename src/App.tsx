@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { MOODS, STATIONS, type Mood, type Station } from "./stations";
+import { MOODS, STATIONS, canPlay, type Mood, type Station } from "./stations";
 import { DICTS, I18nContext, localizeDigits, moodKey, type Lang, type TKey } from "./i18n";
 import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
@@ -112,6 +112,22 @@ export default function App() {
   const [onboardedStored, setOnboarded] = useLocalState("yorha.onboarded", false);
   // As a plugin, the host app already welcomed the user: no setup screens.
   const onboarded = onboardedStored || isEmbedded;
+  // After every update or reinstall the welcome screens show again (with the current settings),
+  // so you can change them. The program file's install time tells the copies apart.
+  const [installStamp, setInstallStamp] = useLocalState<number | null>("yorha.installStamp", null);
+  const [newInstall, setNewInstall] = useState<number | null>(null);
+  useEffect(() => {
+    if (!isTauri) return;
+    void import("@tauri-apps/api/core")
+      .then(({ invoke }) => invoke<number | null>("install_stamp"))
+      .then((stamp) => {
+        if (stamp == null || stamp === installStamp) return;
+        setNewInstall(stamp);
+        setOnboarded(false);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // What's New: once per release line (1.4, 1.5…), for people who updated (not on a first install).
   const [seenVersion, setSeenVersion] = useLocalState<string | null>("yorha.seenVersion", null);
   const showNews = !isEmbedded && onboarded && seenVersion !== releaseLine(__APP_VERSION__) && hasNews(__APP_VERSION__);
@@ -152,7 +168,7 @@ export default function App() {
   );
   const allStations = useMemo(() => {
     const hidden = new Set(hiddenIds);
-    return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id)).map(withMoods);
+    return [...STATIONS, ...customStations, ...directoryStations].filter((s) => !hidden.has(s.id) && canPlay(s)).map(withMoods);
   }, [customStations, directoryStations, hiddenIds, withMoods]);
   // Live TV: the channel being watched (TV channels aren't in the station list), favorites and recents.
   const [tvStation, setTvStation] = useLocalState<Station | null>("yorha.tvStation", null);
@@ -232,7 +248,6 @@ export default function App() {
   // Lyrics: fetched only while the Lyrics tab is open.
   const lyrics = useLyrics(track, np?.duration, tab === "lyrics");
   const progress = useProgress(np);
-  useSpotlight();
 
   const i18n = useMemo(() => ({ lang, t: (k: TKey) => DICTS[lang][k], num: (v: string | number) => localizeDigits(v, lang) }), [lang]);
   const dir = lang === "fa" ? "rtl" : "ltr";
@@ -454,6 +469,8 @@ export default function App() {
   };
 
   const showVideo = !!(station?.youtube || station?.tv) && ["playing", "loading", "retrying", "paused"].includes(player.status);
+  // The light that follows the pointer redraws glass on every move: off while a video plays.
+  useSpotlight(!showVideo);
 
   // Ambient sounds can only start after a user gesture; resume saved levels on the first one.
   const ambientRef = useRef(ambient);
@@ -916,7 +933,7 @@ export default function App() {
       <DirectionProvider direction={dir}>
         <div className={cn("transition-opacity ease-out", switching ? "opacity-0 duration-150" : "opacity-100 duration-300")}>
           {/* As a plugin, the host app's own background shows through. */}
-          {!mini && !isEmbedded && <Backdrop station={station} artSrc={art?.src} />}
+          {!mini && !isEmbedded && !(theater && station) && <Backdrop station={station} artSrc={art?.src} />}
         </div>
         {theater && station && !mini && (
           <VideoStage
@@ -962,7 +979,9 @@ export default function App() {
             onName={setUserName}
             onDone={() => {
               setOnboarded(true);
-              setSeenVersion(releaseLine(__APP_VERSION__));
+              if (newInstall != null) setInstallStamp(newInstall);
+              // A first install has nothing new to show; after an update, What's New comes next.
+              if (installStamp == null && seenVersion == null) setSeenVersion(releaseLine(__APP_VERSION__));
             }}
           />
         )}
@@ -988,6 +1007,8 @@ export default function App() {
             "flex h-dvh transition-[opacity,scale] ease-out",
             // Scale only while switching: a resting transform would break the glass blur and fixed elements.
             switching ? "scale-[0.97] opacity-0 duration-150" : "opacity-100 duration-300",
+            // Under the theater view nothing of the app shows: skip drawing it (its glass blurs are costly behind video).
+            theater && station && !mini && "invisible",
           )}
         >
           {mini ? (
