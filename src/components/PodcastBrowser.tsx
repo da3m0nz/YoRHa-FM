@@ -203,7 +203,7 @@ export function PodcastBrowser(p: Props) {
                     aria-label={`${t("play")}: ${e.title}`}
                     className={cn(
                       "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent",
-                      current ? "bg-accent text-white" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-white dark:bg-white/10 dark:text-stone-200",
+                      current ? "bg-accent text-on-accent" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-on-accent dark:bg-white/10 dark:text-stone-200",
                     )}
                   >
                     {current && p.playing ? <SpeakerWaveIcon width={15} height={15} /> : <PlayIcon width={14} height={14} />}
@@ -315,7 +315,7 @@ export function PodcastBrowser(p: Props) {
                       <button
                         onClick={() => p.onPlay(podcast, episode)}
                         aria-label={`${t("play")}: ${episode.title}`}
-                        className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent", current ? "bg-accent text-white" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-white dark:bg-white/10 dark:text-stone-200")}
+                        className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent", current ? "bg-accent text-on-accent" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-on-accent dark:bg-white/10 dark:text-stone-200")}
                       >
                         {current && p.playing ? <SpeakerWaveIcon width={15} height={15} /> : <PlayIcon width={14} height={14} />}
                       </button>
@@ -349,7 +349,7 @@ export function PodcastBrowser(p: Props) {
                       <button
                         onClick={() => p.onPlay(podcast, episode)}
                         aria-label={`${t("play")}: ${episode.title}`}
-                        className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent", current ? "bg-accent text-white" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-white dark:bg-white/10 dark:text-stone-200")}
+                        className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent", current ? "bg-accent text-on-accent" : "bg-stone-900/5 text-stone-700 group-hover:bg-accent group-hover:text-on-accent dark:bg-white/10 dark:text-stone-200")}
                       >
                         {current && p.playing ? <SpeakerWaveIcon width={15} height={15} /> : <PlayIcon width={14} height={14} />}
                       </button>

@@ -16,7 +16,7 @@ export const dialogPopup =
 export const dialogBackdrop =
   "fixed inset-0 z-50 bg-stone-900/25 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/50";
 export const buttonPrimary =
-  "h-9 rounded-full bg-accent px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "h-9 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 export const buttonDanger =
   "h-9 rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600";
 export const buttonTinted =
@@ -100,7 +100,7 @@ export function AddStationDialog({ open, onOpenChange, onAdd }: Props) {
                   <Toggle
                     key={m}
                     value={m}
-                    className="h-7 rounded-full border border-stone-900/15 px-3 text-xs font-normal text-stone-600 hover:border-stone-900/30 focus-visible:outline-2 focus-visible:outline-accent data-pressed:border-accent data-pressed:bg-accent data-pressed:text-white dark:border-white/20 dark:text-stone-300"
+                    className="h-7 rounded-full border border-stone-900/15 px-3 text-xs font-normal text-stone-600 hover:border-stone-900/30 focus-visible:outline-2 focus-visible:outline-accent data-pressed:border-accent data-pressed:bg-accent data-pressed:text-on-accent dark:border-white/20 dark:text-stone-300"
                   >
                     {t(moodKey(m))}
                   </Toggle>

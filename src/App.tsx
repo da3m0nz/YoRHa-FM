@@ -6,7 +6,7 @@ import { useLocalState } from "./useLocalState";
 import { usePlayer } from "./usePlayer";
 import { useNowPlaying } from "./useNowPlaying";
 import { useArtwork } from "./useArtwork";
-import { accentVars, hexToRgb, isColorful } from "./color";
+import { hexToRgb, isColorful } from "./color";
 import { trackKey, type Track } from "./metadata";
 import { setMiniWindow, switchMiniLayout } from "./platform";
 import { Sidebar, type Filter } from "./components/Sidebar";
@@ -257,20 +257,6 @@ export default function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
   }, [lang, dir]);
-
-  // One accent per view: the cover's color when it has one, otherwise the station's.
-  const accent = useMemo(() => {
-    if (art?.color && isColorful(art.color)) return accentVars(art.color);
-    return station ? accentVars(hexToRgb(station.color)) : undefined;
-  }, [art, station]);
-
-  // Accent variables live on <html> so popups rendered in portals pick them up too.
-  useEffect(() => {
-    const root = document.documentElement.style;
-    root.removeProperty("--accent-light");
-    root.removeProperty("--accent-dark");
-    for (const [k, v] of Object.entries(accent ?? {})) root.setProperty(k, String(v));
-  }, [accent]);
 
   // Log tracks while they're actually being heard.
   const hearing = player.isActive;
@@ -968,6 +954,7 @@ export default function App() {
             lang={lang}
             onLang={(v) => transitionLanguage(() => setLang(v), { snapshot: false })}
             theme={theme}
+            dark={dark}
             onTheme={(v) => transitionTheme(() => setTheme(v), undefined, undefined, { snapshot: false })}
             quality={quality}
             onQuality={setQuality}
@@ -1082,6 +1069,7 @@ export default function App() {
                   settings={
                     <SettingsDialog
                       theme={theme}
+                      dark={dark}
                       onTheme={(v) => transitionTheme(() => setTheme(v), undefined, undefined, { snapshot: false })}
                       lang={lang}
                       onLang={(v) => transitionLanguage(() => setLang(v), { snapshot: false })}

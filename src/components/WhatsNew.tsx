@@ -8,6 +8,7 @@ import { AmbientIcon, GridIcon, HeadphonesIcon, SpotifyIcon, StarIcon, TimerIcon
 /** The headline features of each version, shown once after updating to it. */
 const NEWS: Record<string, { icon: ReactNode; title: TKey; body: TKey }[]> = {
   "1.9": [
+    { icon: <SparklesIcon width={22} height={22} />, title: "new19_themes", body: "new19_themesBody" },
     { icon: <PulseIcon width={22} height={22} />, title: "new19_fast", body: "new19_fastBody" },
     { icon: <RadioactiveIcon width={22} height={22} />, title: "new19_fallout", body: "new19_falloutBody" },
     { icon: <ViolinIcon width={22} height={22} />, title: "new19_classical", body: "new19_classicalBody" },

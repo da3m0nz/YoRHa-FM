@@ -46,7 +46,7 @@ const chipOff = "bg-stone-900/5 text-stone-600 hover:bg-stone-900/10 hover:text-
 const chipOn = "bg-ink text-paper dark:bg-white dark:text-stone-900";
 const popupClass =
   "glass-thin max-h-(--available-height) min-w-56 origin-(--transform-origin) overflow-y-auto rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
-const itemClass = "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+const itemClass = "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 
 /** Arrow keys move between the buttons of a list; Home / End jump to its ends. */
 function arrowNav(e: KeyboardEvent<HTMLElement>, selector: string) {

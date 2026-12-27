@@ -11,7 +11,7 @@ export interface CastDevice {
   port: number;
 }
 
-const itemClass = "flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white data-disabled:opacity-50";
+const itemClass = "flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent data-disabled:opacity-50";
 
 /**
  * Play on another device: Chromecast speakers and TVs on the network, and

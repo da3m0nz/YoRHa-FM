@@ -15,7 +15,7 @@ const DAY_ORDER = { en: [1, 2, 3, 4, 5, 6, 0], fa: [6, 0, 1, 2, 3, 4, 5] };
 const switchRoot =
   "relative inline-flex h-6 w-10 shrink-0 cursor-default rounded-full bg-stone-900/15 p-0.5 transition-colors duration-150 data-checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-disabled:opacity-50 dark:bg-white/20";
 const switchThumb = "size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out data-checked:translate-x-4 rtl:data-checked:-translate-x-4";
-const itemClass = "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+const itemClass = "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 
 /** Settings → Alarm and schedules. */
 export function ScheduleSettings({ value, onChange, stations }: { value: Schedule[]; onChange: (s: Schedule[]) => void; stations: Station[] }) {
@@ -68,7 +68,7 @@ export function ScheduleSettings({ value, onChange, stations }: { value: Schedul
                     onClick={() => update(s.id, { days: on ? s.days.filter((x) => x !== d) : [...s.days, d].sort() })}
                     className={cn(
                       "inline-flex size-7 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
-                      on ? "bg-accent text-white" : "bg-stone-900/5 text-stone-500 hover:bg-stone-900/10 dark:bg-white/10 dark:text-stone-400",
+                      on ? "bg-accent text-on-accent" : "bg-stone-900/5 text-stone-500 hover:bg-stone-900/10 dark:bg-white/10 dark:text-stone-400",
                     )}
                   >
                     {letters[d]}

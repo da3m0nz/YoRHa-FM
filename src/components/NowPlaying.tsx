@@ -156,7 +156,7 @@ export function NowPlaying(p: Props) {
         <p className="max-w-sm text-sm text-pretty text-stone-600 dark:text-stone-400">{t("pickStationHint")}</p>
         <button
           onClick={p.onStart}
-          className="mt-2 h-10 rounded-full bg-accent px-6 text-sm font-semibold text-white shadow-lg shadow-accent/30 transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-2 h-10 rounded-full bg-accent px-6 text-sm font-semibold text-on-accent shadow-lg shadow-accent/30 transition-transform duration-150 ease-out hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {t("startListening")}
         </button>
@@ -235,7 +235,7 @@ export function NowPlaying(p: Props) {
                 <p className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-accent/12 py-1 ps-3 pe-1 text-sm text-accent">
                   <ChromecastIcon width={14} height={14} />
                   {t("castPlayingOn").replace("{d}", p.cast.casting)}
-                  <button className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={p.cast.onStop}>
+                  <button className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={p.cast.onStop}>
                     {t("castStop")}
                   </button>
                 </p>

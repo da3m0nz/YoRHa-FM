@@ -17,7 +17,7 @@ export const searchLinks = (track: Track) => {
 };
 
 const itemClass =
-  "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+  "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 
 export function MoreMenu({
   station,

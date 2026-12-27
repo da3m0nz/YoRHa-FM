@@ -21,9 +21,9 @@ interface Props {
 const pill =
   "inline-flex h-8 shrink-0 cursor-default items-center gap-1 rounded-full px-3 text-[13px] whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-accent";
 const idle = "bg-stone-900/5 text-stone-700 hover:bg-stone-900/10 dark:bg-white/8 dark:text-stone-300 dark:hover:bg-white/14";
-const on = "bg-accent font-medium text-white shadow-sm";
+const on = "bg-accent font-medium text-on-accent shadow-sm";
 const itemClass =
-  "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+  "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 const popup =
   "glass-thin max-h-(--available-height) min-w-52 origin-(--transform-origin) overflow-y-auto rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0";
 

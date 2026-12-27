@@ -96,7 +96,7 @@ export function CountriesDialog({ open, onOpenChange, onPick, pinned, onToggle }
                         title={on ? t("removeCountry") : t("addCountry")}
                         className={cn(
                           "inline-flex size-8 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-accent",
-                          on ? "bg-accent text-white hover:bg-accent/85" : "text-stone-500 hover:bg-stone-900/10 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/15 dark:hover:text-white",
+                          on ? "bg-accent text-on-accent hover:bg-accent/85" : "text-stone-500 hover:bg-stone-900/10 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-white/15 dark:hover:text-white",
                         )}
                       >
                         {on ? <CheckIcon width={14} height={14} /> : <PlusIcon width={15} height={15} />}

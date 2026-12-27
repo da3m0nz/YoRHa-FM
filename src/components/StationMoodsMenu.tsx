@@ -6,7 +6,7 @@ import { MOOD_ICONS } from "./Sidebar";
 import { CheckIcon } from "./Icons";
 
 const itemClass =
-  "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+  "flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 
 /**
  * Which moods a station appears under: a checkbox per mood, and a way back to

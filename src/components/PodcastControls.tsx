@@ -79,7 +79,7 @@ export function PodcastControls({ media, speed, onSpeed }: { media: () => HTMLMe
                 <Menu.Popup className="glass-thin min-w-28 origin-(--transform-origin) rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
                   <Menu.RadioGroup value={String(speed)} onValueChange={(v) => onSpeed(Number(v))}>
                     {SPEEDS.map((s) => (
-                      <Menu.RadioItem key={s} value={String(s)} className="flex h-8 cursor-default items-center gap-2 rounded-lg px-2.5 text-sm tabular-nums outline-none select-none data-highlighted:bg-accent data-highlighted:text-white">
+                      <Menu.RadioItem key={s} value={String(s)} className="flex h-8 cursor-default items-center gap-2 rounded-lg px-2.5 text-sm tabular-nums outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent">
                         <span className="flex w-4">
                           <Menu.RadioItemIndicator>
                             <CheckIcon width={14} height={14} />

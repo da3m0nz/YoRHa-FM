@@ -9,7 +9,7 @@ import { CheckIcon, SleepIcon } from "./Icons";
 export const SLEEP_MINUTES = [15, 30, 45, 60, 90, 120];
 
 const itemClass =
-  "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-white";
+  "flex h-8 cursor-default items-center justify-between gap-6 rounded-lg px-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent";
 
 interface Props {
   left: number | null;

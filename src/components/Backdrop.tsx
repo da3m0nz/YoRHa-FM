@@ -13,7 +13,7 @@ interface Props {
 export function Backdrop({ station, artSrc }: Props) {
   const key = artSrc ?? station?.id ?? "none";
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-paper" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden paper-bg" aria-hidden>
       <div key={key} className="absolute inset-0 animate-[backdrop-in_700ms_ease-out]">
         {artSrc ? (
           <img
@@ -22,16 +22,12 @@ export function Backdrop({ station, artSrc }: Props) {
             className="absolute -inset-[15%] size-[130%] max-w-none object-cover opacity-45 blur-[90px] saturate-150 dark:opacity-35"
           />
         ) : (
-          // Soft color fields drawn as gradients: the same look as blurred circles, without a
-          // full-window blur filter to repaint.
+          // A soft field of the station's color over the theme's gradient, drawn as a gradient:
+          // the same look as a blurred circle, without a full-window blur filter to repaint.
           <>
             <div
               className="absolute -top-1/4 -left-1/6 size-[70vmax] opacity-30 dark:opacity-25"
               style={{ background: `radial-gradient(closest-side, ${station?.color ?? "var(--accent)"}, transparent)` }}
-            />
-            <div
-              className="absolute -right-1/5 -bottom-1/3 size-[60vmax] opacity-20 dark:opacity-15"
-              style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }}
             />
           </>
         )}
