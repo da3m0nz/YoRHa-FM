@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useLocalState } from "./useLocalState";
 import { appWindow } from "./platform";
+import { applyPalette, season, useThemeIndex } from "./themes";
 
 export type ThemeSetting = "system" | "light" | "dark";
 
@@ -20,10 +21,19 @@ export function useTheme() {
 
   const dark = theme === "dark" || (theme === "system" && systemDark);
 
-  // Layout effect: the class must change in the same commit, so theme transitions capture it.
+  const index = useThemeIndex();
+  // The season can change while the app stays open: look again every hour.
+  const [s, setS] = useState(season);
+  useEffect(() => {
+    const id = window.setInterval(() => setS(season()), 3_600_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Layout effect: the class and colours must change in the same commit, so theme transitions capture them.
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
+    applyPalette(dark, index, s);
+  }, [dark, index, s]);
 
   useEffect(() => {
     // Native title bar / traffic lights follow the chosen theme (null = system).

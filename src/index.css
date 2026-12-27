@@ -9,35 +9,123 @@
  */
 @theme inline {
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
+  --color-danger: var(--danger);
   --font-sans: var(--sans);
   --font-display: var(--display);
+  /* The grey scale follows the chosen theme (src/themes.ts, the same eight themes as RoozPod),
+     so every text-stone-… and bg-stone-… class takes the theme's ink, muted and faint colours. */
+  --color-stone-50: var(--stone-50);
+  --color-stone-100: var(--stone-100);
+  --color-stone-200: var(--stone-200);
+  --color-stone-300: var(--stone-300);
+  --color-stone-400: var(--stone-400);
+  --color-stone-500: var(--stone-500);
+  --color-stone-600: var(--stone-600);
+  --color-stone-700: var(--stone-700);
+  --color-stone-800: var(--stone-800);
+  --color-stone-900: var(--stone-900);
+  --color-stone-950: var(--stone-950);
 }
 
+/* The theme's base colours (--t-…) are set on <html> by useTheme; the defaults are the Season theme. */
 :root {
-  --paper: #f4f1ea;
-  --ink: #2b2824;
-  --accent: var(--accent-light, #c4623f);
-  --glass-bg: rgb(255 255 255 / 0.52);
-  --glass-strong: rgb(250 248 243 / 0.82);
-  --glass-border: rgb(255 255 255 / 0.75);
-  --glass-edge: rgb(120 100 80 / 0.12);
-  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 40px -18px rgb(70 50 30 / 0.28);
-  --spot: rgb(255 255 255 / 0.6);
+  --paper: var(--t-paper, #f2f1ec);
+  --ink: var(--t-ink, #1f1e1c);
+  --accent: var(--t-accent, #b04f2e);
+  --on-accent: var(--t-on, #ffffff);
+  --danger: var(--t-red, #b04028);
+  --stone-50: color-mix(in srgb, var(--t-ink, #1f1e1c) 2%, var(--t-paper, #f2f1ec));
+  --stone-100: var(--t-sunk, #e9e7e0);
+  --stone-200: var(--t-edge, #d9d6cc);
+  --stone-300: color-mix(in srgb, var(--t-faint, #a8a59c) 50%, var(--t-edge, #d9d6cc));
+  --stone-400: var(--t-faint, #a8a59c);
+  --stone-500: var(--t-muted, #6e6d66);
+  --stone-600: color-mix(in srgb, var(--t-muted, #6e6d66) 70%, var(--t-ink, #1f1e1c));
+  --stone-700: color-mix(in srgb, var(--t-muted, #6e6d66) 40%, var(--t-ink, #1f1e1c));
+  --stone-800: color-mix(in srgb, var(--t-muted, #6e6d66) 15%, var(--t-ink, #1f1e1c));
+  --stone-900: var(--t-ink, #1f1e1c);
+  --stone-950: var(--t-ink, #1f1e1c);
+  --glass-bg: color-mix(in srgb, var(--t-surface, #fff) 55%, transparent);
+  --glass-strong: color-mix(in srgb, var(--t-surface, #fff) 86%, transparent);
+  --glass-border: color-mix(in srgb, var(--t-surface, #fff) 75%, transparent);
+  --glass-edge: color-mix(in srgb, var(--t-ink, #1f1e1c) 12%, transparent);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 12px 40px -18px color-mix(in srgb, var(--t-ink, #1f1e1c) 30%, transparent);
+  /* the light under the pointer, as in RoozPod */
+  --spot: color-mix(in srgb, var(--accent) 14%, transparent);
+  --spot-rim: color-mix(in srgb, var(--accent) 55%, #fff);
+  /* the window's gradient: how much accent light falls on it */
+  --glow: 30%;
+  --glow2: 16%;
   color-scheme: light;
 }
 :root.dark {
   color-scheme: dark;
-  --paper: #1f1e1c;
-  --ink: #ede9e1;
-  --accent: var(--accent-dark, #e0896a);
-  --glass-bg: rgb(48 46 43 / 0.5);
-  --glass-strong: rgb(40 38 35 / 0.85);
+  --paper: var(--t-paper, #14140f);
+  --ink: var(--t-ink, #ede9e1);
+  --accent: var(--t-accent, #e0896a);
+  --on-accent: var(--t-on, #14140f);
+  --danger: var(--t-red, #ef8070);
+  --stone-50: var(--t-ink, #ede9e1);
+  --stone-100: var(--t-ink, #ede9e1);
+  --stone-200: color-mix(in srgb, var(--t-ink, #ede9e1) 75%, var(--t-muted, #a39d94));
+  --stone-300: color-mix(in srgb, var(--t-ink, #ede9e1) 45%, var(--t-muted, #a39d94));
+  --stone-400: var(--t-muted, #a39d94);
+  --stone-500: var(--t-faint, #6f6a63);
+  --stone-600: color-mix(in srgb, var(--t-faint, #6f6a63) 60%, var(--t-edge, #34322d));
+  --stone-700: var(--t-edge, #34322d);
+  --stone-800: color-mix(in srgb, var(--t-edge, #34322d) 50%, var(--t-surface, #1f1e1c));
+  --stone-900: var(--t-surface, #1f1e1c);
+  --stone-950: var(--t-paper, #14140f);
+  --glass-bg: color-mix(in srgb, color-mix(in srgb, var(--t-ink, #ede9e1) 8%, var(--t-surface, #1f1e1c)) 55%, transparent);
+  --glass-strong: color-mix(in srgb, color-mix(in srgb, var(--t-ink, #ede9e1) 6%, var(--t-surface, #1f1e1c)) 88%, transparent);
   --glass-border: rgb(255 255 255 / 0.09);
   --glass-edge: rgb(0 0 0 / 0.35);
   --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 16px 48px -20px rgb(0 0 0 / 0.7);
-  --spot: rgb(255 255 255 / 0.13);
+  --spot: rgb(255 255 255 / 0.11);
+  --spot-rim: color-mix(in srgb, var(--accent) 70%, #fff);
+  --glow: 42%;
+  --glow2: 22%;
+}
+
+/* YoRHa: square corners everywhere */
+html[data-sharp="1"] *,
+html[data-sharp="1"] *::before,
+html[data-sharp="1"] *::after {
+  border-radius: 2px !important;
+}
+/* High contrast: solid surfaces with edges you can see, no faint text and no pointer light */
+html[data-strong="1"] {
+  --stone-400: var(--t-muted);
+  --stone-300: var(--t-muted);
+  --glass-bg: var(--t-surface);
+  --glass-strong: var(--t-surface);
+  --glass-border: var(--t-edge);
+  --glass-edge: transparent;
+  --glass-shadow: none;
+}
+html[data-strong="1"].dark {
+  --stone-500: var(--t-muted);
+}
+
+/* The window's paper: a gradient toward the theme's second colour, a strong light of the accent
+   in the top corner and a softer one across, painted once (RoozPod's window background). */
+@utility paper-bg {
+  background:
+    radial-gradient(95% 75% at 100% 0%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 74%),
+    radial-gradient(85% 70% at 0% 100%, color-mix(in srgb, var(--accent) var(--glow2), transparent), transparent 74%),
+    linear-gradient(160deg, var(--paper) 0%, var(--t-g, var(--paper)) 100%);
+  html[data-strong="1"] & {
+    background: var(--paper);
+  }
+  :where([dir="rtl"]) & {
+    background:
+      radial-gradient(95% 75% at 0% 0%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 74%),
+      radial-gradient(85% 70% at 100% 100%, color-mix(in srgb, var(--accent) var(--glow2), transparent), transparent 74%),
+      linear-gradient(200deg, var(--paper) 0%, var(--t-g, var(--paper)) 100%);
+  }
 }
 
 /* Doran (fontiran.com), used under the project owner's license. */
@@ -113,7 +201,7 @@
   /* edge highlight in the accent color */
   &::after {
     padding: 1px;
-    background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--accent) 70%, white), transparent 70%);
+    background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 50%), var(--spot-rim), transparent 70%);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -126,6 +214,14 @@
   &:hover::before,
   &:hover::after {
     opacity: 1;
+  }
+  html[data-strong="1"] &::before,
+  html[data-strong="1"] &::after {
+    display: none;
+  }
+  html[data-strong="1"] & {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -258,3 +354,30 @@ video::cue {
     display: none;
   }
 }
+
+/* The light and dark switch: a small sky, copied from RoozPod (app/ui/style.css there, after WebPod's ThemeToggle). */
+.sky { --w: 50px; --h: 28px; --pad: 3px; --orb: calc(var(--h) - 2 * var(--pad) - 2px); position: relative; flex: none; width: var(--w); height: var(--h);
+  border: 1px solid rgb(255 255 255 / .5); border-radius: 999px !important; overflow: hidden; background: linear-gradient(180deg, #bfe0ff, #8ec3ff);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .12) inset; direction: ltr; transition: border-color .5s; padding: 0; }
+.sky::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0f1a33, #26345a); opacity: 0; transition: opacity .5s; }
+.sky.night { border-color: rgb(255 255 255 / .14); }
+.sky.night::before { opacity: 1; }
+.sky:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sky .orb { position: absolute; top: var(--pad); left: var(--pad); width: var(--orb); height: var(--orb); border-radius: 50% !important; background: #ffd35c;
+  box-shadow: 0 0 0 3px rgb(255 211 92 / .25), 0 0 10px 2px rgb(255 200 60 / .55); transition: transform .5s cubic-bezier(.34, 1.4, .64, 1), background .5s, box-shadow .5s; }
+.sky.night .orb { transform: translateX(calc(var(--w) - var(--orb) - 2 * var(--pad) - 2px)) rotate(-200deg); background: #e9eef8;
+  box-shadow: 0 0 0 3px rgb(233 238 248 / .1), 0 0 10px 1px rgb(200 214 255 / .35); }
+.sky .orb i { position: absolute; border-radius: 50% !important; background: #c9d2e3; opacity: 0; transition: opacity .4s .1s; }
+.sky .orb i:first-child { top: 4px; left: 4px; width: 6px; height: 6px; }
+.sky .orb i:last-child { bottom: 4px; right: 3px; width: 4px; height: 4px; }
+.sky.night .orb i { opacity: 1; }
+.sky .cloud { position: absolute; bottom: 4px; right: 6px; width: 15px; height: 6px; border-radius: 999px !important; background: rgb(255 255 255 / .9); transition: transform .5s, opacity .4s; }
+.sky .cloud::before { content: ""; position: absolute; bottom: 2px; left: 4px; width: 8px; height: 8px; border-radius: 50% !important; background: inherit; }
+.sky.night .cloud { opacity: 0; transform: translateY(10px); }
+.sky .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50% !important; background: #fff; opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s; }
+/* the moon rests on the right at night, so the stars shine on the left */
+.sky .stars i:nth-child(1) { top: 6px; left: 8px; } .sky .stars i:nth-child(2) { top: 15px; left: 14px; width: 1.5px; height: 1.5px; }
+.sky .stars i:nth-child(3) { top: 8px; left: 19px; width: 1.5px; height: 1.5px; } .sky .stars i:nth-child(4) { top: 18px; left: 6px; }
+.sky.night .stars i { opacity: 1; transform: scale(1); }
+.sky.night .stars i:nth-child(2) { transition-delay: .1s; } .sky.night .stars i:nth-child(3) { transition-delay: .2s; } .sky.night .stars i:nth-child(4) { transition-delay: .3s; }
+@media (prefers-reduced-motion: reduce) { .sky, .sky *, .sky::before { transition: none !important; } }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { applyPalette } from "../themes";
 import { cn } from "../cn";
 import { isTauri } from "../platform";
 import { AlarmIcon, DownloadIcon, DropletIcon, WalkIcon } from "./Icons";
@@ -38,6 +39,7 @@ export function Toast() {
     if (!isTauri && demo !== null) {
       const dark = demo === "dark";
       document.documentElement.classList.toggle("dark", dark);
+      applyPalette(dark);
       setData(
         new URLSearchParams(window.location.search).has("update")
           ? { kind: "update", title: "New Version Available", artist: "YoRHa FM 1.3.3 is ready. Click to install.", station: "", color: "", glyph: "", dark, opacity: 100, rtl: false }
@@ -54,6 +56,7 @@ export function Toast() {
         await listen<ToastPayload>("toast-show", (e) => {
           setData(e.payload);
           document.documentElement.classList.toggle("dark", e.payload.dark);
+          applyPalette(e.payload.dark);
           document.documentElement.dir = e.payload.rtl ? "rtl" : "ltr";
           setShown(false);
           requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));

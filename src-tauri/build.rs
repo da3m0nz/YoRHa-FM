@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "set_window_buttons_hidden",
     "media_update",
     "get_start_minimized",
+    "install_stamp",
     "set_start_minimized",
     "write_text_file",
     "read_text_file",

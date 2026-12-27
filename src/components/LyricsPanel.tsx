@@ -126,7 +126,7 @@ export function LyricsPanel({ status, lyrics, elapsed, onShare }: Props) {
               window.getSelection()?.removeAllRanges();
               onShare(chosen);
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-medium text-white hover:bg-accent/90"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-accent px-3 text-sm font-medium text-on-accent hover:bg-accent/90"
           >
             <ShareIcon width={14} height={14} />
             {t("share")}

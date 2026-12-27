@@ -71,7 +71,7 @@ export function PodcastControls({ media, speed, onSpeed }: { media: () => HTMLMe
             <ForwardIcon width={18} height={18} />
           </button>
           <Menu.Root>
-            <Menu.Trigger className="h-7 min-w-11 rounded-full px-2 text-xs font-semibold text-stone-600 tabular-nums hover:bg-stone-900/5 focus-visible:outline-2 focus-visible:outline-accent dark:text-stone-300 dark:hover:bg-white/10" aria-label={t("podSpeed")} title={t("podSpeed")}>
+            <Menu.Trigger className="h-7 min-w-11 rounded-full bg-stone-900/[0.06] px-2 text-xs font-semibold text-stone-600 tabular-nums transition-colors hover:bg-stone-900/10 focus-visible:outline-2 focus-visible:outline-accent dark:bg-white/[0.08] dark:text-stone-300 dark:hover:bg-white/[0.14]" aria-label={t("podSpeed")} title={t("podSpeed")}>
               {num(speed)}×
             </Menu.Trigger>
             <Menu.Portal>
@@ -79,7 +79,7 @@ export function PodcastControls({ media, speed, onSpeed }: { media: () => HTMLMe
                 <Menu.Popup className="glass-thin min-w-28 origin-(--transform-origin) rounded-xl p-1 text-ink transition-[scale,opacity] duration-150 ease-out data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
                   <Menu.RadioGroup value={String(speed)} onValueChange={(v) => onSpeed(Number(v))}>
                     {SPEEDS.map((s) => (
-                      <Menu.RadioItem key={s} value={String(s)} className="flex h-8 cursor-default items-center gap-2 rounded-lg px-2.5 text-sm tabular-nums outline-none select-none data-highlighted:bg-accent data-highlighted:text-white">
+                      <Menu.RadioItem key={s} value={String(s)} className="flex h-8 cursor-default items-center gap-2 rounded-lg px-2.5 text-sm tabular-nums outline-none select-none data-highlighted:bg-accent data-highlighted:text-on-accent">
                         <span className="flex w-4">
                           <Menu.RadioItemIndicator>
                             <CheckIcon width={14} height={14} />

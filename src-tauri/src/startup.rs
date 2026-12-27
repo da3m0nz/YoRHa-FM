@@ -54,3 +54,13 @@ pub fn set_start_minimized(app: AppHandle, enabled: bool) -> Result<(), String> 
         }
     }
 }
+
+/// When this copy of the app was installed (the program file's time, in seconds): it changes
+/// with every update and reinstall, so the welcome screens can show again after one.
+#[tauri::command]
+pub fn install_stamp() -> Option<u64> {
+    let exe = std::env::current_exe().ok()?;
+    let meta = std::fs::metadata(exe).ok()?;
+    let time = meta.modified().or_else(|_| meta.created()).ok()?;
+    time.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
+}

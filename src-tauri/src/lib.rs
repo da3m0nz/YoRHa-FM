@@ -117,6 +117,7 @@ pub fn run() {
             window_chrome::set_window_buttons_hidden,
             media::media_update,
             startup::get_start_minimized,
+            startup::install_stamp,
             stream_proxy::stream_proxy_port,
             taskbar::taskbar_update,
             epg::epg_programmes,

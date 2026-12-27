@@ -68,7 +68,7 @@ export function ShortcutSettings({ map, onChange }: Props) {
                 }}
                 className={cn(
                   "h-8 min-w-24 shrink-0 rounded-md px-2.5 font-sans text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-accent",
-                  rec ? "bg-accent text-white ring-4 ring-accent/20" : "bg-stone-900/5 hover:bg-stone-900/10 dark:bg-white/10 dark:hover:bg-white/15",
+                  rec ? "bg-accent text-on-accent ring-4 ring-accent/20" : "bg-stone-900/5 hover:bg-stone-900/10 dark:bg-white/10 dark:hover:bg-white/15",
                   !map[s.id] && !rec && "text-stone-500 dark:text-stone-400",
                 )}
                 dir="ltr"

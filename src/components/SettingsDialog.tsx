@@ -8,6 +8,7 @@ import { Ltr } from "./Ltr";
 import { MINI_OPACITY_MIN } from "../platform";
 import { Toggle } from "@base-ui/react/toggle";
 import type { ThemeSetting } from "../useTheme";
+import { ThemePicker } from "./ThemePicker";
 import type { Lang } from "../i18n";
 import { useI18n } from "../i18n";
 import { isTauri, openExternal } from "../platform";
@@ -42,6 +43,7 @@ interface Props {
   onSound: (s: SoundSettings) => void;
   theme: ThemeSetting;
   onTheme: (t: ThemeSetting) => void;
+  dark: boolean;
   lang: Lang;
   onLang: (l: Lang) => void;
   miniAutoHide: boolean;
@@ -564,6 +566,7 @@ export function SettingsDialog({
   onSound,
   theme,
   onTheme,
+  dark,
   lang,
   onLang,
   miniAutoHide,
@@ -645,6 +648,10 @@ export function SettingsDialog({
                   ["dark", t("theme_dark")],
                 ]}
               />
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold">{t("colorTheme")}</span>
+              <ThemePicker dark={dark} />
             </div>
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-semibold">{t("languageLabel")}</span>

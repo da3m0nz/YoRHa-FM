@@ -10,8 +10,10 @@ import { DEFAULT_SOUND, needsProcessing, proxied, soundEngine, streamProxy, type
 export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "retrying" | "error";
 
 const MAX_RETRIES = 6;
-/** Buffering longer than this means the connection is stuck: reconnect. */
-const STALL_MS = 15000;
+/** Buffering longer than this with no data coming in means the connection is stuck: reconnect. */
+const STALL_MS = 12000;
+/** Through the local proxy, a stream that hasn't started by now plays straight from the station instead. */
+const PROXY_START_MS = 5000;
 
 /** Fade an element's volume (0–1 multiplier on the user's volume) over `ms`. */
 function fade(el: HTMLMediaElement, from: number, to: number, ms: number, base: () => number, done?: () => void) {
@@ -21,7 +23,9 @@ function fade(el: HTMLMediaElement, from: number, to: number, ms: number, base: 
     const level = from + (to - from) * k * k * (3 - 2 * k);
     (el as HTMLMediaElement & { _fade?: number })._fade = level;
     el.volume = Math.max(0, Math.min(1, base() * level));
-    if (k < 1) requestAnimationFrame(step);
+    // Timers, not animation frames: those stop while the window is hidden or minimized,
+    // which would leave the sound silent.
+    if (k < 1) window.setTimeout(step, 30);
     else done?.();
   };
   step();
@@ -46,9 +50,15 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   volumeRef.current = volume;
   /** Stations whose stream failed through the proxy: play them directly from then on. */
   const proxyFailed = useRef(new Set<string>());
+  /** After the proxy fails for a few stations, play everything directly for the rest of the session. */
+  const proxyOff = useRef(false);
+  /** When the element in use last received data (for the stall check). */
+  const lastData = useRef(0);
   const stationRef = useRef<Station | null>(null);
   const retriesRef = useRef(0);
   const retryTimer = useRef<number | undefined>(undefined);
+  /** A retry is already scheduled (the stall check leaves it alone). */
+  const retryPending = useRef(false);
   const wantPlay = useRef(false);
   /** The user wants sound (stays set through retries and offline periods; cleared by stop). */
   const intended = useRef(false);
@@ -58,6 +68,8 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
   qualityRef.current = quality;
   const playToken = useRef(0);
   const [status, setStatus] = useState<PlayerStatus>("idle");
+  /** Bumped on every connection attempt to a radio stream (re-arms the stall check). */
+  const [attempt, setAttempt] = useState(0);
 
   if (!rawRef.current && typeof Audio !== "undefined") {
     const a = new Audio();
@@ -84,6 +96,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     if (!a) return;
     const wasPlaying = !a.paused && !!a.getAttribute("src");
     window.clearTimeout(retryTimer.current);
+    retryPending.current = false;
     stationRef.current = station;
     wantPlay.current = true;
     intended.current = true;
@@ -134,13 +147,14 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       return;
     }
     ytEngine.stop();
+    setAttempt((n) => n + 1);
     const token = ++playToken.current;
     const q = fallback.current ? "standard" : qualityRef.current;
     const s = soundRef.current;
     void (async () => {
       const url = await streamFor(station, q);
       // Processed sound goes through the local proxy (and the fx element); otherwise straight from the station.
-      const port = needsProcessing(s) && !proxyFailed.current.has(station.id) ? await streamProxy() : null;
+      const port = needsProcessing(s) && !proxyOff.current && !proxyFailed.current.has(station.id) ? await streamProxy() : null;
       if (token !== playToken.current || !wantPlay.current) return;
       const next = port ? fxRef.current! : rawRef.current!;
       const go = () => {
@@ -154,6 +168,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
         // Smooth fades: start silent and come up once it plays (see "playing").
         (next as HTMLAudioElement & { _fade?: number })._fade = s.crossfade ? 0 : 1;
         next.volume = s.crossfade ? 0 : volumeRef.current;
+        lastData.current = Date.now();
         next.src = port ? proxied(port, url) : url;
         next.play().catch(() => {
           /* handled by the error event */
@@ -218,6 +233,9 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       const a = e.currentTarget as HTMLAudioElement & { _fade?: number };
       if ((a._fade ?? 1) < 1) fade(a, a._fade ?? 0, 1, 1400, () => volumeRef.current);
     };
+    const onData = (e: Event) => {
+      if (mine(e)) lastData.current = Date.now();
+    };
     const onWaiting = (e: Event) => mine(e) && wantPlay.current && setStatus((s) => (s === "playing" ? "loading" : s));
     const onError = (e: Event) => {
       const a = e.currentTarget as HTMLAudioElement;
@@ -233,7 +251,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       }
       if (station.podcast && a.currentTime > 0) setEpisodeProgress(station.podcast.guid, a.currentTime, a.duration || undefined);
       // The proxy couldn't play this one: go straight to the station from now on (without processing).
-      if (a === fxRef.current && retriesRef.current >= 1) proxyFailed.current.add(station.id);
+      if (a === fxRef.current) proxyFailed.current.add(station.id);
       // The higher/lower quality mount may not exist for this station: drop back to the standard one.
       if (!fallback.current && qualityRef.current !== "standard" && retriesRef.current === 0) fallback.current = true;
       // Offline: wait for the "online" event instead of burning retries.
@@ -248,11 +266,13 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       }
       retriesRef.current += 1;
       setStatus("retrying");
+      retryPending.current = true;
       retryTimer.current = window.setTimeout(() => start(station), Math.min(1500 * retriesRef.current, 8000));
     };
     for (const a of els) {
       a.addEventListener("playing", onPlaying);
       a.addEventListener("waiting", onWaiting);
+      a.addEventListener("progress", onData);
       a.addEventListener("error", onError);
       a.addEventListener("ended", onError); // a live stream "ending" means the connection dropped
     }
@@ -260,6 +280,7 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
       for (const a of els) {
         a.removeEventListener("playing", onPlaying);
         a.removeEventListener("waiting", onWaiting);
+        a.removeEventListener("progress", onData);
         a.removeEventListener("error", onError);
         a.removeEventListener("ended", onError);
       }
@@ -301,16 +322,36 @@ export function usePlayer(volume: number, muted: boolean, quality: Quality = "st
     };
   }, [start]);
 
-  // Stuck buffering (no error, no data): reconnect.
+  // Stuck (no error, no sound): through the proxy, give it a few seconds and then play the station
+  // directly; otherwise reconnect once no data has come in for a while. Each counts as a retry.
   useEffect(() => {
-    if (status !== "loading") return;
+    if (status !== "loading" && status !== "retrying") return;
     const st = stationRef.current;
     if (!st || st.youtube || st.tv || st.podcast) return;
-    const id = window.setTimeout(() => {
-      if (wantPlay.current && stationRef.current === st) start(st);
-    }, STALL_MS);
-    return () => window.clearTimeout(id);
-  }, [status, start]);
+    const t0 = Date.now();
+    const id = window.setInterval(() => {
+      if (!wantPlay.current || stationRef.current !== st || retryPending.current) return;
+      const viaProxy = audioRef.current === fxRef.current;
+      const now = Date.now();
+      const stuck = viaProxy ? now - t0 >= PROXY_START_MS : now - Math.max(t0, lastData.current) >= STALL_MS;
+      if (!stuck) return;
+      window.clearInterval(id);
+      if (viaProxy) {
+        proxyFailed.current.add(st.id);
+        if (proxyFailed.current.size >= 2) proxyOff.current = true;
+      }
+      if (retriesRef.current >= MAX_RETRIES) {
+        wantPlay.current = false;
+        silence(audioRef.current);
+        setStatus("error");
+        return;
+      }
+      retriesRef.current += 1;
+      start(st);
+    }, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, attempt, start]);
 
   // A new quality takes effect right away on the playing stream.
   useEffect(() => {

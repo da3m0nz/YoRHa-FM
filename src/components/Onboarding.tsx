@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useI18n, type Lang } from "../i18n";
 import type { ThemeSetting } from "../useTheme";
+import { ThemePicker } from "./ThemePicker";
 import type { Quality } from "../quality";
 import { isTauri } from "../platform";
 import { cn } from "../cn";
@@ -14,6 +15,7 @@ interface Props {
   onLang: (l: Lang) => void;
   theme: ThemeSetting;
   onTheme: (t: ThemeSetting) => void;
+  dark: boolean;
   quality: Quality;
   onQuality: (q: Quality) => void;
   discord: boolean;
@@ -109,6 +111,10 @@ export function Onboarding(p: Props) {
                       ["dark", t("theme_dark")],
                     ]}
                   />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <span className="text-sm font-semibold">{t("colorTheme")}</span>
+                  <ThemePicker dark={p.dark} />
                 </div>
                 <div className={row}>
                   <span className="shrink-0 text-sm font-semibold whitespace-nowrap">{t("quality")}</span>

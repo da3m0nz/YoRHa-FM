@@ -117,7 +117,7 @@ export function CommandPalette({ open, onOpenChange, items }: Props) {
                     onClick={() => run(it)}
                     className={cn(
                       "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm outline-none",
-                      i === index && "bg-accent text-white",
+                      i === index && "bg-accent text-on-accent",
                     )}
                   >
                     <span className={cn("flex size-7 shrink-0 items-center justify-center", i === index ? "text-white" : "text-stone-500 dark:text-stone-400")}>

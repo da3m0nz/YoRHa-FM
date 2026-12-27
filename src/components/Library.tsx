@@ -6,6 +6,7 @@ import { MOOD_ICONS } from "./Sidebar";
 import { moodKey, timeAgo, useI18n } from "../i18n";
 import { openExternal } from "../platform";
 import { cn } from "../cn";
+import { useWheelX } from "../useWheelX";
 import { StationArt } from "./StationArt";
 import { Flag } from "./Flag";
 import { countryLabel } from "../radioBrowser";
@@ -145,15 +146,16 @@ function Shelf({ title, icon, wide, onAll, children }: { title: string; icon?: R
   const { t } = useI18n();
   return (
     // Shelves off screen are skipped until they scroll into view (content-visibility): All Stations has hundreds of covers.
-    <section className="flex min-w-0 flex-col gap-2 [contain-intrinsic-size:auto_15rem] [content-visibility:auto]">
-      <div className="flex items-center gap-2">
+    // That also clips drawing to the shelf's box, so the box takes in the row's padding (the selected ring and hover lift).
+    <section className="-mx-2 flex min-w-0 flex-col gap-2 [contain-intrinsic-size:auto_15rem] [content-visibility:auto]">
+      <div className="flex items-center gap-2 px-2">
         {icon && <span className="text-accent [&_svg]:size-[18px]">{icon}</span>}
         <h3 className="font-display text-xl font-medium">{title}</h3>
         <button onClick={onAll} className="ms-auto rounded-md px-2 py-1 text-sm text-accent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent">
           {t("seeAll")}
         </button>
       </div>
-      <ul className={cn("-mx-2 flex snap-x scroll-px-2 gap-4 overflow-x-auto px-2 pt-1.5 pb-3 [&>li]:shrink-0 [&>li]:snap-start", wide ? "[&>li]:w-56" : "[&>li]:w-32")}>{children}</ul>
+      <ul className={cn("flex snap-x scroll-px-2 gap-4 overflow-x-auto px-2 pt-1.5 pb-3 [&>li]:shrink-0 [&>li]:snap-start", wide ? "[&>li]:w-56" : "[&>li]:w-32")}>{children}</ul>
     </section>
   );
 }
@@ -180,7 +182,7 @@ const StationTile = memo(function StationTile({ s, variant, current, playing, fa
     current && "outline-2 outline-offset-2 outline-accent",
   );
   return (
-    <li className="group relative [contain-intrinsic-size:auto_11rem] [content-visibility:auto]">
+    <li className="group relative">
       <button
         onClick={() => onSelect(s)}
         className="flex w-full flex-col gap-2 text-start focus-visible:outline-none"
@@ -300,6 +302,7 @@ export function Library(p: Props) {
   const video = p.stations.filter((s) => s.youtube);
   // Neighbouring cards get different cover designs.
   const variants = assignCoverVariants([...radio, ...video]);
+  const moodRow = useWheelX<HTMLElement>();
   // Callbacks that never change identity, so memoized tiles skip re-rendering.
   const latest = useRef(p);
   latest.current = p;
@@ -455,7 +458,7 @@ export function Library(p: Props) {
             )}
             {p.browse && p.view === "grid" ? (
               <>
-                <nav aria-label={t("moods")} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+                <nav ref={moodRow} aria-label={t("moods")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pt-0.5 pb-2">
                   {MOODS.filter((m) => p.stations.some((s) => s.moods.includes(m))).map((m) => (
                     <button
                       key={m}
